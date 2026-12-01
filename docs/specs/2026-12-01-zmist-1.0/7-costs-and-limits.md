@@ -27,6 +27,10 @@ stream is open, silence included (§2.3 «Billing»). A call has two streams.
 | Detailed answer on Sonnet                     | ~$0.04, every time      |
 | Describing a visual page                      | ~$0.0002, once per page |
 
+Sonnet is the default detailed model. Opus always thinks before it answers;
+its thinking tokens are billed as output and are not in the ~$0.08 above
+(`docs/decisions/2026-12-01-thinking-and-effort.md`).
+
 Example: a 38-page note and 40 slides, six detailed answers on Opus — about
 $0.50. The same with everything in a 1-hour Opus cache would be about $1.20;
 that cache starts to win only past ~36 detailed answers in one call.

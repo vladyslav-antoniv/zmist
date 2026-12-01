@@ -14,8 +14,8 @@ say out loud, and cheap enough to leave on.
   Soniox); they live in the Keychain.
 - **Two channels.** The microphone is "me"; the call app's audio is "them".
   Speakers on the other side are not told apart.
-- **Two answers.** Quick: Haiku, 1–2 sentences, ~1 s. Detailed: Opus or Sonnet
-  (chosen per space), points with sources, 5–10 s.
+- **Two answers.** Quick: Haiku, 1–2 sentences, ~1 s. Detailed: Sonnet by
+  default or Opus (chosen per space), points with sources, 5–10 s.
 - **Answers come from original pages.** Derived data only finds pages.
 - **The cheap model reads a lot, the expensive one reads little and exact.**
   Haiku holds up to 70,000 tokens of material in its cache and names the pages

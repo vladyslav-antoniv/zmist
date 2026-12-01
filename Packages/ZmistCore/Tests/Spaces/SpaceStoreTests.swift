@@ -36,6 +36,12 @@ struct SpaceStoreTests {
         }
     }
 
+    @Test func aNewSpaceAnswersInDetailWithSonnet() async throws {
+        let store = DatabaseSpaceStore(database: try AppDatabase.inMemory())
+        let saved = try await store.insertSpace(Space(name: "Нова", icon: .chat))
+        #expect(try await store.space(id: saved.id!)?.detailedModel == .sonnet)
+    }
+
     @Test func theOtherSideNameIsSavedWithTheSpace() async throws {
         let store = DatabaseSpaceStore(database: try AppDatabase.inMemory())
         let saved = try await store.insertSpace(Space(name: "Навчання", icon: .book, otherSideName: "Викладач"))

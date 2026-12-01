@@ -115,6 +115,9 @@ private struct SpaceFields: View {
             }
         }
         Text(modelPriceNote).font(.caption).foregroundStyle(.secondary)
+        if space.detailedModel == .opus {
+            Text("Opus thinks before it answers: it takes longer, and its thinking is billed too.").font(.caption).foregroundStyle(.secondary)
+        }
         Card { Toggle("“Record only” by default", isOn: $space.recordOnlyByDefault).toggleStyle(.switch).tint(Color.zmistAccent) }
     }
 }

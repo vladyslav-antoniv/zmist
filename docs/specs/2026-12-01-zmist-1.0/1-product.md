@@ -33,8 +33,12 @@
 
 A space is a container like a project: a name, an icon, a description that
 works as an instruction, an "about me here" text, materials, the detailed
-model (Opus or Sonnet), the name the chat gives the other side, and
-switches. There are none on first launch; the user
+model, the name the chat gives the other side, and switches.
+
+The detailed model is Sonnet 5.5 for a new space. Opus 5.5 can be chosen
+instead; the space settings say that it thinks before it answers (it
+cannot answer without thinking), which takes longer and is billed, and
+that its tokens cost twice Sonnet's. There are none on first launch; the user
 is offered to create one. A conversation belongs to a space and can have
 materials of its own, local to that conversation.
 

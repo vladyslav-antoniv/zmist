@@ -6,7 +6,7 @@ import ZmistCore
 struct MaterialsSection: View {
     @State var model: MaterialsModel
     let services: MaterialServices
-    var detailedModel: DetailedModel = .opus
+    let detailedModel: DetailedModel
     @State private var importing = false
     @State private var pasting = false
 

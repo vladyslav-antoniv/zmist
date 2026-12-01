@@ -21,14 +21,12 @@ enum SpaceTemplate: CaseIterable, Identifiable {
             Space(
                 name: title, icon: .book,
                 description: String(localized: "Classes and defenses: course projects, labs, presentations. Answer as a student — short and to the point."),
-                detailedModel: .sonnet,
                 otherSideName: String(localized: "Teacher")
             )
         case .work:
             Space(
                 name: title, icon: .briefcase,
-                description: String(localized: "Meetings with the team and clients. Answer as a colleague: facts first, then the next step."),
-                detailedModel: .opus
+                description: String(localized: "Meetings with the team and clients. Answer as a colleague: facts first, then the next step.")
             )
         case .empty:
             Space(name: String(localized: "New space"), icon: .chat)

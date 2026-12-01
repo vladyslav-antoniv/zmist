@@ -25,3 +25,13 @@ thinking.
 
 Also decided here: API version `2026-10-21` (current). It forbids
 `temperature`, `top_p`, `top_k`; Zmist sends none.
+
+## Default detailed model: Sonnet (day run, 2026-12-01)
+
+A new space now answers in detail with Sonnet 5.5; Opus 5.5 stays a choice
+in the space settings, with the note that it thinks before it answers and
+costs more. Why: Sonnet can turn thinking off (`between_tools`), so its 600
+tokens are all answer; Opus cannot, so part of its 600 tokens and of the
+bill goes to thinking, and its tokens cost twice as much (1.0 spec §7.1).
+The risk above — Opus hitting `max_tokens` — now affects only spaces that
+choose it. 1.0 spec §1.3 and §7.2 say so.

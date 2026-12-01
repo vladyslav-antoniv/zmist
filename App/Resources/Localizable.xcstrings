@@ -2530,6 +2530,16 @@
           }
         }
       }
+    },
+    "Opus thinks before it answers: it takes longer, and its thinking is billed too.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opus думає перед відповіддю: це довше, і за роздуми теж платиш."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

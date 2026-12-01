@@ -24,7 +24,7 @@ public struct Space: Codable, Sendable, Hashable, Identifiable, TableRecord, Sna
         icon: SpaceIcon,
         description: String = "",
         aboutMe: String = "",
-        detailedModel: DetailedModel = .opus,
+        detailedModel: DetailedModel = .sonnet,
         pregenerate: Bool = false,
         recordOnlyByDefault: Bool = false,
         workTools: Bool = false,
