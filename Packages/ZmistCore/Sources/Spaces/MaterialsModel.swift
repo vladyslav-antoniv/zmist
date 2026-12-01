@@ -12,6 +12,8 @@ public final class MaterialsModel {
     /// The reason a switch was refused, with the amount to free.
     public private(set) var refusal: FileModePlanner.SwitchCheck?
     public private(set) var working = false
+    /// The list was read at least once; before that `files` is not "none".
+    public private(set) var isLoaded = false
 
     private let pipeline: IngestionPipeline
     private let repository: MaterialRepository
@@ -36,6 +38,7 @@ public final class MaterialsModel {
     public func reload() async {
         do {
             files = try await repository.materials(of: owner)
+            isLoaded = true
         } catch {
             problem = String(describing: error)
         }

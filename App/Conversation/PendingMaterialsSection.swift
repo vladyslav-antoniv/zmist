@@ -5,8 +5,8 @@ import ZmistCore
 /// conversation when recording starts (1.0 spec §3.9).
 struct PendingMaterialsSection: View {
     let pending: PendingMaterials
-    /// What the space's «reads in full» files leave of the budget.
-    let budgetLeft: Int
+    /// What the space's «reads in full» files leave of the budget; `nil` until known.
+    let budgetLeft: Int?
     @State private var importing = false
     @State private var pasting = false
 

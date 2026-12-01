@@ -2540,6 +2540,16 @@
           }
         }
       }
+    },
+    "%@ characters ≈ %@ tokens": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ символів ≈ %@ токенів"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

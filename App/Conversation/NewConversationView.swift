@@ -23,7 +23,7 @@ struct NewConversationView: View {
                 TextField("What is this conversation about?", text: $topic, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(2...4)
-                PendingMaterialsSection(pending: pending, budgetLeft: Budgets.readsInFullTokens - (spaceMaterials?.readsInFullUsed ?? 0))
+                PendingMaterialsSection(pending: pending, budgetLeft: budgetLeft)
                 Card {
                     Toggle(isOn: $recordOnly) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -96,6 +96,11 @@ struct NewConversationView: View {
                 }
             }
         }
+    }
+
+    private var budgetLeft: Int? {
+        guard let spaceMaterials, spaceMaterials.isLoaded, spaceMaterials.problem == nil else { return nil }
+        return Budgets.readsInFullTokens - spaceMaterials.readsInFullUsed
     }
 
     private func load() async {

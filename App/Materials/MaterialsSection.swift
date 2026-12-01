@@ -147,7 +147,8 @@ enum StepName {
 
 /// Screen 23: name, text, live weight.
 struct PasteTextSheet: View {
-    let left: Int
+    /// `nil` while what is left of the budget is not known.
+    let left: Int?
     let onAdd: (String, String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
@@ -161,8 +162,14 @@ struct PasteTextSheet: View {
             TextEditor(text: $text).frame(minHeight: 200).border(Color(nsColor: .separatorColor))
             // An estimate before adding; the real weight is counted after.
             let estimate = text.count / Budgets.splitCharactersPerToken
-            Text("\(text.count.formatted()) characters ≈ \(estimate.formatted()) tokens · \(estimate <= left ? String(localized: "fits in full") : String(localized: "will be searched"))")
-                .font(.caption).foregroundStyle(.secondary)
+            Group {
+                if let left {
+                    Text("\(text.count.formatted()) characters ≈ \(estimate.formatted()) tokens · \(estimate <= left ? String(localized: "fits in full") : String(localized: "will be searched"))")
+                } else {
+                    Text("\(text.count.formatted()) characters ≈ \(estimate.formatted()) tokens")
+                }
+            }
+            .font(.caption).foregroundStyle(.secondary)
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.buttonStyle(SecondaryButtonStyle())
