@@ -24,7 +24,9 @@ public struct ServiceKeyChecker: KeyChecker {
     }
 
     public func checkKey(_ key: String, for kind: SecretKind) async -> KeyCheckResult {
-        let request = Self.checkRequest(key: key, for: kind)
+        guard let request = Self.checkRequest(key: key, for: kind) else {
+            return .couldNotCheck(String(localized: "Zmist does not call this service itself; Claude uses the token."))
+        }
         do {
             let (_, response) = try await transport.send(request)
             switch response.statusCode {
@@ -37,7 +39,8 @@ public struct ServiceKeyChecker: KeyChecker {
         }
     }
 
-    static func checkRequest(key: String, for kind: SecretKind) -> URLRequest {
+    /// `nil` for work-tool tokens: only Anthropic calls those services (1.0 spec §5.3).
+    static func checkRequest(key: String, for kind: SecretKind) -> URLRequest? {
         switch kind {
         case .claudeAPIKey:
             var request = URLRequest(url: ClaudeEndpoints.models)
@@ -48,6 +51,8 @@ public struct ServiceKeyChecker: KeyChecker {
             var request = URLRequest(url: SonioxEndpoints.models)
             request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
             return request
+        case .atlassianToken, .figmaToken:
+            return nil
         }
     }
 }

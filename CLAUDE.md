@@ -184,6 +184,7 @@ Packages/ZmistCore/     everything else, as one Swift package, one target
     Onboarding/          first-launch flow
     Settings/            app settings
     Evaluation/          question set and runner of 1.0 spec §4.8
+    WorkTools/           Jira, Confluence, Figma as MCP servers, read-only
   Vendor/CSQLiteVec/     sqlite-vec amalgamation, as released
   Tools/ZmistEval/       `zmist-eval`, the §4.8 evaluation with real keys
   Evaluation/            question format and how to run the evaluation

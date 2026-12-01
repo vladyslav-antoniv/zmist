@@ -33,6 +33,12 @@ enum Prompts {
         """
     }
 
+    static let workToolsInstruction = """
+    You can read the user's Jira, Confluence and Figma with the work tools, \
+    read-only. Use them only when the question is about a ticket, a page or a \
+    design, and give the link to what you read.
+    """
+
     static let detailedInstruction = """
     You help a person during a live call with a detailed answer they will read \
     and say in their own words. Write a one-sentence conclusion, then 3–5 short \

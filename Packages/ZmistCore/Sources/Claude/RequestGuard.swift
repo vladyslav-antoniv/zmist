@@ -4,6 +4,7 @@ public enum RequestGuard {
         let breakpoints = request.allBlocks.filter { $0.cache != nil }.count
         if breakpoints > 0, !request.model.allowsCaching { throw ClaudeRequestRefusal.cacheOnDetailedModel }
         if breakpoints > 4 { throw ClaudeRequestRefusal.tooManyBreakpoints(breakpoints) }
+        if !request.mcpServers.isEmpty, request.purpose != .detailedAnswer { throw ClaudeRequestRefusal.workToolsOutsideDetailedAnswer }
         if request.model == .haiku {
             let estimate = estimatedInputTokens(request)
             if estimate > Budgets.haikuMaxInputTokens { throw ClaudeRequestRefusal.haikuTooLarge(estimatedTokens: estimate) }

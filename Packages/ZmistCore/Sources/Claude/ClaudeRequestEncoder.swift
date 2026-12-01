@@ -23,7 +23,7 @@ enum ClaudeRequestEncoder {
         var counting = false
 
         enum Keys: String, CodingKey {
-            case model, max_tokens, stream, system, messages, tools, thinking, output_config
+            case model, max_tokens, stream, system, messages, tools, thinking, output_config, mcp_servers
         }
 
         func encode(to encoder: Encoder) throws {
@@ -33,7 +33,9 @@ enum ClaudeRequestEncoder {
             if let stream { try c.encode(stream, forKey: .stream) }
             if !request.system.isEmpty { try c.encode(request.system.map(Block.init), forKey: .system) }
             try c.encode(request.messages.map(Message.init), forKey: .messages)
-            if !request.tools.isEmpty { try c.encode(try request.tools.map(Tool.init), forKey: .tools) }
+            let tools = try request.tools.map { try JSONValue.encoded(Tool($0)) } + request.mcpServers.map(ClaudeRequestEncoder.toolset)
+            if !tools.isEmpty { try c.encode(tools, forKey: .tools) }
+            if !request.mcpServers.isEmpty { try c.encode(request.mcpServers.map(ClaudeRequestEncoder.server), forKey: .mcp_servers) }
             switch ThinkingPolicy.setting(for: request) {
             case .disabled: try c.encode(["type": "disabled"], forKey: .thinking)
             case .betweenTools: try c.encode(["type": "between_tools"], forKey: .thinking)
@@ -41,6 +43,21 @@ enum ClaudeRequestEncoder {
             }
             if let effort = ThinkingPolicy.effort(for: request) { try c.encode(["effort": effort], forKey: .output_config) }
         }
+    }
+
+    private static func server(_ server: MCPServer) -> JSONValue {
+        .object([("type", .string("url")), ("url", .string(server.url.absoluteString)), ("name", .string(server.name)),
+                 ("authorization_token", .string(server.token))])
+    }
+
+    /// Every tool off by default; only the read tools on.
+    private static func toolset(_ server: MCPServer) -> JSONValue {
+        .object([
+            ("type", .string("mcp_toolset")),
+            ("mcp_server_name", .string(server.name)),
+            ("default_config", .object([("enabled", .bool(false))])),
+            ("configs", .object(server.readTools.map { ($0, .object([("enabled", .bool(true))])) })),
+        ])
     }
 
     private struct Message: Encodable {

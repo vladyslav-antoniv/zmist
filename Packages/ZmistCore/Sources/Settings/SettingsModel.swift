@@ -7,6 +7,9 @@ import Observation
 public final class SettingsModel {
     public let claudeKey: KeyEntryModel
     public let sonioxKey: KeyEntryModel
+    /// Work tools (1.0 spec §1.1): saved as pasted, never checked by Zmist.
+    public let atlassianToken: TokenEntryModel
+    public let figmaToken: TokenEntryModel
     public private(set) var settings: AppSettings
     public private(set) var loadError: String?
     public private(set) var saveError: String?
@@ -17,6 +20,8 @@ public final class SettingsModel {
         self.store = store
         self.claudeKey = KeyEntryModel(kind: .claudeAPIKey, vault: vault, checker: keyChecker)
         self.sonioxKey = KeyEntryModel(kind: .sonioxAPIKey, vault: vault, checker: keyChecker)
+        self.atlassianToken = TokenEntryModel(kind: .atlassianToken, vault: vault)
+        self.figmaToken = TokenEntryModel(kind: .figmaToken, vault: vault)
         do {
             settings = try store.loadSettings()
         } catch {

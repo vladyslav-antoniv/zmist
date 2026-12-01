@@ -55,6 +55,12 @@ keyword. A model that has read the whole file and the conversation knows what
 5. **Answer**, streamed. Citations become source chips.
 6. **At most one tool round**: the model may call `open_pages` or `search`
    once if something is missing.
+7. **Work tools.** In a space that turns them on, the request also carries
+   Jira, Confluence and Figma as read-only MCP servers (Anthropic's MCP
+   connector). Those calls run on Anthropic's side inside the one request,
+   so rule 6 does not count them; their results are billed as input. Quick
+   answers and page selection never carry them.
+   `docs/decisions/2026-12-01-work-tools.md`.
 
 - `max_tokens` 600.
 - Pressing the key again on the same question ("Wider") repeats with up to 20
@@ -105,6 +111,7 @@ messages
   pending screenshot, full quality
   question
 tools: open_pages, search   (one round)
+mcp_servers + mcp_toolset   (work tools, read tools only, when the space has them on)
 ```
 
 - Page images travel inside the request as base64. Nothing is uploaded to

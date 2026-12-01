@@ -34,4 +34,5 @@ Keychain             API keys; Jira and Figma tokens
 |-----------|-------------------------------------------------------------------|
 | Soniox    | Audio of both channels, speech only                               |
 | Anthropic | Text, page images and screenshots, inside requests; the Haiku cache lives up to an hour |
+| Anthropic, then Atlassian and Figma | In a space with work tools on: the tokens, inside each detailed request; Anthropic calls the services with read tools only |
 | Nowhere   | The database, original files, the search index, vectors           |

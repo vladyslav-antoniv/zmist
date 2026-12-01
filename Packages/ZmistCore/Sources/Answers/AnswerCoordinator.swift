@@ -11,15 +11,19 @@ public struct AnswerDependencies: Sendable {
     public let context: @Sendable () async throws -> AnswerContext
     /// Files of the space and the conversation; nil before stage 4 wiring.
     public let materials: (any MaterialAnswerSource)?
+    /// Jira, Confluence, Figma for detailed answers of spaces that turned them on.
+    public let workTools: (any WorkToolsSource)?
     public let now: @Sendable () -> Date
     public let calendar: Calendar
 
     public init(
         provider: any AnswerProvider, conversations: any ConversationStore, usage: any UsageRecorder,
         ledger: any CostLedger, settings: any SettingsStore, context: @escaping @Sendable () async throws -> AnswerContext,
-        materials: (any MaterialAnswerSource)? = nil, now: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current
+        materials: (any MaterialAnswerSource)? = nil, workTools: (any WorkToolsSource)? = nil,
+        now: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current
     ) {
         self.materials = materials
+        self.workTools = workTools
         self.provider = provider
         self.conversations = conversations
         self.usage = usage
@@ -201,7 +205,8 @@ public final class AnswerCoordinator {
             let request = DetailedPromptLayout.request(
                 model: detailedModel ?? context.space.detailedModel, context: context, window: window, callStart: conversation.startedAt,
                 pages: (pages?.blocks ?? []) + mentionBlocks, pageImages: pages?.images ?? [], screenshot: screenshot?.original, question: question,
-                tools: dependencies.materials == nil ? [] : AnswerTools.all
+                tools: dependencies.materials == nil ? [] : AnswerTools.all,
+                workTools: try dependencies.workTools?.servers(for: context.space) ?? []
             )
             return Plan(request: request, space: context.space, selectionUsage: pages?.selectionUsage, preparedTags: pages?.tags ?? [],
                         attachmentId: screenshot?.attachmentId)
@@ -233,7 +238,7 @@ public final class AnswerCoordinator {
                     purpose: request.purpose, model: request.model, maxTokens: request.maxTokens, system: request.system,
                     messages: request.messages + [ClaudeMessage(role: .assistant, content: content),
                                                   ClaudeMessage(role: .user, content: results + [.text(AnswerTools.noMoreTools)])],
-                    tools: request.tools
+                    tools: request.tools, mcpServers: request.mcpServers
                 )
             }
         } catch let error as ClaudeError {

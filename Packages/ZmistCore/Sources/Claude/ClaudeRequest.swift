@@ -79,14 +79,18 @@ public struct ClaudeRequest: Sendable, Equatable {
     public let system: [ContentBlock]
     public let messages: [ClaudeMessage]
     public let tools: [ToolDefinition]
+    /// Work tools; detailed answers only (RequestGuard).
+    public let mcpServers: [MCPServer]
 
-    public init(purpose: RequestPurpose, model: ClaudeModel, maxTokens: Int, system: [ContentBlock], messages: [ClaudeMessage], tools: [ToolDefinition] = []) {
+    public init(purpose: RequestPurpose, model: ClaudeModel, maxTokens: Int, system: [ContentBlock], messages: [ClaudeMessage],
+                tools: [ToolDefinition] = [], mcpServers: [MCPServer] = []) {
         self.purpose = purpose
         self.model = model
         self.maxTokens = maxTokens
         self.system = system
         self.messages = messages
         self.tools = tools
+        self.mcpServers = mcpServers
     }
 
     var allBlocks: [ContentBlock] {
@@ -100,4 +104,6 @@ public enum ClaudeRequestRefusal: Error, Equatable, Sendable {
     /// Above `Budgets.haikuMaxInputTokens` the Haiku price is 5×.
     case haikuTooLarge(estimatedTokens: Int)
     case tooManyBreakpoints(Int)
+    /// Work tools on anything but a detailed answer: the Haiku prefix and its ~1 s target.
+    case workToolsOutsideDetailedAnswer
 }

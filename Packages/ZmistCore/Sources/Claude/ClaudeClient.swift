@@ -34,7 +34,7 @@ public struct ClaudeClient: AnswerProvider, TokenCounter {
 
     public func countTokens(_ request: ClaudeRequest) async throws -> Int {
         let key = try apiKey()
-        let urlRequest = makeRequest(ClaudeEndpoints.countTokens, key: key, body: try ClaudeRequestEncoder.countBody(for: request))
+        let urlRequest = makeRequest(ClaudeEndpoints.countTokens, key: key, body: try ClaudeRequestEncoder.countBody(for: request), for: request)
         let (data, response) = try await send(urlRequest)
         guard response.statusCode == 200 else { throw ClaudeErrorMapping.error(status: response.statusCode, body: data) }
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -69,7 +69,7 @@ public struct ClaudeClient: AnswerProvider, TokenCounter {
         _ request: ClaudeRequest, key: String, decoder: inout ClaudeStreamDecoder,
         into continuation: AsyncThrowingStream<AnswerEvent, Error>.Continuation
     ) async throws {
-        let urlRequest = makeRequest(ClaudeEndpoints.messages, key: key, body: try ClaudeRequestEncoder.body(for: request, stream: true))
+        let urlRequest = makeRequest(ClaudeEndpoints.messages, key: key, body: try ClaudeRequestEncoder.body(for: request, stream: true), for: request)
         let (response, lines): (HTTPURLResponse, AsyncThrowingStream<String, Error>)
         do {
             (response, lines) = try await transport.streamLines(urlRequest)
@@ -99,7 +99,7 @@ public struct ClaudeClient: AnswerProvider, TokenCounter {
 
     /// `max_tokens: 0`, not streamed: writes the cache and returns its usage.
     private func warm(_ request: ClaudeRequest, key: String) async throws -> AnswerEvent {
-        let urlRequest = makeRequest(ClaudeEndpoints.messages, key: key, body: try ClaudeRequestEncoder.body(for: request, stream: false))
+        let urlRequest = makeRequest(ClaudeEndpoints.messages, key: key, body: try ClaudeRequestEncoder.body(for: request, stream: false), for: request)
         let (data, response) = try await send(urlRequest)
         guard response.statusCode == 200 else { throw ClaudeErrorMapping.error(status: response.statusCode, body: data) }
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -115,13 +115,14 @@ public struct ClaudeClient: AnswerProvider, TokenCounter {
         }
     }
 
-    private func makeRequest(_ url: URL, key: String, body: Data) -> URLRequest {
+    private func makeRequest(_ url: URL, key: String, body: Data, for claudeRequest: ClaudeRequest) -> URLRequest {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.httpBody = body
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(key, forHTTPHeaderField: "x-api-key")
         request.setValue(ClaudeEndpoints.apiVersion, forHTTPHeaderField: "anthropic-version")
+        if !claudeRequest.mcpServers.isEmpty { request.setValue(ClaudeEndpoints.mcpConnectorBeta, forHTTPHeaderField: "anthropic-beta") }
         return request
     }
 }

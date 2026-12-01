@@ -77,7 +77,7 @@ public enum DetailedPromptLayout {
     public static func request(
         model: DetailedModel, context: AnswerContext, window: ConversationWindow, callStart: Date,
         pages: [ContentBlock] = [], pageImages: [EncodedImage] = [], screenshot: EncodedImage? = nil,
-        question: String, tools: [ToolDefinition] = []
+        question: String, tools: [ToolDefinition] = [], workTools: [MCPServer] = []
     ) -> ClaudeRequest {
         var content: [ContentBlock] = []
         if !context.sectionMaps.isEmpty { content.append(.text(context.sectionMaps.joined(separator: "\n"))) }
@@ -89,8 +89,9 @@ public enum DetailedPromptLayout {
         content.append(.text(Prompts.detailedQuestion(question)))
         return ClaudeRequest(
             purpose: .detailedAnswer, model: model.claudeModel, maxTokens: Budgets.detailedAnswerMaxTokens,
-            system: [.text(Prompts.detailedInstruction), .text(Prompts.space(context.space))],
-            messages: [ClaudeMessage(role: .user, content: content)], tools: tools
+            system: [.text(Prompts.detailedInstruction), .text(Prompts.space(context.space))]
+                + (workTools.isEmpty ? [] : [.text(Prompts.workToolsInstruction)]),
+            messages: [ClaudeMessage(role: .user, content: content)], tools: tools, mcpServers: workTools
         )
     }
 }

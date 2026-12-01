@@ -4,6 +4,9 @@ import Foundation
 public enum SecretKind: String, Sendable, CaseIterable {
     case claudeAPIKey = "claude-api-key"
     case sonioxAPIKey = "soniox-api-key"
+    /// Work tools (1.0 spec §5.2): OAuth access tokens for the MCP servers.
+    case atlassianToken = "atlassian-token"
+    case figmaToken = "figma-token"
 }
 
 public enum KeyVaultError: Error, Equatable, Sendable {

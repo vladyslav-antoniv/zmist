@@ -19,6 +19,11 @@ enum JSONValue: Codable, Sendable, Equatable {
         }
     }
 
+    /// Any `Encodable` as a JSON value, so different shapes can share one array.
+    static func encoded(_ value: some Encodable) throws -> JSONValue {
+        try JSONDecoder().decode(JSONValue.self, from: JSONEncoder().encode(value))
+    }
+
     static func parse(_ text: String) throws -> JSONValue {
         try JSONDecoder().decode(JSONValue.self, from: Data(text.utf8))
     }

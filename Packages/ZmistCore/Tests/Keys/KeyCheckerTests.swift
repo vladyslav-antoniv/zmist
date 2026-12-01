@@ -22,13 +22,18 @@ struct KeyCheckerTests {
         }
     }
 
-    @Test func theKeyTravelsInAHeaderAndNeverInTheURL() {
-        for kind in SecretKind.allCases {
-            let request = ServiceKeyChecker.checkRequest(key: "sk-ant-SECRET", for: kind)
+    @Test func theKeyTravelsInAHeaderAndNeverInTheURL() throws {
+        for kind in [SecretKind.claudeAPIKey, .sonioxAPIKey] {
+            let request = try #require(ServiceKeyChecker.checkRequest(key: "sk-ant-SECRET", for: kind))
             #expect(request.url?.absoluteString.contains("SECRET") == false)
             let headers = request.allHTTPHeaderFields ?? [:]
             #expect(headers.values.contains { $0.contains("sk-ant-SECRET") })
         }
+    }
+
+    @Test func zmistNeverCallsAWorkToolServiceToCheckItsToken() {
+        #expect(ServiceKeyChecker.checkRequest(key: "token", for: .atlassianToken) == nil)
+        #expect(ServiceKeyChecker.checkRequest(key: "token", for: .figmaToken) == nil)
     }
 }
 
