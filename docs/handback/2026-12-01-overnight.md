@@ -191,7 +191,10 @@ text, a file mid-call. Mutations seen red: removing the neighbor rule;
 allowing two tool rounds.
 
 A real race found and fixed: an answer card turned "finished" before its
-usage was saved (`Mark an answer finished only once it is saved`).
+usage was saved (`Mark an answer finished only once it is saved`). Honest
+note: the commit before it (`Answer from original pages…`) went in while
+that test was failing under load — my command did not stop on it; the next
+commit fixes the code.
 
 Not done: the roadmap check (evaluation ≥ 95 %; zero cache writes on the
 detailed model in real usage) needs keys. Vectors are not semantic yet.
@@ -224,6 +227,17 @@ The floating panel is not tested by a test (AppKit window).
 **Verify yourself:** press ⌘⇧L during a call with a slide on screen, then
 ⌘⇧J — the card should talk about the slide; check the thumbnail disappears
 after the first answer.
+
+### Stages 6–8 — not started as branches
+
+- **Stage 6 (search)** is mostly in stage 4 already: word index, vectors,
+  «searched» mode, safety net, "Wider", a file mid-call. Missing: a semantic
+  embedder (see the embeddings decision) and the 1,200-page evaluation.
+- **Stage 7 (Jira, Confluence, Figma through MCP)** and **stage 8 (every
+  edge case of §6.3, history with search, JSON export, Sparkle)** are not
+  started. I stopped at the stage 5 boundary rather than leave one half done.
+- Stage 5's contract and implementation share a commit (no separate
+  contract commit, unlike stages 2–4).
 
 ## Decisions made on your behalf
 
