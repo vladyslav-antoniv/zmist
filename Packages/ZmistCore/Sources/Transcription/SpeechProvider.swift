@@ -30,6 +30,7 @@ public struct SpeechContext: Sendable, Equatable {
 }
 
 public enum SpeechError: Error, Equatable, Sendable {
+    case missingKey
     case invalidKey
     case balanceEmpty
     /// The service refused the request as malformed — a bug on our side.
@@ -48,8 +49,11 @@ public enum SpeechEvent: Sendable, Equatable {
     case reconnecting
     case reconnected
     case failed(SpeechError)
-    /// The stream ended cleanly. `billedDuration` is what the service charges for.
-    case finished(billedDuration: Duration)
+    /// Audio older than the resend buffer was dropped during a long outage.
+    case audioLost(Duration)
+    /// One service stream closed. Soniox bills the whole time a stream is
+    /// open, not only the audio sent.
+    case streamClosed(billedDuration: Duration)
 }
 
 /// Turns one channel of audio into text. Soniox today; replaceable.

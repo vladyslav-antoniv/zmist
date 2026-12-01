@@ -77,6 +77,9 @@ public enum Budgets {
     /// it open and finds a dead connection; a pong later than this means the
     /// connection is lost. Also the time one reconnect attempt gets.
     public static let sonioxPingInterval: Duration = .seconds(5)
+    /// How long Soniox's own reconnect is tried before a new stream: its
+    /// 20-second idle timeout, less the time it takes to notice the drop.
+    public static let sonioxReconnectWindow: Duration = .seconds(10)
     /// Audio kept in memory and resent after a drop.
     public static let sonioxResendBuffer: Duration = .seconds(60)
     /// Soniox refuses a context above 8,000 tokens (≈10,000 characters of
