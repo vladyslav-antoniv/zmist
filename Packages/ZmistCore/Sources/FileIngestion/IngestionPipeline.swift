@@ -111,8 +111,12 @@ public actor IngestionPipeline {
              try String.fetchAll(db, sql: "SELECT image_path FROM pages WHERE file_id = ? AND image_path IS NOT NULL", arguments: [fileId]))
         }
         guard let file else { return }
-        _ = try await dependencies.database.writer.write { db in try Material.deleteOne(db, key: fileId) }
-        if !file.storedPath.isEmpty { try dependencies.folders.remove(file.storedPath) }
+        let copyIsShared = try await dependencies.database.writer.write { db in
+            _ = try Material.deleteOne(db, key: fileId)
+            return try Material.filter(Column("stored_path") == file.storedPath).fetchCount(db) > 0
+        }
+        // The copy is named by its hash, so the same file in another space or conversation shares it.
+        if !file.storedPath.isEmpty, !copyIsShared { try dependencies.folders.remove(file.storedPath) }
         for image in images { try dependencies.folders.remove(image) }
         if let spaceId = file.spaceId { try await MaterialRepository(database: dependencies.database).replanModes(spaceId: spaceId) }
     }

@@ -79,6 +79,23 @@ struct PipelineTests {
         #expect(left == 0)
     }
 
+    @Test func deletingAFileKeepsTheCopyAnotherOwnerStillUses() async throws {
+        let (pipeline, database, _, folders) = try PipelineHarness.make()
+        let spaceId = try await PipelineHarness.space(database)
+        let pdf = try FixtureFactory.pdf([.init(text: FixtureFactory.prose(1))], in: try FixtureFactory.folder())
+        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: spaceId, topic: "", at: Date(), recordOnly: false)
+        guard case .added(let spaceFile) = try await pipeline.add(.file(pdf), owner: .space(spaceId)),
+              case .added(let conversationFile) = try await pipeline.add(.file(pdf), owner: .conversation(conversation.id!)) else {
+            Issue.record("both owners should get the file")
+            return
+        }
+        let copy = try #require(try await database.writer.read { db in try Material.fetchOne(db, key: spaceFile)?.storedPath })
+        try await pipeline.delete(fileId: conversationFile)
+        #expect(FileManager.default.fileExists(atPath: folders.url(copy).path))
+        try await pipeline.delete(fileId: spaceFile)
+        #expect(!FileManager.default.fileExists(atPath: folders.url(copy).path))
+    }
+
     @Test func pastedTextHasNoFileOnDisk() async throws {
         let (pipeline, database, _, folders) = try PipelineHarness.make()
         let spaceId = try await PipelineHarness.space(database)
