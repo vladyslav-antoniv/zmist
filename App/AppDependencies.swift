@@ -29,7 +29,7 @@ enum AppDependencies {
             Task { try? await pipeline.resumeUnfinished() }
             let settings = UserDefaultsSettingsStore()
             let recording = makeRecordingController(
-                database: database, vault: vault, answers: makeAnswers(database: database, client: client, materials: materials), pipeline: pipeline
+                database: database, vault: vault, answers: makeAnswers(database: database, client: client, materials: materials, vault: vault), pipeline: pipeline
             )
             let screenshots = ScreenshotController(recording: recording, screenshotter: ScreenCaptureKitScreenshotter(), folders: folders, settings: settings)
             return .ready(ReadyDependencies(
@@ -54,13 +54,13 @@ enum AppDependencies {
     /// of using the microphone, the call apps and Soniox.
     static var usesDemoSpeech: Bool { UserDefaults.standard.bool(forKey: "ZmistDemoSpeech") }
 
-    private static func makeAnswers(database: AppDatabase, client: ClaudeClient, materials: MaterialAnswers) -> AnswerEnvironment {
+    private static func makeAnswers(database: AppDatabase, client: ClaudeClient, materials: MaterialAnswers, vault: any KeyVault) -> AnswerEnvironment {
         AnswerEnvironment(
             provider: client,
             usage: DatabaseUsageRecorder(database: database), ledger: DatabaseCostLedger(database: database),
             settings: UserDefaultsSettingsStore(), conversations: DatabaseConversationStore(database: database), database: database,
             context: { space, conversationId in try await materials.context(space: space, conversationId: conversationId) },
-            materials: materials
+            materials: materials, workTools: KeychainWorkTools(vault: vault)
         )
     }
 

@@ -119,5 +119,14 @@ private struct SpaceFields: View {
             Text("Opus thinks before it answers: it takes longer, and its thinking is billed too.").font(.caption).foregroundStyle(.secondary)
         }
         Card { Toggle("“Record only” by default", isOn: $space.recordOnlyByDefault).toggleStyle(.switch).tint(Color.zmistAccent) }
+        Card {
+            Toggle(isOn: $space.workTools) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Jira, Confluence and Figma")
+                    Text("Read-only, in detailed answers. Tokens are set in Settings.").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .toggleStyle(.switch).tint(Color.zmistAccent)
+        }
     }
 }

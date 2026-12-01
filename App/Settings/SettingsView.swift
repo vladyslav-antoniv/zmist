@@ -36,6 +36,11 @@ struct SettingsView: View {
                 KeyField(title: "Claude API", model: model.claudeKey, helpURL: ExternalLinks.claudeKeys)
                 KeyField(title: "Soniox API", model: model.sonioxKey, helpURL: ExternalLinks.sonioxKeys)
                 hotkeys
+                SectionHeader(title: "Work tools (read-only)")
+                TokenField(title: "Jira and Confluence token", model: model.atlassianToken)
+                TokenField(title: "Figma token", model: model.figmaToken)
+                Text("Claude reads them for detailed answers in spaces that turn work tools on. Zmist itself never calls these services.")
+                    .font(.caption).foregroundStyle(.secondary)
                 SectionHeader(title: "Costs")
                 Card {
                     HStack {

@@ -2880,6 +2880,96 @@
           }
         }
       }
+    },
+    "Work tools (read-only)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робочі сервіси (лише читання)"
+          }
+        }
+      }
+    },
+    "Jira and Confluence token": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Токен Jira і Confluence"
+          }
+        }
+      }
+    },
+    "Figma token": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Токен Figma"
+          }
+        }
+      }
+    },
+    "Claude reads them for detailed answers in spaces that turn work tools on. Zmist itself never calls these services.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude читає їх для детальних відповідей у просторах, де увімкнено робочі сервіси. Сам Zmist ці сервіси не викликає."
+          }
+        }
+      }
+    },
+    "Jira, Confluence and Figma": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jira, Confluence і Figma"
+          }
+        }
+      }
+    },
+    "Read-only, in detailed answers. Tokens are set in Settings.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише читання, у детальних відповідях. Токени — в налаштуваннях."
+          }
+        }
+      }
+    },
+    "Paste the token (⌘V)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встав токен (⌘V)"
+          }
+        }
+      }
+    },
+    "The Keychain refused: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keychain відмовив: %@"
+          }
+        }
+      }
+    },
+    "Zmist does not call this service itself; Claude uses the token.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist сам цей сервіс не викликає; токен використовує Claude."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
