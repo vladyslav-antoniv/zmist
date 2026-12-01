@@ -29,7 +29,7 @@ public struct SpeechContext: Sendable, Equatable {
     }
 }
 
-public enum SpeechError: Error, Equatable, Sendable {
+public enum SpeechError: Error, Hashable, Sendable {
     case missingKey
     case invalidKey
     case balanceEmpty

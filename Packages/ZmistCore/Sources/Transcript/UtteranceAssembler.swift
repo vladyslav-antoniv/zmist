@@ -86,7 +86,7 @@ public struct UtteranceAssembler: Sendable {
 }
 
 extension Duration {
-    var seconds: TimeInterval {
+    public var seconds: TimeInterval {
         let (whole, attoseconds) = components
         return TimeInterval(whole) + TimeInterval(attoseconds) / 1e18
     }

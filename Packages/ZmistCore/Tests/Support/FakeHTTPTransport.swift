@@ -101,3 +101,11 @@ func waitUntil(_ condition: @Sendable () -> Bool) async {
         try? await Task.sleep(nanoseconds: 1_000_000)
     }
 }
+
+/// `waitUntil` for conditions that read main-actor state.
+@MainActor
+func waitUntilOnMain(_ condition: @MainActor () -> Bool) async {
+    for _ in 0..<1_000 where !condition() {
+        try? await Task.sleep(nanoseconds: 1_000_000)
+    }
+}
