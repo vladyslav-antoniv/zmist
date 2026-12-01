@@ -1,0 +1,151 @@
+# 4. Answers
+
+## 4.1 Quick answer
+
+```
+ ⌘M ─ last 5 min + summary ─┬─ (searched files only) local search → 4 pages
+                            └─ one Haiku request ─ 1–2 sentences + page tags ─ chat
+```
+
+| Step            | What happens                                                              | Where | Target time            |
+|-----------------|---------------------------------------------------------------------------|-------|------------------------|
+| Recording start | Warm the cache: shared prefix written with a 1-hour TTL                   | Haiku | 2–4 s, in background   |
+| Key press       | Take the last 5 minutes of utterances and the rolling summary             | Mac   | under 5 ms             |
+| Search          | Only if some files are «searched»: 4 best pages, original text            | Mac   | 20–50 ms               |
+| Request         | Cached prefix + conversation + found pages + pending screenshot           | Haiku | first token in 0.5–0.8 s |
+| Answer          | Streamed; ends with tags of the pages it used → source chips              | Haiku | ~0.5 s more            |
+| Accounting      | `usage` from the end of the stream → `usage_log` → meter                  | Mac   | —                      |
+
+- `max_tokens` 120.
+- The quick model never receives material images — it reads descriptions. The
+  one image it may get is a fresh screenshot.
+- The question is the last utterance of the other side. If there are none:
+  "I don't see a question — type it."
+- A second press cancels an unfinished answer.
+
+## 4.2 Page selection
+
+One Haiku request with the **same cached prefix** as the quick answer and a
+different task at the end: name up to 8 pages where the answer is, as tags
+(`f1:12,f1:15,f2:4`). `max_tokens` 30. Target 0.6–0.9 s, about $0.001.
+
+- If some files are «searched», the request also carries 30 snippets found by
+  local search; Haiku picks pages using them and the map.
+- Skipped when a quick answer to the same question was just given: its page
+  tags are reused.
+- Skipped when all materials fit the page budget (§4.3): every page is sent.
+
+Why Haiku and not vectors alone: "and why did you choose that?" carries no
+keyword. A model that has read the whole file and the conversation knows what
+"that" is.
+
+## 4.3 Detailed answer
+
+```
+ ⌘⇧J ─ last 10 min + summary ─ page selection (Haiku) ─┐
+                               local search, top 3 ────┴─ union ─ original pages ─ Opus/Sonnet ─ chat
+```
+
+1. **Selection** (§4.2).
+2. **Safety net.** Local search adds its own 3 best pages.
+3. **Assembly.** Original text of the chosen pages; for visual pages also the
+   image; the next page too when the text ends mid-sentence or mid-table.
+   Ceiling: **~10,000 tokens** of pages.
+4. **Request** to Opus or Sonnet — no `cache_control` anywhere.
+5. **Answer**, streamed. Citations become source chips.
+6. **At most one tool round**: the model may call `open_pages` or `search`
+   once if something is missing.
+
+- `max_tokens` 600.
+- Pressing the key again on the same question ("Wider") repeats with up to 20
+  pages. It costs about twice as much, so it is a separate deliberate action.
+
+## 4.4 When the answer is not in the materials
+
+The model says so — "the pages I read don't cover this" — and marks anything
+further as general knowledge. It never invents a page or a quote: a citation
+can only point at text that was sent.
+
+## 4.5 Requests
+
+Quick answer and page selection (Haiku). The prefix is byte-identical in both;
+the task goes last.
+
+```
+system
+  [1] shared instruction (no task)
+  [2] space: description · "about me"
+  [3] maps of all files (page lines)
+  [4] «reads in full» files: page text with tags ⟦f1:12⟧
+      ── cache breakpoint 1 · 1 h ──
+  [5] materials of this conversation
+      ── cache breakpoint 2 · 1 h ──
+messages
+  [6] rolling summary
+  [7] utterances of the last 5 minutes
+  [8] pages found by search
+  [9] pending screenshot
+  [10] task: quick → 1–2 sentences + tags · selection → up to 8 tags
+```
+
+Detailed answer (Opus or Sonnet). No cache.
+
+```
+system
+  instruction for the detailed answer
+  space: description · "about me"
+messages
+  section-level map of the files involved
+  rolling summary + utterances of the last 10 minutes
+  search_result × N        (citations enabled)
+    title:   "Note, p. 15"
+    source:  zmist://f1/15
+    content: original page text
+  image × M                images of the visual pages
+  pending screenshot, full quality
+  question
+tools: open_pages, search   (one round)
+```
+
+- Page images travel inside the request as base64. Nothing is uploaded to
+  Anthropic for storage. If uploads add more than a second on a real call, the
+  Files API is the fallback — a spec change.
+- The Haiku cache TTL is 1 hour: pauses between questions are longer than 5
+  minutes, and the difference is a fraction of a cent.
+
+## 4.6 Conversation window
+
+- Quick: last 5 minutes verbatim. Detailed: last 10 minutes.
+- Everything earlier goes in as a rolling summary that Haiku refreshes in the
+  background about every 10 minutes.
+
+## 4.7 Screenshots
+
+- Whole screen with Zmist's own panel cropped out (a switch includes it), or
+  a region. `SCScreenshotManager`.
+- Compressed to 1280 px for the quick model; the original goes to the detailed
+  one.
+- A screenshot goes into the one answer it was taken for. Later requests carry
+  only a mention of it.
+
+## 4.8 Evaluation
+
+The main risk is that selection misses the page. Five safeguards: two
+independent selections (Haiku and search), the section map in the request, the
+neighbor page, an honest "not found" plus "Wider", and measurement.
+
+Measurement: 30 questions over the fixture files, each with a known answer
+page. Release requires the right page among the selected ones in **at least
+95%** of cases, and the share of correct answers is tracked separately for
+quick and detailed. The file core is not changed without rerunning it.
+
+## 4.9 Why not the alternatives
+
+| Instead of…                                   | Why not                                                              |
+|-----------------------------------------------|----------------------------------------------------------------------|
+| Answering from a summary                      | A retelling loses numbers and exact wording                          |
+| The whole file in an Opus cache               | The write is 2× input price, paid up front on every call, even with no detailed answer |
+| Sending the PDF as is                         | Every page goes as text **and** image: ~78 pages ≈ 163k tokens per answer |
+| Search only (chunks to the model)             | A chunk without its neighbors loses meaning; cuts tables in half      |
+| An agent on the expensive model               | Each tool round pays full input price again and adds seconds          |
+| Cloud embeddings                              | A third key, money, and another company holding the user's files      |

@@ -1,0 +1,59 @@
+# 1. Product
+
+## 1.1 What Zmist does
+
+- **Listens.** Microphone and call audio as two channels; live text appears as
+  a chat — the user on the right, the other side on the left.
+- **Answers quickly.** `⌘M` or `⌃⌥A`: one or two sentences in about a second.
+- **Answers in detail.** `⌘⇧J` or `⌃⌥D`: a conclusion and 3–5 points with the
+  file and page of each, in 5–10 seconds.
+- **Answers typed questions.** `Enter` quick, `⌘Enter` detailed. Works without
+  a call.
+- **Sees the screen.** A screenshot of the whole screen without its own panel,
+  or of a region; a pasted image works too. A screenshot only attaches itself;
+  the answer is a separate key.
+- **Knows the user's materials.** Spaces hold files and text; a file can be
+  dropped into the chat mid-call.
+- **Counts money.** A meter in the chat, a cost breakdown, a daily limit.
+- **Keeps.** Conversation history with search, a summary after the call, copy
+  and JSON export.
+- **Reads work tools.** Jira, Confluence and Figma through MCP, read-only,
+  switched on per space.
+
+## 1.2 What Zmist does not do
+
+- It does not store audio.
+- It does not tell remote speakers apart.
+- It does not answer on its own, without a key press.
+- It does not hide from screen sharing. macOS offers no public way to exclude a
+  window from capture; Zmist tells the user to share a window, not the screen.
+- It does not join the call as a bot.
+
+## 1.3 Spaces
+
+A space is a container like a project: a name, an icon, a description that
+works as an instruction, an "about me here" text, materials, the detailed
+model (Opus or Sonnet), and switches. There are none on first launch; the user
+is offered to create one. A conversation belongs to a space and can have
+materials of its own, local to that conversation.
+
+Limits: 50 files per space, 100 MB per file, 4,000 characters each for the
+description and "about me".
+
+## 1.4 Glossary
+
+| Term             | Meaning                                                                 |
+|------------------|-------------------------------------------------------------------------|
+| space            | A container of materials and settings (§1.3)                            |
+| conversation     | One recorded or typed session inside a space                            |
+| material         | A file or a pasted text, owned by a space or by a conversation          |
+| page             | The unit of original content: a PDF page, a slide, a photo, or a ~600-token part of a text without pages |
+| visual page      | A page whose image carries meaning: a diagram, chart, table, scan, photo |
+| description      | Text Haiku wrote once about a visual page                               |
+| map              | A table of contents Zmist wrote for a file: a line per section and a line per page |
+| chunk            | A ~400-token piece of page text in the search index; it points to its page |
+| reads in full    | File mode: the whole text sits in the Haiku cache                       |
+| searched         | File mode: pages are found by local search per question                 |
+| quick answer     | Haiku, 1–2 sentences                                                    |
+| detailed answer  | Opus or Sonnet, written from selected original pages                    |
+| page selection   | The Haiku step that names which pages the detailed model should read    |

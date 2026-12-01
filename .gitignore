@@ -1,0 +1,38 @@
+# Xcode / Swift
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcworkspace/xcuserdata/
+.swiftpm/
+*.dSYM/
+*.ipa
+*.dmg
+
+# macOS
+.DS_Store
+
+# Secrets — never commit (see CLAUDE.md «Security guardrails»)
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.keychain
+sparkle_private_key*
+AuthKey_*.p8
+
+# Personal data — never commit
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+/local/
+/recordings/
+/shots/
+/fixtures-private/
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/
