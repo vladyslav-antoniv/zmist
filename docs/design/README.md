@@ -60,3 +60,14 @@ difference is a finding to report.
   near-black text on white or light gray, with rounded cards.
 - In the chat the user's utterances are on the right in a dark bubble; the
   other side is on the left in a light one.
+
+## Known differences from the mockups
+
+The spec wins (see the top of this file). These controls are drawn in the
+mockups but not built, on purpose:
+
+| Mockup | What it shows | What Zmist does | Why |
+|--------|---------------|-----------------|-----|
+| Screens 4, 7 | «Відповідати на "Zmist…"» — answer when someone says the app's name | Not built; no switch | Guardrail «Nothing is generated without a key press» (`CLAUDE.md`, 1.0 spec §1.2) |
+| Screen 4 | «Готувати відповідь заздалегідь» switched on | No switch. The `spaces.pregenerate` column exists, is off and is read by nothing; a test keeps it that way | Same guardrail. The switch appears only when a spec describes what it may generate and when |
+| Screen 5 | A picked file with its weight («12 слайдів · 9 тис.») before recording starts | The card says the file joins when recording starts; its weight appears after that | The file belongs to the conversation, which exists only from the start (1.0 spec §3.9) |

@@ -6,7 +6,8 @@ import Testing
 struct KeyPressGuardrailTests {
     private func runScriptedCall(recordOnly: Bool, materials: Bool) async throws -> (FakeAnswerProvider, ConversationModel) {
         let database = try AppDatabase.inMemory()
-        let space = try await DatabaseSpaceStore(database: database).insertSpace(Space(name: "s", icon: .book))
+        // The stored pre-generation switch is on: no spec lets it generate anything yet.
+        let space = try await DatabaseSpaceStore(database: database).insertSpace(Space(name: "s", icon: .book, pregenerate: true))
         let provider = FakeAnswerProvider([.answer("warm", TokenUsage(cacheWrite1hTokens: 3_000))])
         let conversations = DatabaseConversationStore(database: database)
         let bigMaterial = ContentBlock.text("⟦f1:1⟧ …", weight: .counted(3_000))
