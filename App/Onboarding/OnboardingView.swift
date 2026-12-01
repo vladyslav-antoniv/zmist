@@ -15,6 +15,7 @@ struct OnboardingView: View {
                 Spacer()
                 Text("Step \(model.step.rawValue) of \(OnboardingStep.count)").foregroundStyle(.secondary)
             }
+            .padding([.horizontal, .top])
             ScrollView {
                 VStack(alignment: .leading, spacing: Layout.spacing) {
                     switch model.step {
@@ -28,13 +29,18 @@ struct OnboardingView: View {
                         FirstSpaceSection(spaces: spaces, onCreated: finish)
                     }
                 }
+                // Inside the ScrollView, which clips: the focus ring of a field needs this room.
+                .padding(.horizontal)
+                .padding(.vertical, 4)
             }
-            if let finishError {
-                Text(finishError).font(.caption).foregroundStyle(Color.zmistAccent)
+            Group {
+                if let finishError {
+                    Text(finishError).font(.caption).foregroundStyle(Color.zmistAccent)
+                }
+                footer
             }
-            footer
+            .padding([.horizontal, .bottom])
         }
-        .padding()
         .task { await model.requestAudioPermissions() }
     }
 
