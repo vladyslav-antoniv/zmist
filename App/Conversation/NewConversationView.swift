@@ -1,7 +1,8 @@
 import SwiftUI
 import ZmistCore
 
-/// Screen 5: topic, "record only", start; past conversations below.
+/// Screen 5: topic, materials for this conversation, "record only", start;
+/// past conversations below.
 struct NewConversationView: View {
     let spaceId: Int64
     let dependencies: ReadyDependencies
@@ -12,6 +13,8 @@ struct NewConversationView: View {
     @State private var recordOnly = false
     @State private var past: LoadState<[ConversationSummary]> = .loading
     @State private var isStarting = false
+    @State private var pending = PendingMaterials()
+    @State private var spaceMaterials: MaterialsModel?
 
     var body: some View {
         ScrollView {
@@ -20,6 +23,7 @@ struct NewConversationView: View {
                 TextField("What is this conversation about?", text: $topic, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
                     .lineLimit(2...4)
+                PendingMaterialsSection(pending: pending, budgetLeft: Budgets.readsInFullTokens - (spaceMaterials?.readsInFullUsed ?? 0))
                 Card {
                     Toggle(isOn: $recordOnly) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -98,6 +102,9 @@ struct NewConversationView: View {
         do {
             space = try await dependencies.spaceStore.space(id: spaceId)
             if let space { recordOnly = space.recordOnlyByDefault }
+            let materials = dependencies.materials.model(owner: .space(spaceId), spaceId: spaceId)
+            spaceMaterials = materials
+            await materials.reload()
             past = .loaded(try await dependencies.conversationStore.pastConversations(spaceId: spaceId))
         } catch {
             past = .failed(String(describing: error))
@@ -108,7 +115,8 @@ struct NewConversationView: View {
         guard let space, !isStarting else { return }
         isStarting = true
         Task {
-            if await dependencies.recording.startRecording(space: space, topic: topic, recordOnly: recordOnly) != nil {
+            if await dependencies.recording.startRecording(space: space, topic: topic, recordOnly: recordOnly, materials: pending.sources) != nil {
+                pending.clear()
                 onOpen(.activeRecording)
             }
             isStarting = false

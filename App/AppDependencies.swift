@@ -27,7 +27,9 @@ enum AppDependencies {
             ))
             let materials = MaterialAnswers(database: database, folders: folders, embedder: HashingEmbedder(), provider: client)
             Task { try? await pipeline.resumeUnfinished() }
-            let recording = makeRecordingController(database: database, vault: vault, answers: makeAnswers(database: database, client: client, materials: materials))
+            let recording = makeRecordingController(
+                database: database, vault: vault, answers: makeAnswers(database: database, client: client, materials: materials), pipeline: pipeline
+            )
             return .ready(ReadyDependencies(
                 database: database,
                 vault: vault,
@@ -59,8 +61,10 @@ enum AppDependencies {
         )
     }
 
-    private static func makeRecordingController(database: AppDatabase, vault: any KeyVault, answers: AnswerEnvironment) -> RecordingController {
-        RecordingController(conversations: DatabaseConversationStore(database: database), answers: answers) {
+    private static func makeRecordingController(
+        database: AppDatabase, vault: any KeyVault, answers: AnswerEnvironment, pipeline: IngestionPipeline
+    ) -> RecordingController {
+        RecordingController(conversations: DatabaseConversationStore(database: database), answers: answers, materials: pipeline) {
             let utterances = DatabaseUtteranceStore(database: database)
             let usage = DatabaseUsageRecorder(database: database)
             if usesDemoSpeech {

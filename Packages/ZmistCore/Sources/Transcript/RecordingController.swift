@@ -12,14 +12,16 @@ public final class RecordingController {
     private let conversations: any ConversationStore
     private let makeDependencies: @MainActor () -> RecordingSession.Dependencies
     private let answers: AnswerEnvironment?
+    private let materials: (any MaterialAdding)?
     private var background: [Task<Void, Never>] = []
 
     public init(
-        conversations: any ConversationStore, answers: AnswerEnvironment? = nil,
+        conversations: any ConversationStore, answers: AnswerEnvironment? = nil, materials: (any MaterialAdding)? = nil,
         makeDependencies: @escaping @MainActor () -> RecordingSession.Dependencies
     ) {
         self.conversations = conversations
         self.answers = answers
+        self.materials = materials
         self.makeDependencies = makeDependencies
     }
 
@@ -32,10 +34,13 @@ public final class RecordingController {
 
     public var isRecording: Bool { active?.isRecording == true }
 
-    /// Creates the conversation and starts both channels. A second call while
-    /// starting or recording does nothing.
+    /// Creates the conversation and starts both channels, then attaches the
+    /// materials picked before the call. A second call while starting or
+    /// recording does nothing.
     @discardableResult
-    public func startRecording(space: Space, topic: String, recordOnly: Bool, terms: [String] = []) async -> ConversationModel? {
+    public func startRecording(
+        space: Space, topic: String, recordOnly: Bool, terms: [String] = [], materials picked: [MaterialSource] = []
+    ) async -> ConversationModel? {
         guard active == nil, let spaceId = space.id else { return active }
         let start = Date()
         do {
@@ -52,6 +57,7 @@ public final class RecordingController {
             model.answers = makeAnswerCoordinator(for: conversation, space: space)
             try await session.start()
             startError = nil
+            attach(picked, to: conversationId, model: model)
             if !recordOnly { startBackgroundWork(model: model, space: space, conversationId: conversationId, start: start) }
             return model
         } catch {
@@ -98,6 +104,23 @@ public final class RecordingController {
                 }
             }
         })
+    }
+
+    /// In the background, one by one, so recording never waits for a file.
+    /// Not cancelled by «Stop»: a file the user chose is still added.
+    private func attach(_ picked: [MaterialSource], to conversationId: Int64, model: ConversationModel) {
+        guard !picked.isEmpty else { return }
+        let adder = materials
+        Task { [weak model] in
+            for source in picked {
+                do {
+                    guard let adder else { throw IngestionError.unreadable("Materials cannot be added in this build.") }
+                    _ = try await adder.add(source, owner: .conversation(conversationId))
+                } catch {
+                    model?.report(.materialNotAdded(name: source.displayName, reason: IngestionPipeline.describe(error)))
+                }
+            }
+        }
     }
 
     /// Leaves the finished conversation's screen.

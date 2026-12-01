@@ -153,3 +153,8 @@ Two levels, written by Haiku in one pass:
 - If it does not fit what is left of the 70,000 budget, it is «searched».
   Materials already prepared are not touched mid-call.
 - After the call a button moves it into the space.
+- Files and text can also be picked on screen 5 «New conversation», before
+  the conversation exists. They join it when recording starts, in the
+  background, and from then on follow the rules above. Before the start the
+  card says so; its weight is known only after it joins. A file that cannot
+  join is a banner in the chat; recording continues.

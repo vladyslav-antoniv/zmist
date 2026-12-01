@@ -4,6 +4,13 @@ import Foundation
 public enum MaterialSource: Sendable, Equatable {
     case file(URL)
     case pastedText(name: String, text: String)
+
+    public var displayName: String {
+        switch self {
+        case .file(let url): url.lastPathComponent
+        case .pastedText(let name, _): name
+        }
+    }
 }
 
 /// One page as a format reader produced it, before anything is paid for.

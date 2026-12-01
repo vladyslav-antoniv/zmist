@@ -302,13 +302,15 @@ struct ProblemBanner: View {
         case .audioCapture: "Zmist cannot hear the microphone."
         case .backgroundRequest: "A background request to Claude failed. Answers still work."
         case .screenshot: "The screenshot failed. Check «Screen & System Audio Recording» in System Settings."
+        case .materialNotAdded(let name, _): "«\(name)» did not join this conversation."
         }
     }
 
     private var detail: String? {
         switch problem {
         case .transcription(.rejected(let reason)), .transcription(.serviceUnavailable(let reason)): reason
-        case .storage(let reason), .audioCapture(_, let reason), .backgroundRequest(let reason), .screenshot(let reason): reason
+        case .storage(let reason), .audioCapture(_, let reason), .backgroundRequest(let reason), .screenshot(let reason),
+             .materialNotAdded(_, let reason): reason
         default: nil
         }
     }

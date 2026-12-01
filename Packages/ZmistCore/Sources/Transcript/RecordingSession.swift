@@ -19,6 +19,8 @@ public enum RecordingProblem: Sendable, Equatable, Hashable {
     /// The cache warm-up or the rolling summary failed; answers still work.
     case backgroundRequest(String)
     case screenshot(String)
+    /// A material picked before the call could not join it.
+    case materialNotAdded(name: String, reason: String)
 }
 
 /// Runs one recording: two channels → gate → speech → utterances → database.

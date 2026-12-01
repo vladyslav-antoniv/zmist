@@ -2400,6 +2400,66 @@
           }
         }
       }
+    },
+    "Add to this conversation": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати до цієї розмови"
+          }
+        }
+      }
+    },
+    "Joins when recording starts · this conversation only": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додасться, коли почнеш запис · лише ця розмова"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прибрати"
+          }
+        }
+      }
+    },
+    "Already added": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже додано"
+          }
+        }
+      }
+    },
+    "«%@» did not join this conversation.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«%@» не вдалося додати до розмови."
+          }
+        }
+      }
+    },
+    "Already in this space": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже є в цьому просторі"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
