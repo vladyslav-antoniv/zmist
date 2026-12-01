@@ -4,7 +4,7 @@
 
 | Table           | Holds                                                                        |
 |-----------------|------------------------------------------------------------------------------|
-| `spaces`        | name, icon, description, "about me", detailed model, switches                |
+| `spaces`        | name, icon, description, "about me", detailed model, other side's name, switches |
 | `conversations` | space, topic, start and end, cost, rolling summary                           |
 | `messages`      | utterances and answers: who, text, time, model, sources                      |
 | `files`         | owner (space or conversation), hash, weight, mode, status, rows of a table   |

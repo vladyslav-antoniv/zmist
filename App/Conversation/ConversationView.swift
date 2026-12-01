@@ -27,13 +27,13 @@ struct ConversationView: View {
                             case .message(let message) where message.kind == .quickAnswer || message.kind == .detailedAnswer:
                                 StoredAnswerView(message: message)
                             case .message(let message):
-                                MessageBubble(message: message)
+                                MessageBubble(message: message, otherSideLabel: model.otherSideLabel)
                             case .card(let card):
                                 AnswerCardView(card: card)
                             }
                         }
                         ForEach(model.liveLines, id: \.speaker) { line in
-                            LiveBubble(line: line)
+                            LiveBubble(line: line, otherSideLabel: model.otherSideLabel)
                         }
                         if let answers = model.answers { LimitBanner(answers: answers) }
                         if stoppedNotice {
@@ -172,6 +172,7 @@ struct ChatItem: Identifiable {
 
 private struct MessageBubble: View {
     let message: StoredMessage
+    let otherSideLabel: String
 
     var body: some View {
         switch message.speaker {
@@ -194,7 +195,7 @@ private struct MessageBubble: View {
         case .them, nil:
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Them").font(.caption.bold()).foregroundStyle(.secondary)
+                    Text(otherSideLabel).font(.caption.bold()).foregroundStyle(.secondary)
                     Text(message.text).textSelection(.enabled)
                 }
                 .padding(10)
@@ -208,12 +209,13 @@ private struct MessageBubble: View {
 /// The words being spoken right now: gray and italic until final.
 private struct LiveBubble: View {
     let line: LiveUtterance
+    let otherSideLabel: String
 
     var body: some View {
         HStack {
             if line.speaker == .me { Spacer(minLength: 40) }
             VStack(alignment: .leading, spacing: 2) {
-                if line.speaker == .them { Text("Them").font(.caption.bold()).foregroundStyle(.secondary) }
+                if line.speaker == .them { Text(otherSideLabel).font(.caption.bold()).foregroundStyle(.secondary) }
                 Text(line.text).italic().foregroundStyle(.secondary)
             }
             .padding(10)

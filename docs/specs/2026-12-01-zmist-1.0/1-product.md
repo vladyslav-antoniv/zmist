@@ -33,12 +33,19 @@
 
 A space is a container like a project: a name, an icon, a description that
 works as an instruction, an "about me here" text, materials, the detailed
-model (Opus or Sonnet), and switches. There are none on first launch; the user
+model (Opus or Sonnet), the name the chat gives the other side, and
+switches. There are none on first launch; the user
 is offered to create one. A conversation belongs to a space and can have
 materials of its own, local to that conversation.
 
+The name for the other side is shown above their lines in the chat. It is
+empty by default, and the chat then says "Them" («Співрозмовник»); the
+«Study» template sets "Teacher" («Викладач»). Speakers on the other side
+are still not told apart: the name labels the channel, not a person. The
+requests to Claude keep saying "Them".
+
 Limits: 50 files per space, 100 MB per file, 4,000 characters each for the
-description and "about me".
+description and "about me", 40 for the name of the other side.
 
 ## 1.4 Glossary
 

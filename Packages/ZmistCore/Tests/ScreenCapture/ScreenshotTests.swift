@@ -34,7 +34,7 @@ struct ScreenshotAnswerTests {
         let store = DatabaseConversationStore(database: database)
         let conversation = try await store.startConversation(spaceId: space.id!, topic: "", at: Date())
         let provider = FakeAnswerProvider([.answer("Схема.", TokenUsage(inputTokens: 1)), .answer("Ще.", TokenUsage(inputTokens: 1))])
-        let model = ConversationModel(conversation: conversation, store: store)
+        let model = ConversationModel(conversation: conversation, store: store, otherSideLabel: "Them")
         model.answers = AnswerCoordinator(conversation: conversation, dependencies: AnswerDependencies(
             provider: provider, conversations: store, usage: DatabaseUsageRecorder(database: database),
             ledger: DatabaseCostLedger(database: database), settings: InMemorySettingsStore(), context: { AnswerContext(space: space) }

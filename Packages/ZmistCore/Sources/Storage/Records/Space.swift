@@ -15,6 +15,8 @@ public struct Space: Codable, Sendable, Hashable, Identifiable, TableRecord, Sna
     public var recordOnlyByDefault: Bool
     public var workTools: Bool
     public var createdAt: Date
+    /// What the chat calls the other side («Викладач»); empty means the default.
+    public var otherSideName: String
 
     public init(
         id: Int64? = nil,
@@ -26,7 +28,8 @@ public struct Space: Codable, Sendable, Hashable, Identifiable, TableRecord, Sna
         pregenerate: Bool = false,
         recordOnlyByDefault: Bool = false,
         workTools: Bool = false,
-        createdAt: Date = Date()
+        createdAt: Date = Date(),
+        otherSideName: String = ""
     ) {
         self.id = id
         self.name = name
@@ -38,6 +41,15 @@ public struct Space: Codable, Sendable, Hashable, Identifiable, TableRecord, Sna
         self.recordOnlyByDefault = recordOnlyByDefault
         self.workTools = workTools
         self.createdAt = createdAt
+        self.otherSideName = otherSideName
+    }
+
+    public static var defaultOtherSideLabel: String { String(localized: "Them") }
+
+    /// The label above the other side's lines in the chat.
+    public var otherSideLabel: String {
+        let name = otherSideName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? Self.defaultOtherSideLabel : name
     }
 }
 

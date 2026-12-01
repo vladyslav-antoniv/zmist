@@ -135,8 +135,10 @@ struct PastConversationView: View {
     private func load() async {
         do {
             let conversation = try await dependencies.conversationStore.conversation(id: conversationId)
-            let loaded = ConversationModel(conversation: conversation, store: dependencies.conversationStore)
-            if let space = try await dependencies.spaceStore.space(id: conversation.spaceId) {
+            let space = try await dependencies.spaceStore.space(id: conversation.spaceId)
+            let loaded = ConversationModel(conversation: conversation, store: dependencies.conversationStore,
+                                           otherSideLabel: space?.otherSideLabel ?? Space.defaultOtherSideLabel)
+            if let space {
                 loaded.answers = dependencies.recording.makeAnswerCoordinator(for: conversation, space: space)
             }
             model = loaded

@@ -8,6 +8,8 @@ public final class ConversationModel {
     public let conversation: Conversation
     /// "Record only": no automatic paid requests, keys still answer.
     public let recordOnly: Bool
+    /// The space's name for the other side, shown above their lines.
+    public let otherSideLabel: String
     public private(set) var messages: [StoredMessage] = []
     public private(set) var live: [Speaker: LiveUtterance] = [:]
     public private(set) var problems: [RecordingProblem] = []
@@ -24,10 +26,11 @@ public final class ConversationModel {
     private var listener: Task<Void, Never>?
     private var channels = 0
 
-    public init(conversation: Conversation, store: any ConversationStore, recordOnly: Bool = false) {
+    public init(conversation: Conversation, store: any ConversationStore, recordOnly: Bool = false, otherSideLabel: String) {
         self.conversation = conversation
         self.store = store
         self.recordOnly = recordOnly
+        self.otherSideLabel = otherSideLabel
     }
 
     public func elapsed(at now: Date) -> Duration {

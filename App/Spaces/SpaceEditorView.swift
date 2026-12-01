@@ -98,6 +98,8 @@ private struct SpaceFields: View {
         TextEditor(text: $space.description).frame(minHeight: 70).border(Color(nsColor: .separatorColor))
         SectionHeader(title: "About me here")
         TextEditor(text: $space.aboutMe).frame(minHeight: 50).border(Color(nsColor: .separatorColor))
+        SectionHeader(title: "The other side is called")
+        TextField("Them", text: $space.otherSideName).textFieldStyle(.roundedBorder)
         SectionHeader(title: "Answers")
         Card {
             HStack {

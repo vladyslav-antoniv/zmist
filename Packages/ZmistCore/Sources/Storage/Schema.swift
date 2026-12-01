@@ -10,6 +10,9 @@ enum Schema {
         migrator.registerMigration("v2-table-row-count") { db in
             try db.execute(sql: "ALTER TABLE files ADD COLUMN table_row_count INTEGER")
         }
+        migrator.registerMigration("v3-other-side-name") { db in
+            try db.execute(sql: "ALTER TABLE spaces ADD COLUMN other_side_name TEXT NOT NULL DEFAULT ''")
+        }
     }
 
     private static let v1 = """

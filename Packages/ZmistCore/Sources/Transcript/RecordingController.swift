@@ -46,7 +46,7 @@ public final class RecordingController {
         do {
             let conversation = try await conversations.startConversation(spaceId: spaceId, topic: topic, at: start)
             guard let conversationId = conversation.id else { return nil }
-            let model = ConversationModel(conversation: conversation, store: conversations, recordOnly: recordOnly)
+            let model = ConversationModel(conversation: conversation, store: conversations, recordOnly: recordOnly, otherSideLabel: space.otherSideLabel)
             active = model
             let dependencies = makeDependencies()
             let session = RecordingSession(

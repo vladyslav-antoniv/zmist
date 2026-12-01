@@ -111,6 +111,15 @@ struct RecordingSessionTests {
         await recording.stopRecording()
     }
 
+    @Test func aRecordingCallsTheOtherSideByTheSpacesName() async throws {
+        let database = try AppDatabase.inMemory()
+        let space = try await DatabaseSpaceStore(database: database).insertSpace(Space(name: "Навчання", icon: .book, otherSideName: "Викладач"))
+        let recording = controller(database, sources: [SilentAudioSource(channel: .them)], speech: ScriptedSpeechProvider(lines: []))
+        let model = try #require(await recording.startRecording(space: space, topic: "", recordOnly: true))
+        #expect(model.otherSideLabel == "Викладач")
+        await recording.stopRecording()
+    }
+
     @Test func aClosedSonioxStreamIsBilledForItsWholeDuration() async throws {
         let (database, space) = try await makeDatabase()
         struct ClosingStream: SpeechStream {

@@ -55,6 +55,7 @@ public enum Budgets {
     public static let spaceMaxFiles = 50
     public static let fileMaxBytes = 100 * 1_024 * 1_024
     public static let spaceTextMaxCharacters = 4_000
+    public static let otherSideNameMaxCharacters = 40
     /// A page of text that has no pages of its own.
     public static let textPartTokens = 600
     public static let chunkTokens = 400

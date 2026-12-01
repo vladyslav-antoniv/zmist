@@ -88,5 +88,8 @@ public enum SpaceRules {
         if space.aboutMe.count > Budgets.spaceTextMaxCharacters {
             throw SpaceValidationError.textTooLong(field: "aboutMe", limit: Budgets.spaceTextMaxCharacters)
         }
+        if space.otherSideName.count > Budgets.otherSideNameMaxCharacters {
+            throw SpaceValidationError.textTooLong(field: "otherSideName", limit: Budgets.otherSideNameMaxCharacters)
+        }
     }
 }

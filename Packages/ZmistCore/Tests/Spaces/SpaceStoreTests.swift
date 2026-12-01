@@ -36,6 +36,25 @@ struct SpaceStoreTests {
         }
     }
 
+    @Test func theOtherSideNameIsSavedWithTheSpace() async throws {
+        let store = DatabaseSpaceStore(database: try AppDatabase.inMemory())
+        let saved = try await store.insertSpace(Space(name: "Навчання", icon: .book, otherSideName: "Викладач"))
+        let read = try await store.space(id: saved.id!)
+        #expect(read?.otherSideLabel == "Викладач")
+    }
+
+    @Test func aBlankOtherSideNameFallsBackToTheDefault() {
+        #expect(Space(name: "x", icon: .star, otherSideName: "   ").otherSideLabel == Space.defaultOtherSideLabel)
+    }
+
+    @Test func anOtherSideNameOverTheLimitIsRefused() async throws {
+        let store = DatabaseSpaceStore(database: try AppDatabase.inMemory())
+        let long = String(repeating: "я", count: Budgets.otherSideNameMaxCharacters + 1)
+        await #expect(throws: SpaceValidationError.textTooLong(field: "otherSideName", limit: Budgets.otherSideNameMaxCharacters)) {
+            _ = try await store.insertSpace(Space(name: "x", icon: .star, otherSideName: long))
+        }
+    }
+
     @Test func deletingASpaceDeletesItsConversations() async throws {
         let database = try AppDatabase.inMemory()
         let store = DatabaseSpaceStore(database: database)

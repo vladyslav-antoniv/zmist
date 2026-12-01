@@ -21,7 +21,8 @@ enum SpaceTemplate: CaseIterable, Identifiable {
             Space(
                 name: title, icon: .book,
                 description: String(localized: "Classes and defenses: course projects, labs, presentations. Answer as a student — short and to the point."),
-                detailedModel: .sonnet
+                detailedModel: .sonnet,
+                otherSideName: String(localized: "Teacher")
             )
         case .work:
             Space(
