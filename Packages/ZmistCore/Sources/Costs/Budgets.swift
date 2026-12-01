@@ -63,26 +63,46 @@ public enum Budgets {
     // MARK: Token estimates
 
     /// Conversation text is never counted with `count_tokens` on a key press
-    /// (it would add a round-trip). One token per two characters over-counts
-    /// both English and Ukrainian, so a request estimated under the Haiku
-    /// ceiling is under it for real.
-    public static let conservativeCharactersPerToken = 2
+    /// (it would add a round-trip). One token per character over-counts both
+    /// English and Ukrainian, so a request estimated under the Haiku ceiling
+    /// is under it for real.
+    public static let conservativeCharactersPerToken = 1
     /// Anthropic's image token formula: width × height / 750.
     public static let imagePixelsPerToken = 750
 
     // MARK: Transcription (§2.3 «Soniox», §2.4 «Utterances»)
 
     public static let audioSampleRate = 16_000
-    /// Soniox closes a stream idle for 20 s; a keepalive goes out well before.
-    public static let sonioxKeepaliveInterval: Duration = .seconds(10)
+    /// Soniox ends a stream idle for 20 s. A ping every quarter of that keeps
+    /// it open and finds a dead connection; a pong later than this means the
+    /// connection is lost. Also the time one reconnect attempt gets.
+    public static let sonioxPingInterval: Duration = .seconds(5)
     /// Audio kept in memory and resent after a drop.
     public static let sonioxResendBuffer: Duration = .seconds(60)
+    /// Soniox refuses a context above 8,000 tokens (≈10,000 characters of
+    /// English); Ukrainian takes more tokens per character, so a margin.
+    public static let sonioxContextMaxCharacters = 6_000
+    /// One audio message to Soniox.
+    public static let audioMessageDuration: Duration = .milliseconds(100)
     /// A Soniox stream lasts at most 300 minutes; a new one opens before that.
     public static let sonioxStreamRollover: Duration = .seconds(290 * 60)
     /// Neighbor utterances of one channel closer than this are merged.
     public static let utteranceMergeGap: Duration = .milliseconds(1_500)
     /// Silence from the other side before the "check the sound" hint (§6.3).
     public static let otherSideSilenceHint: Duration = .seconds(30)
+
+    // MARK: Voice-activity gate (§2.3 «Silence is not sent»)
+
+    public static let gateFrameDuration: Duration = .milliseconds(20)
+    /// A frame louder than this (RMS, dBFS) counts as voice.
+    public static let gateVoiceThresholdDBFS = -45.0
+    /// Voice must last this long to open the gate; a click does not.
+    public static let gateMinimumVoice: Duration = .milliseconds(60)
+    /// Audio before the first voiced frame, so the first syllable is not cut.
+    public static let gatePreRoll: Duration = .milliseconds(300)
+    /// Audio kept after the last voiced frame. Soniox asks for ~200 ms of
+    /// silence before a `finalize`.
+    public static let gateHangover: Duration = .milliseconds(500)
 
     // MARK: Search (§3.7 «Search»)
 
