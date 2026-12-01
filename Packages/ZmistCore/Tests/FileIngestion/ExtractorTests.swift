@@ -20,7 +20,7 @@ struct ExtractorTests {
         let folder = try FixtureFactory.folder()
         let url = try FixtureFactory.docx(sections: [("Вимоги", ["Поля 2 см.", "Шрифт 14."]), ("Оформлення", ["Таблиці з підписом."])],
                                           table: [["Параметр", "Значення"], ["Поля", "2 см"]], in: folder)
-        let pages = try DOCXExtractor().extractPages(from: url)
+        let pages = try DOCXExtractor().extract(from: url).pages
         #expect(pages.map(\.section) == ["Вимоги", "Оформлення"])
         #expect(pages[1].text.contains("Параметр | Значення"))
         #expect(pages[0].text.contains("Поля 2 см."))
@@ -29,7 +29,7 @@ struct ExtractorTests {
     @Test func pptxSlidesInOrderWithNotesAndPictures() throws {
         let folder = try FixtureFactory.folder()
         let slides = (1...12).map { (text: "Слайд \($0)\nПідзаголовок", notes: $0 == 2 ? "Сказати про батарею" : "", picture: $0 == 3) }
-        let pages = try PPTXExtractor().extractPages(from: FixtureFactory.pptx(slides: slides, in: folder))
+        let pages = try PPTXExtractor().extract(from: FixtureFactory.pptx(slides: slides, in: folder)).pages
         #expect(pages.count == 12)
         #expect(pages[9].text.hasPrefix("Слайд 10"))
         #expect(pages[1].text.contains("Speaker notes: Сказати про батарею"))
@@ -39,10 +39,12 @@ struct ExtractorTests {
 
     @Test func csvIsPagedAndCappedWithTheHeaderOnEveryPage() {
         let rows = (1...2_500).map { "\($0),\"значення, з комою\",\($0 * 2)" }
-        let pages = CSVExtractor.pages(from: "id,назва,число\n" + rows.joined(separator: "\n"))
+        let extraction = CSVExtractor.extraction(from: "id,назва,число\n" + rows.joined(separator: "\n"))
+        let pages = extraction.pages
         #expect(pages.count == Budgets.tableMaxRows / Budgets.tableRowsPerPage)
         #expect(pages.allSatisfy { $0.text.hasPrefix("id | назва | число") })
         #expect(pages[0].text.contains("1 | значення, з комою | 2"))
+        #expect(extraction.tableRowCount == 2_501)
     }
 
     @Test(arguments: ["talk.mp4", "voice.m4a", "bundle.zip", "deck.key", "sheet.xlsx", "old.doc"])
@@ -53,7 +55,7 @@ struct ExtractorTests {
     @Test func pdfTextIsReadPerPage() throws {
         let folder = try FixtureFactory.folder()
         let url = try FixtureFactory.pdf([.init(text: FixtureFactory.prose(1)), .init(text: FixtureFactory.prose(2))], in: folder)
-        let pages = try PDFExtractor().extractPages(from: url)
+        let pages = try PDFExtractor().extract(from: url).pages
         #expect(pages.count == 2)
         #expect(pages[1].text.contains("Сторінка 2"))
     }

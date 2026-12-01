@@ -28,9 +28,9 @@ extension IngestionPipeline {
     // MARK: Step 3
 
     private func extractText(_ file: Material, fileId: Int64) async throws {
-        let pages = try FormatRegistry.extractor(for: file.format).extractPages(from: dependencies.folders.url(file.storedPath))
-        guard !pages.isEmpty else { throw IngestionError.empty }
-        try await replacePages(pages, fileId: fileId)
+        let extraction = try FormatRegistry.extractor(for: file.format).extract(from: dependencies.folders.url(file.storedPath))
+        guard !extraction.pages.isEmpty else { throw IngestionError.empty }
+        try await replacePages(extraction.pages, fileId: fileId)
     }
 
     private func replacePages(_ pages: [ExtractedPage], fileId: Int64) async throws {

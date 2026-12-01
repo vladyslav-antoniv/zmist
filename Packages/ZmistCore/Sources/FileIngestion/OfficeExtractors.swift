@@ -69,7 +69,7 @@ final class ElementCollector: NSObject, XMLParserDelegate {
 /// DOCX: paragraphs, headings as sections, tables as rows (1.0 spec §3.8).
 /// Embedded pictures become visual pages after the text.
 struct DOCXExtractor: PageExtractor {
-    func extractPages(from url: URL) throws -> [ExtractedPage] {
+    func extract(from url: URL) throws -> Extraction {
         let archive = try OfficeArchive(url: url)
         guard let xml = try archive.data("word/document.xml") else { throw IngestionError.unreadable("No word/document.xml.") }
         let reader = DocumentReader()
@@ -79,7 +79,7 @@ struct DOCXExtractor: PageExtractor {
             guard let data = try archive.data(path), let image = try? ImageEncoding.jpeg(ImageEncoding.cgImage(from: data)) else { continue }
             pages.append(ExtractedPage(number: pages.count + 1, section: "", text: "", image: image))
         }
-        return pages
+        return Extraction(pages: pages)
     }
 
     final class DocumentReader: NSObject, XMLParserDelegate {
@@ -150,7 +150,7 @@ struct DOCXExtractor: PageExtractor {
 /// PPTX: one page per slide — its text, its speaker notes, its first
 /// picture. Slides are not rendered (1.0 spec §3.8).
 struct PPTXExtractor: PageExtractor {
-    func extractPages(from url: URL) throws -> [ExtractedPage] {
+    func extract(from url: URL) throws -> Extraction {
         let archive = try OfficeArchive(url: url)
         let slides = archive.paths
             .compactMap { path -> (Int, String)? in
@@ -159,7 +159,7 @@ struct PPTXExtractor: PageExtractor {
                 return (number, path)
             }
             .sorted { $0.0 < $1.0 }
-        return try slides.enumerated().map { index, slide in
+        return Extraction(pages: try slides.enumerated().map { index, slide in
             var text = try Self.text(archive.data(slide.1))
             if let notesPath = try archive.relationshipTargets(of: slide.1, kind: "/notesSlide").first {
                 let notes = try Self.text(archive.data(notesPath)).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -170,7 +170,7 @@ struct PPTXExtractor: PageExtractor {
                 image = try? ImageEncoding.jpeg(ImageEncoding.cgImage(from: data))
             }
             return ExtractedPage(number: index + 1, section: "", text: text.trimmingCharacters(in: .whitespacesAndNewlines), image: image)
-        }
+        })
     }
 
     /// The `a:t` runs of a slide, one line per `a:p` paragraph.

@@ -55,8 +55,8 @@ enum TextSplitter {
 
 /// TXT, code and pasted text: one untitled section.
 struct PlainTextExtractor: PageExtractor {
-    func extractPages(from url: URL) throws -> [ExtractedPage] {
-        Self.pages(from: try TextFile.read(url))
+    func extract(from url: URL) throws -> Extraction {
+        Extraction(pages: Self.pages(from: try TextFile.read(url)))
     }
 
     static func pages(from text: String) -> [ExtractedPage] {
@@ -66,8 +66,8 @@ struct PlainTextExtractor: PageExtractor {
 
 /// Markdown: every `#` heading starts a section.
 struct MarkdownExtractor: PageExtractor {
-    func extractPages(from url: URL) throws -> [ExtractedPage] {
-        Self.pages(from: try TextFile.read(url))
+    func extract(from url: URL) throws -> Extraction {
+        Extraction(pages: Self.pages(from: try TextFile.read(url)))
     }
 
     static func pages(from text: String) -> [ExtractedPage] {
@@ -92,22 +92,14 @@ struct MarkdownExtractor: PageExtractor {
     }
 }
 
-/// CSV: a page per 200 rows, the first 2,000 rows (1.0 spec §3.8).
+/// CSV: one table, paged by `TablePages`.
 struct CSVExtractor: PageExtractor {
-    func extractPages(from url: URL) throws -> [ExtractedPage] {
-        Self.pages(from: try TextFile.read(url))
+    func extract(from url: URL) throws -> Extraction {
+        Self.extraction(from: try TextFile.read(url))
     }
 
-    static func pages(from text: String) -> [ExtractedPage] {
-        let rows = parse(text).prefix(Budgets.tableMaxRows)
-        guard let header = rows.first else { return [] }
-        let body = Array(rows.dropFirst())
-        return stride(from: 0, to: max(body.count, 1), by: Budgets.tableRowsPerPage).enumerated().map { index, start in
-            let slice = body[start..<min(start + Budgets.tableRowsPerPage, body.count)]
-            let lines = [header] + slice
-            return ExtractedPage(number: index + 1, section: "rows \(start + 1)–\(start + slice.count)",
-                                 text: lines.map { $0.joined(separator: " | ") }.joined(separator: "\n"))
-        }
+    static func extraction(from text: String) -> Extraction {
+        TablePages.extraction(of: [.init(name: nil, rows: parse(text))])
     }
 
     /// RFC 4180: quoted fields may hold commas, quotes ("") and line breaks.

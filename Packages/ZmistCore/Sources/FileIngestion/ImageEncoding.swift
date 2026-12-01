@@ -38,9 +38,9 @@ enum ImageEncoding {
 
 /// JPG, PNG, HEIC: one photo, one visual page.
 struct ImageExtractor: PageExtractor {
-    func extractPages(from url: URL) throws -> [ExtractedPage] {
+    func extract(from url: URL) throws -> Extraction {
         let data: Data
         do { data = try Data(contentsOf: url) } catch { throw IngestionError.unreadable(error.localizedDescription) }
-        return [ExtractedPage(number: 1, text: "", image: try ImageEncoding.jpeg(try ImageEncoding.cgImage(from: data)))]
+        return Extraction(pages: [ExtractedPage(number: 1, text: "", image: try ImageEncoding.jpeg(try ImageEncoding.cgImage(from: data)))])
     }
 }

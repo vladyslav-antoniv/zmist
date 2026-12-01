@@ -55,9 +55,22 @@ public enum AddOutcome: Sendable, Equatable {
     case alreadyPresent(fileId: Int64)
 }
 
+/// What a format reader found in a file.
+public struct Extraction: Sendable, Equatable {
+    public let pages: [ExtractedPage]
+    /// Rows in the source table, header rows included, before the cut to
+    /// `Budgets.tableMaxRows`; `nil` for a file that is not a table.
+    public let tableRowCount: Int?
+
+    public init(pages: [ExtractedPage], tableRowCount: Int? = nil) {
+        self.pages = pages
+        self.tableRowCount = tableRowCount
+    }
+}
+
 /// Reads the pages of one format.
 public protocol PageExtractor: Sendable {
-    func extractPages(from url: URL) throws -> [ExtractedPage]
+    func extract(from url: URL) throws -> Extraction
 }
 
 /// Writes a 2–5 sentence description of a visual page, or transcribes a
