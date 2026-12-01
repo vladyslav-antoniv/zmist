@@ -61,6 +61,32 @@ struct CostLedgerTests {
     }
 }
 
+extension CostLedgerTests {
+    @Test func preparingTheConversationsOwnFileIsInItsCosts() async throws {
+        let (pipeline, database, _, _) = try PipelineHarness.make()
+        let spaceId = try await PipelineHarness.space(database)
+        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: spaceId, topic: "", at: Date(), recordOnly: false)
+        guard case .added(let fileId) = try await pipeline.add(.pastedText(name: "Вимоги", text: FixtureFactory.prose(1)), owner: .conversation(conversation.id!)),
+              case .added(let spaceFile) = try await pipeline.add(.pastedText(name: "Інше", text: FixtureFactory.prose(2)), owner: .space(spaceId)) else {
+            Issue.record("both files should be added")
+            return
+        }
+        let recorder = DatabaseUsageRecorder(database: database)
+        try await recorder.recordUsage(UsageEntry(fileId: fileId, step: .fileMap, model: "m", startedAt: Date(), durationMilliseconds: 1, price: .dollars(0.02)))
+        try await recorder.recordUsage(UsageEntry(fileId: spaceFile, step: .fileMap, model: "m", startedAt: Date(), durationMilliseconds: 1, price: .dollars(0.5)))
+        let breakdown = try await DatabaseCostLedger(database: database).breakdown(conversationId: conversation.id!)
+        #expect(breakdown.row(.filePreparation).total == .dollars(0.02))
+    }
+
+    @Test func theAveragePerAnswerIsUnknownWithoutAnswers() {
+        var row = CostBreakdown.Row()
+        #expect(row.averagePerAnswer == nil)
+        row.total = .dollars(0.49)
+        row.count = 6
+        #expect(row.averagePerAnswer == Money(nanodollars: 81_666_666))
+    }
+}
+
 struct HotkeyConflictTests {
     @Test func theDefaultsHaveNoConflicts() {
         for hands in HotkeyHands.allCases {

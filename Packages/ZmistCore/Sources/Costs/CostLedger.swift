@@ -22,6 +22,11 @@ public struct CostBreakdown: Sendable, Equatable {
         public var count = 0
         public var audioMilliseconds: Int64 = 0
         public var models: Set<String> = []
+
+        /// "≈8 cents each" on screen 15; `nil` when nothing was counted.
+        public var averagePerAnswer: Money? {
+            count > 0 ? Money(nanodollars: total.nanodollars / Int64(count)) : nil
+        }
     }
 
     public var rows: [CostGroup: Row] = [:]
@@ -58,9 +63,14 @@ public struct DatabaseCostLedger: CostLedger {
         self.database = database
     }
 
+    /// The conversation's requests, and the preparation of its own files,
+    /// which is logged against the file, not the conversation.
     public func breakdown(conversationId: Int64) async throws -> CostBreakdown {
         let entries = try await database.writer.read { db in
-            try UsageEntry.filter(Column("conversation_id") == conversationId).fetchAll(db)
+            try UsageEntry.fetchAll(db, sql: """
+                SELECT * FROM usage_log WHERE conversation_id = ?
+                   OR (conversation_id IS NULL AND file_id IN (SELECT id FROM files WHERE conversation_id = ?))
+                """, arguments: [conversationId, conversationId])
         }
         return CostBreakdown.from(entries)
     }
