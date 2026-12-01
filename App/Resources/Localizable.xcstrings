@@ -1,0 +1,920 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%lld conversations": {
+      "localizations": {
+        "uk": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld розмова"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld розмови"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld розмов"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld розмови"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld conversation"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld conversations"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld files": {
+      "localizations": {
+        "uk": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld файл"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld файли"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld файлів"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld файлу"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld file"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld files"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "API keys": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключі API"
+          }
+        }
+      }
+    },
+    "About me here": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Про мене тут"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволено"
+          }
+        }
+      }
+    },
+    "Answers": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповіді"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        }
+      }
+    },
+    "Both hands": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обидві руки"
+          }
+        }
+      }
+    },
+    "Check": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити"
+          }
+        }
+      }
+    },
+    "Check again": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити ще раз"
+          }
+        }
+      }
+    },
+    "Classes and defenses: course projects, labs, presentations. Answer as a student — short and to the point.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пари й захисти: курсові, лабораторні, презентації. Відповідай як студент — коротко й по суті."
+          }
+        }
+      }
+    },
+    "Claude API": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude API"
+          }
+        }
+      }
+    },
+    "Costs": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витрати"
+          }
+        }
+      }
+    },
+    "Could not check — no answer": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося перевірити — немає відповіді"
+          }
+        }
+      }
+    },
+    "Create the first space: describe what goes into it, and add files or text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Створи перший простір: опиши, що в нього входить, і додай файли або текст"
+          }
+        }
+      }
+    },
+    "Daily limit": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Денний ліміт"
+          }
+        }
+      }
+    },
+    "Delete space": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити простір"
+          }
+        }
+      }
+    },
+    "Detailed answer": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Детальна відповідь"
+          }
+        }
+      }
+    },
+    "Detailed model": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Детальна модель"
+          }
+        }
+      }
+    },
+    "Empty": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Порожній"
+          }
+        }
+      }
+    },
+    "Export": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Експорт"
+          }
+        }
+      }
+    },
+    "First space": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перший простір"
+          }
+        }
+      }
+    },
+    "Full": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повний"
+          }
+        }
+      }
+    },
+    "Hotkeys": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гарячі клавіші"
+          }
+        }
+      }
+    },
+    "How to get a key →": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як отримати ключ →"
+          }
+        }
+      }
+    },
+    "Icon": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Іконка"
+          }
+        }
+      }
+    },
+    "JSON format": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Формат JSON"
+          }
+        }
+      }
+    },
+    "Jira, Figma": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jira, Figma"
+          }
+        }
+      }
+    },
+    "Keep conversation history": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберігати історію розмов"
+          }
+        }
+      }
+    },
+    "Key not accepted": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ не прийнято"
+          }
+        }
+      }
+    },
+    "Left": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ліва"
+          }
+        }
+      }
+    },
+    "Meetings with the team and clients. Answer as a colleague: facts first, then the next step.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зустрічі з командою й клієнтами. Відповідай як колега: спершу факти, потім наступний крок."
+          }
+        }
+      }
+    },
+    "Microphone": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мікрофон"
+          }
+        }
+      }
+    },
+    "Missing": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назва"
+          }
+        }
+      }
+    },
+    "New conversation": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова розмова"
+          }
+        }
+      }
+    },
+    "New space": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новий простір"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Далі"
+          }
+        }
+      }
+    },
+    "No spaces yet": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Коли просторів ще немає"
+          }
+        }
+      }
+    },
+    "Not asked yet": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще не запитано"
+          }
+        }
+      }
+    },
+    "Open System Settings → Privacy & Security → Microphone and turn on «Zmist».": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрий Системні налаштування → Приватність і безпека → Мікрофон та ввімкни «Zmist»."
+          }
+        }
+      }
+    },
+    "Open System Settings → Privacy & Security → Screen & System Audio Recording and turn on «Zmist».": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрий Системні налаштування → Приватність і безпека → Запис екрана й системного звуку та ввімкни «Zmist»."
+          }
+        }
+      }
+    },
+    "Open settings →": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити налаштування →"
+          }
+        }
+      }
+    },
+    "Opus": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opus"
+          }
+        }
+      }
+    },
+    "Other apps' audio": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук інших програм"
+          }
+        }
+      }
+    },
+    "Paste the key (⌘V)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставте ключ (⌘V)"
+          }
+        }
+      }
+    },
+    "Permissions": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволи"
+          }
+        }
+      }
+    },
+    "Privacy": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приватність"
+          }
+        }
+      }
+    },
+    "Quick answer": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидка відповідь"
+          }
+        }
+      }
+    },
+    "Quit Zmist and open it again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрий Zmist і відкрий знову."
+          }
+        }
+      }
+    },
+    "Quit Zmist and open it again. If this keeps happening, check that the disk is not full.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрий Zmist і відкрий знову. Якщо повторюється — перевір, чи не заповнений диск."
+          }
+        }
+      }
+    },
+    "Right": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Права"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберегти"
+          }
+        }
+      }
+    },
+    "Saved": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Збережено"
+          }
+        }
+      }
+    },
+    "Screenshot": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знімок екрана"
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування"
+          }
+        }
+      }
+    },
+    "Settings could not be read or saved": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати або зберегти налаштування"
+          }
+        }
+      }
+    },
+    "Simple": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Простий"
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропустити"
+          }
+        }
+      }
+    },
+    "Soniox API": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soniox API"
+          }
+        }
+      }
+    },
+    "Sonnet": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonnet"
+          }
+        }
+      }
+    },
+    "Sonnet: %@ / %@, Opus: %@ / %@ per million tokens in / out": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonnet: %1$@ / %2$@, Opus: %3$@ / %4$@ за мільйон токенів (вхід / вихід)"
+          }
+        }
+      }
+    },
+    "Space settings": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування простору"
+          }
+        }
+      }
+    },
+    "Spaces": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Простори"
+          }
+        }
+      }
+    },
+    "Spaces could not be read": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати простори"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "крок %1$lld з %2$lld"
+          }
+        }
+      }
+    },
+    "Study": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Навчання"
+          }
+        }
+      }
+    },
+    "The Keychain refused to save the key: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keychain не зберіг ключ: %@"
+          }
+        }
+      }
+    },
+    "This space no longer exists.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цього простору вже немає."
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторити"
+          }
+        }
+      }
+    },
+    "Welcome": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ласкаво просимо"
+          }
+        }
+      }
+    },
+    "What goes into this space": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Що входить у цей простір"
+          }
+        }
+      }
+    },
+    "Work": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Робота"
+          }
+        }
+      }
+    },
+    "Works": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Працює"
+          }
+        }
+      }
+    },
+    "Zmist": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist"
+          }
+        }
+      }
+    },
+    "Zmist could not open its database": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist не зміг відкрити свою базу даних"
+          }
+        }
+      }
+    },
+    "Zmist could not read its settings": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist не зміг прочитати налаштування"
+          }
+        }
+      }
+    },
+    "macOS did not give access to audio": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS не дав доступу до звуку"
+          }
+        }
+      }
+    },
+    "macOS did not give access to the microphone": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS не дав доступу до мікрофона"
+          }
+        }
+      }
+    },
+    "without it Zmist cannot hear the other side": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "без нього Zmist не чує співрозмовника"
+          }
+        }
+      }
+    },
+    "without it Zmist cannot hear you": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "без нього Zmist не чує тебе"
+          }
+        }
+      }
+    },
+    "“Record only” by default": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Тільки запис» за замовчуванням"
+          }
+        }
+      }
+    },
+    "⌘K": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘K"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

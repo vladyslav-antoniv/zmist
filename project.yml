@@ -1,0 +1,45 @@
+name: Zmist
+options:
+  bundleIdPrefix: io.github.vladyslav-antoniv
+  deploymentTarget:
+    macOS: "14.4"
+  developmentLanguage: en
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "14.4"
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+packages:
+  ZmistCore:
+    path: Packages/ZmistCore
+targets:
+  Zmist:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+        excludes:
+          - Info.plist
+          - Zmist.entitlements
+    dependencies:
+      - package: ZmistCore
+    settings:
+      base:
+        PRODUCT_NAME: Zmist
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.vladyslav-antoniv.zmist
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/Zmist.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        COMBINE_HIDPI_IMAGES: YES
+schemes:
+  Zmist:
+    build:
+      targets:
+        Zmist: all
+    run:
+      config: Debug
