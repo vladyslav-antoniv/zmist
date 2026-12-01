@@ -65,33 +65,76 @@ struct VisualPageDetectorTests {
         return try #require(PDFDocument(url: url)?.page(at: 0))
     }
 
-    private func isVisual(_ spec: FixtureFactory.PDFPageSpec) throws -> Bool {
-        let page = try page(spec)
-        return VisualPageDetector.isVisual(textCharacters: (page.string ?? "").count, inkShare: VisualPageDetector.inkShare(of: page))
+    private func isVisual(_ text: String, _ drawing: FixtureFactory.Drawing) throws -> Bool {
+        let page = try page(.init(text: text, drawing: drawing))
+        return VisualPageDetector.isVisual(textCharacters: (page.string ?? "").count, shapes: VisualPageDetector.inkShapes(of: page),
+                                           pageSize: page.bounds(for: .mediaBox).size)
     }
 
-    @Test func aPageOfTextIsNotVisual() throws {
-        #expect(try !isVisual(.init(text: FixtureFactory.prose(1, paragraphs: 8))))
+    /// Proves a decoration fixture really leaves its marks after text masking.
+    private func shapeCount(_ text: String, _ drawing: FixtureFactory.Drawing) throws -> Int {
+        VisualPageDetector.inkShapes(of: try page(.init(text: text, drawing: drawing))).count
     }
 
-    @Test func textWithADiagramIsVisual() throws {
-        #expect(try isVisual(.init(text: FixtureFactory.prose(1, paragraphs: 3), drawing: .diagram)))
+    private let shortProse = FixtureFactory.prose(1, paragraphs: 3)
+    private let fullProse = FixtureFactory.prose(1, paragraphs: 10)
+
+    @Test func threeOutlinedBoxesWithArrowsAreVisual() throws {
+        #expect(try isVisual(shortProse, .outlinedBoxesWithArrows))
+    }
+
+    @Test func aRuledTableWithTextInItsCellsIsVisual() throws {
+        #expect(try isVisual(shortProse, .ruledTableWithText))
+    }
+
+    @Test func aChartWithThinAxesIsVisual() throws {
+        #expect(try isVisual(shortProse, .lineChart))
+    }
+
+    @Test func plainTextIsNotVisual() throws {
+        #expect(try !isVisual(FixtureFactory.prose(1, paragraphs: 12), .none))
+    }
+
+    @Test func textWithOneHorizontalRuleIsNotVisual() throws {
+        #expect(try !isVisual(FixtureFactory.prose(1, paragraphs: 4), .horizontalRule))
+    }
+
+    @Test func textBetweenTwoSectionDividersIsNotVisual() throws {
+        #expect(try shapeCount(FixtureFactory.prose(1, paragraphs: 4), .sectionDividers) == 2)
+        #expect(try !isVisual(FixtureFactory.prose(1, paragraphs: 4), .sectionDividers))
+    }
+
+    @Test func textInsideAPageBorderIsNotVisual() throws {
+        #expect(try !isVisual(fullProse, .pageBorder))
+    }
+
+    @Test func textWithHeaderAndFooterLinesIsNotVisual() throws {
+        #expect(try shapeCount(fullProse, .headerFooterLines) == 2)
+        #expect(try !isVisual(fullProse, .headerFooterLines))
+    }
+
+    @Test func aSmallLogoInACornerIsNotVisual() throws {
+        #expect(try shapeCount(fullProse, .cornerLogo) == 2)
+        #expect(try !isVisual(fullProse, .cornerLogo))
+    }
+
+    @Test func textWithFilledDiagramBlocksIsVisual() throws {
+        #expect(try isVisual(shortProse, .diagram))
     }
 
     @Test func aPictureOnlyPageIsVisual() throws {
-        #expect(try isVisual(.init(text: "", drawing: .photo)))
+        #expect(try isVisual("", .photo))
     }
 
     @Test func aRuledTableIsVisual() throws {
-        #expect(try isVisual(.init(text: FixtureFactory.prose(1, paragraphs: 3), drawing: .ruledTable)))
+        #expect(try isVisual(shortProse, .ruledTable))
+    }
+
+    @Test func textLeavesNoShapesOnceMasked() throws {
+        #expect(VisualPageDetector.inkShapes(of: try page(.init(text: FixtureFactory.prose(1, paragraphs: 12)))).isEmpty)
     }
 
     @Test func officeRelationshipTargetsResolveParentFolders() {
         #expect(OfficeArchive.resolve("../notesSlides/notesSlide2.xml", from: "ppt/slides") == "ppt/notesSlides/notesSlide2.xml")
-    }
-
-    @Test func textInkIsMaskedOut() throws {
-        let share = VisualPageDetector.inkShare(of: try page(.init(text: FixtureFactory.prose(1, paragraphs: 12))))
-        #expect(share < Budgets.visualPageInkShare)
     }
 }

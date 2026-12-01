@@ -74,7 +74,8 @@ extension IngestionPipeline {
         let pages = try await MaterialRepository(database: dependencies.database).pages(fileId: fileId)
         for page in pages {
             guard let pdfPage = document.page(at: page.number - 1) else { continue }
-            let visual = VisualPageDetector.isVisual(textCharacters: page.text.count, inkShare: VisualPageDetector.inkShare(of: pdfPage))
+            let visual = VisualPageDetector.isVisual(textCharacters: page.text.count, shapes: VisualPageDetector.inkShapes(of: pdfPage),
+                                                     pageSize: pdfPage.bounds(for: .mediaBox).size)
             guard visual else { continue }
             let path = dependencies.folders.pageImagePath(fileId: fileId, page: page.number)
             try dependencies.folders.write(try VisualPageDetector.render(pdfPage).jpeg, to: path)

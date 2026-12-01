@@ -50,9 +50,17 @@ A page is visual when either holds:
 
 - it has almost no text (under ~200 characters) — a scan, a photo, a picture
   slide;
-- there is "ink outside the text": render a small image, mask the rectangles
-  where PDFKit reports text, measure what is left. More than ~3% of the area
-  means a diagram, chart, photo or ruled table.
+- there is "ink outside the text": render the page (800 px on the long
+  side), mask the lines where PDFKit reports text, and split what is left
+  into connected shapes. Drop decoration: rules (no thicker than 3 pt), a
+  page border (an empty frame around most of the page) and small marks in
+  the outer 10% of the page (a logo, a page-number badge). If the box around
+  the remaining shapes covers more than ~3% of the page, it is a diagram,
+  chart, photo or ruled table.
+
+The shape rule catches thin line drawings (0.75 pt boxes, axes, grids) that
+a share of dark pixels misses: three outlined boxes with arrows are under 1%
+ink. The comparison is in `docs/decisions/2026-12-01-visual-pages.md`.
 
 Why: sending every page as an image wastes ~1,500 tokens a page; sending text
 only hides diagrams and tables. The check takes milliseconds and sends nothing.

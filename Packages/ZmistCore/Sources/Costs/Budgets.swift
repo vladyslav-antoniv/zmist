@@ -77,16 +77,28 @@ public enum Budgets {
     public static let preparationConfirmAbove = Money.dollars(0.10)
     /// Under this many characters a page counts as visual.
     public static let visualPageMinTextCharacters = 200
-    /// More "ink outside the text" than this share of the page makes it visual.
-    public static let visualPageInkShare = 0.03
+    /// The box around the non-text shapes that remain once decoration is
+    /// dropped must cover more than this share of the page (1.0 spec §3.4).
+    public static let visualPageShapeBoxShare = 0.03
+    /// A shape no thicker than this is a rule: a divider, a header or footer line.
+    public static let visualPageRuleMaxThicknessPoints = 3.0
+    /// A frame whose box covers this share of the page's width and height is a page border.
+    public static let visualPageBorderCoverage = 0.85
+    /// Small marks inside this outer band of the page are decoration: a logo, a stamp.
+    public static let visualPageMarginShare = 0.1
+    /// "Small" for a margin mark: its box is under this share of the page.
+    public static let visualPageSmallShapeShare = 0.01
+    /// Fewer dark pixels than this is a speck left around masked text.
+    public static let visualPageSpeckPixels = 6
     /// Long side of a rendered page image and of a screenshot for the quick model.
     public static let imageLongSidePixels = 1_280
     /// Only for cutting text into ~600-token parts before it is counted;
     /// never for weights or prices.
     public static let splitCharactersPerToken = 3
     public static let jpegQuality = 0.8
-    /// Side of the small render used to measure "ink outside the text".
-    public static let inkProbeLongSidePixels = 400
+    /// Long side of the render used to find "ink outside the text": at 800 px
+    /// a 0.75 pt line is about one pixel wide and still dark enough to see.
+    public static let inkProbeLongSidePixels = 800
     public static let tableRowsPerPage = 200
     public static let tableMaxRows = 2_000
 

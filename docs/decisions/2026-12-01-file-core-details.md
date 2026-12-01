@@ -23,6 +23,5 @@
 9. **Selection snippets** for «searched» files are the best chunks, cut to
    200 characters each (30 of them, §4.2).
 
-Finding, not a choice: the §3.4 rule "ink outside text > 3 %" misses thin
-line drawings. Three outlined boxes with arrows on an A4 page are under 1 %
-ink; filled blocks pass. Measure on real course diagrams (prototype list).
+Finding, not a choice: the §3.4 rule "ink outside text > 3 %" missed thin
+line drawings. Replaced by a shape rule: `2026-12-01-visual-pages.md`.

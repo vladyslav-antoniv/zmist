@@ -8,7 +8,13 @@ import ZIPFoundation
 
 /// Builds every upload scenario in code. No file here holds anything personal.
 enum FixtureFactory {
-    enum Drawing { case none, diagram, photo, ruledTable }
+    enum Drawing {
+        case none, diagram, photo, ruledTable
+        /// Thin-line pages of 1.0 spec §3.4: content that must be visual.
+        case outlinedBoxesWithArrows, ruledTableWithText, lineChart
+        /// Decoration that must not make a page visual.
+        case horizontalRule, sectionDividers, pageBorder, headerFooterLines, cornerLogo
+    }
 
     struct PDFPageSpec {
         var text: String
@@ -37,18 +43,37 @@ enum FixtureFactory {
             context.beginPDFPage(nil)
             draw(page.drawing, in: context)
             if !page.text.isEmpty {
-                let attributed = NSAttributedString(string: page.text, attributes: [
-                    NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("Helvetica" as CFString, 11, nil),
-                ])
-                let framesetter = CTFramesetterCreateWithAttributedString(attributed)
-                let textBox = page.drawing == .none ? CGRect(x: 50, y: 50, width: 495, height: 742) : CGRect(x: 50, y: 600, width: 495, height: 192)
-                let frame = CTFramesetterCreateFrame(framesetter, CFRange(location: 0, length: 0), CGPath(rect: textBox, transform: nil), nil)
-                CTFrameDraw(frame, context)
+                drawText(page.text, in: textBox(for: page.drawing), context: context)
             }
             context.endPDFPage()
         }
         context.closePDF()
         return url
+    }
+
+    /// Where the page's prose goes so that it does not overlap the drawing.
+    private static func textBox(for drawing: Drawing) -> CGRect {
+        switch drawing {
+        case .none, .pageBorder, .cornerLogo: CGRect(x: 50, y: 50, width: 495, height: 720)
+        case .headerFooterLines: CGRect(x: 50, y: 60, width: 495, height: 720)
+        case .horizontalRule, .sectionDividers: CGRect(x: 50, y: 440, width: 495, height: 340)
+        case .diagram, .photo, .ruledTable, .outlinedBoxesWithArrows, .ruledTableWithText, .lineChart:
+            CGRect(x: 50, y: 600, width: 495, height: 192)
+        }
+    }
+
+    private static func drawText(_ text: String, in box: CGRect, size: CGFloat = 11, context: CGContext) {
+        let attributed = NSAttributedString(string: text, attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): CTFontCreateWithName("Helvetica" as CFString, size, nil),
+        ])
+        let framesetter = CTFramesetterCreateWithAttributedString(attributed)
+        let frame = CTFramesetterCreateFrame(framesetter, CFRange(location: 0, length: 0), CGPath(rect: box, transform: nil), nil)
+        CTFrameDraw(frame, context)
+    }
+
+    private static func line(from start: CGPoint, to end: CGPoint, in context: CGContext) {
+        context.move(to: start)
+        context.addLine(to: end)
     }
 
     private static func draw(_ drawing: Drawing, in context: CGContext) {
@@ -58,6 +83,9 @@ enum FixtureFactory {
         switch drawing {
         case .none:
             return
+        case .outlinedBoxesWithArrows, .ruledTableWithText, .lineChart, .horizontalRule, .sectionDividers, .pageBorder, .headerFooterLines, .cornerLogo:
+            context.setLineWidth(0.75)
+            drawThin(drawing, in: context)
         case .diagram:
             // A block diagram as slides and notes draw them: filled blocks, arrows.
             context.setFillColor(CGColor(gray: 0.6, alpha: 1))
@@ -79,6 +107,77 @@ enum FixtureFactory {
                 context.addLine(to: CGPoint(x: x, y: 550))
             }
             context.strokePath()
+        }
+    }
+
+    /// Drawn the way course notes draw them: 0.75 pt lines, labels inside.
+    private static func drawThin(_ drawing: Drawing, in context: CGContext) {
+        switch drawing {
+        case .outlinedBoxesWithArrows:
+            // Three outlined boxes; the arrows stop short of them, as drawing tools leave a gap.
+            let labels = ["BME280", "STM32", "ESP32"]
+            for (index, x) in [60.0, 230, 400].enumerated() {
+                context.stroke(CGRect(x: x, y: 300, width: 120, height: 60))
+                drawText(labels[index], in: CGRect(x: x + 30, y: 318, width: 80, height: 20), context: context)
+                guard index < 2 else { continue }
+                let tip = CGPoint(x: x + 166, y: 330)
+                line(from: CGPoint(x: x + 124, y: 330), to: tip, in: context)
+                line(from: tip, to: CGPoint(x: tip.x - 6, y: 334), in: context)
+                line(from: tip, to: CGPoint(x: tip.x - 6, y: 326), in: context)
+            }
+            context.strokePath()
+        case .ruledTableWithText:
+            let columns = stride(from: 50.0, through: 545, by: 99).map { $0 }
+            let rows = stride(from: 230.0, through: 550, by: 40).map { $0 }
+            for y in rows { line(from: CGPoint(x: 50, y: y), to: CGPoint(x: 545, y: y), in: context) }
+            for x in columns { line(from: CGPoint(x: x, y: 230), to: CGPoint(x: x, y: 550), in: context) }
+            context.strokePath()
+            for (row, y) in rows.dropLast().enumerated() {
+                for (column, x) in columns.dropLast().enumerated() {
+                    drawText("Рядок \(row + 1), \(column * 7 + row) мА", in: CGRect(x: x + 4, y: y + 8, width: 91, height: 24), size: 9, context: context)
+                }
+            }
+        case .lineChart:
+            line(from: CGPoint(x: 80, y: 250), to: CGPoint(x: 80, y: 550), in: context)
+            line(from: CGPoint(x: 80, y: 250), to: CGPoint(x: 520, y: 250), in: context)
+            for step in 1...10 {
+                line(from: CGPoint(x: 80 + Double(step) * 44, y: 250), to: CGPoint(x: 80 + Double(step) * 44, y: 245), in: context)
+                line(from: CGPoint(x: 80, y: 250 + Double(step) * 30), to: CGPoint(x: 75, y: 250 + Double(step) * 30), in: context)
+            }
+            context.strokePath()
+            context.move(to: CGPoint(x: 90, y: 300))
+            for (step, value) in [340.0, 330, 400, 380, 450, 430, 480, 470, 520].enumerated() {
+                context.addLine(to: CGPoint(x: 134 + Double(step) * 44, y: value))
+            }
+            context.strokePath()
+            drawText("Напруга акумулятора, В", in: CGRect(x: 200, y: 215, width: 200, height: 20), size: 9, context: context)
+        case .horizontalRule:
+            line(from: CGPoint(x: 50, y: 425), to: CGPoint(x: 545, y: 425), in: context)
+            context.strokePath()
+            drawText(prose(9, paragraphs: 3), in: CGRect(x: 50, y: 50, width: 495, height: 360), context: context)
+        case .sectionDividers:
+            line(from: CGPoint(x: 50, y: 425), to: CGPoint(x: 545, y: 425), in: context)
+            line(from: CGPoint(x: 50, y: 230), to: CGPoint(x: 545, y: 230), in: context)
+            context.strokePath()
+            drawText(prose(9, paragraphs: 2), in: CGRect(x: 50, y: 245, width: 495, height: 165), context: context)
+            drawText(prose(10, paragraphs: 2), in: CGRect(x: 50, y: 90, width: 495, height: 125), context: context)
+        case .pageBorder:
+            context.stroke(CGRect(x: 20, y: 20, width: 555, height: 802))
+        case .headerFooterLines:
+            line(from: CGPoint(x: 50, y: 795), to: CGPoint(x: 545, y: 795), in: context)
+            line(from: CGPoint(x: 50, y: 45), to: CGPoint(x: 545, y: 45), in: context)
+            context.strokePath()
+            drawText("Курсовий проєкт · Метеостанція", in: CGRect(x: 50, y: 806, width: 300, height: 16), size: 9, context: context)
+            drawText("Сторінка 7", in: CGRect(x: 480, y: 20, width: 65, height: 16), size: 9, context: context)
+        case .cornerLogo:
+            // A logo at the top and a page-number badge at the bottom, as university templates have.
+            context.setFillColor(CGColor(gray: 0.2, alpha: 1))
+            context.fillEllipse(in: CGRect(x: 515, y: 790, width: 30, height: 30))
+            context.fill(CGRect(x: 30, y: 15, width: 18, height: 18))
+            context.setFillColor(CGColor(gray: 1, alpha: 1))
+            context.fillEllipse(in: CGRect(x: 523, y: 798, width: 14, height: 14))
+        case .none, .diagram, .photo, .ruledTable:
+            return
         }
     }
 
