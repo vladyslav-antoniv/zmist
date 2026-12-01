@@ -28,6 +28,8 @@ public enum Budgets {
     public static let quickSearchPages = 4
     /// Snippets that travel with page selection when some files are «searched».
     public static let selectionSearchSnippets = 30
+    /// Characters of each snippet shown to page selection.
+    public static let snippetCharacters = 200
     public static let selectionMaxPages = 8
     /// The safety net: local search adds its own best pages to a detailed answer.
     public static let safetyNetSearchPages = 3
@@ -35,6 +37,8 @@ public enum Budgets {
     public static let detailedPagesTokenCeiling = 10_000
     /// "Wider": the same question again, with up to this many pages.
     public static let widerMaxPages = 20
+    /// Neighbor pages that may join the selection when text stops midway.
+    public static let neighborPagesAllowance = 4
     /// The detailed model may call a tool this many times.
     public static let detailedToolRounds = 1
     /// The rolling summary's length. Not in the spec: about 600 words.

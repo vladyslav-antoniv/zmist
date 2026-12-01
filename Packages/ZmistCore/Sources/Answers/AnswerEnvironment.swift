@@ -11,12 +11,15 @@ public struct AnswerEnvironment: Sendable {
     public let database: AppDatabase
     /// The space and its materials for a conversation. Stage 4 adds files.
     public let context: @Sendable (Space, Int64) async throws -> AnswerContext
+    public let materials: (any MaterialAnswerSource)?
 
     public init(
         provider: any AnswerProvider, usage: any UsageRecorder, ledger: any CostLedger, settings: any SettingsStore,
         conversations: any ConversationStore, database: AppDatabase,
-        context: @escaping @Sendable (Space, Int64) async throws -> AnswerContext = { space, _ in AnswerContext(space: space) }
+        context: @escaping @Sendable (Space, Int64) async throws -> AnswerContext = { space, _ in AnswerContext(space: space) },
+        materials: (any MaterialAnswerSource)? = nil
     ) {
+        self.materials = materials
         self.provider = provider
         self.usage = usage
         self.ledger = ledger
@@ -30,7 +33,7 @@ public struct AnswerEnvironment: Sendable {
         let context = self.context
         return AnswerDependencies(
             provider: provider, conversations: conversations, usage: usage, ledger: ledger, settings: settings,
-            context: { try await context(space, conversationId) }
+            context: { try await context(space, conversationId) }, materials: materials
         )
     }
 }

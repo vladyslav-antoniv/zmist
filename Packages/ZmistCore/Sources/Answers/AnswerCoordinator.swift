@@ -9,14 +9,17 @@ public struct AnswerDependencies: Sendable {
     public let settings: any SettingsStore
     /// The space and its materials for the next request.
     public let context: @Sendable () async throws -> AnswerContext
+    /// Files of the space and the conversation; nil before stage 4 wiring.
+    public let materials: (any MaterialAnswerSource)?
     public let now: @Sendable () -> Date
     public let calendar: Calendar
 
     public init(
         provider: any AnswerProvider, conversations: any ConversationStore, usage: any UsageRecorder,
         ledger: any CostLedger, settings: any SettingsStore, context: @escaping @Sendable () async throws -> AnswerContext,
-        now: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current
+        materials: (any MaterialAnswerSource)? = nil, now: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current
     ) {
+        self.materials = materials
         self.provider = provider
         self.conversations = conversations
         self.usage = usage
@@ -46,6 +49,10 @@ public final class AnswerCoordinator {
     private let conversation: Conversation
     private let dependencies: AnswerDependencies
     private var running: [AnswerKind: (card: UUID, task: Task<Void, Never>)] = [:]
+    /// The last quick answer's question and page tags, reused by selection (§4.2).
+    private var lastQuick: (question: String, tags: [PageTag])?
+    /// The last finished detailed question: asking it again is "Wider" (§4.3).
+    private var lastDetailedQuestion: String?
 
     public init(conversation: Conversation, dependencies: AnswerDependencies) {
         self.conversation = conversation
@@ -82,13 +89,23 @@ public final class AnswerCoordinator {
                 questionId = last.id
             }
             let context = try await dependencies.context()
-            let request = makeRequest(press.kind, question: question, messages: messages, context: context, screenshot: screenshot)
-            let card = AnswerCard(id: UUID(), createdAt: press.pressedAt, kind: press.kind, model: request.model,
+            let wider = press.kind == .detailed && lastDetailedQuestion == question
+            let card = AnswerCard(id: UUID(), createdAt: press.pressedAt, kind: press.kind, model: model,
                                   question: question, text: "", sources: [], citations: [], state: .streaming)
             append(card)
             let task = Task { [weak self] in
                 guard let self else { return }
-                await self.run(request, cardId: card.id, questionId: questionId, startedAt: press.pressedAt)
+                do {
+                    let plan = try await self.makePlan(press.kind, question: question, messages: messages, context: context,
+                                                       screenshot: screenshot, wider: wider)
+                    await self.run(plan, cardId: card.id, questionId: questionId, startedAt: press.pressedAt)
+                } catch let refusal as ClaudeRequestRefusal {
+                    self.update(card.id) { $0.state = .failed(.refused(refusal)) }
+                } catch let error as ClaudeError {
+                    self.update(card.id) { $0.state = .failed(.claude(error)) }
+                } catch {
+                    self.update(card.id) { $0.state = Task.isCancelled ? .stopped : .failed(.storage(String(describing: error))) }
+                }
             }
             running[press.kind] = (card.id, task)
         } catch {
@@ -145,29 +162,69 @@ public final class AnswerCoordinator {
         return (try? await dependencies.context().space.detailedModel.claudeModel) ?? .opus
     }
 
-    private func makeRequest(_ kind: AnswerKind, question: String, messages: [StoredMessage], context: AnswerContext, screenshot: PendingImage?) -> ClaudeRequest {
+    /// What one answer will send: the request, and for a detailed answer the
+    /// selection it already paid for and whether tools are offered.
+    struct Plan: Sendable {
+        let request: ClaudeRequest
+        let space: Space
+        let selectionUsage: TokenUsage?
+        let preparedTags: [PageTag]
+    }
+
+    private func makePlan(_ kind: AnswerKind, question: String, messages: [StoredMessage], context: AnswerContext,
+                          screenshot: PendingImage?, wider: Bool) async throws -> Plan {
         let now = dependencies.now()
+        let conversationId = conversation.id ?? 0
         switch kind {
         case .quick:
             let window = ConversationWindow.select(conversation: conversation, messages: messages, window: Budgets.quickConversationWindow, now: now)
-            return HaikuPromptLayout.request(purpose: .quickAnswer, context: context, window: window, callStart: conversation.startedAt,
-                                             screenshot: screenshot?.reduced, task: Prompts.quickTask(question: question))
+            let found = try await dependencies.materials?.quickPages(question: question, space: context.space, conversationId: conversationId) ?? []
+            let request = HaikuPromptLayout.request(purpose: .quickAnswer, context: context, window: window, callStart: conversation.startedAt,
+                                                    foundPages: found, screenshot: screenshot?.reduced, task: Prompts.quickTask(question: question))
+            return Plan(request: request, space: context.space, selectionUsage: nil, preparedTags: [])
         case .detailed:
             let window = ConversationWindow.select(conversation: conversation, messages: messages, window: Budgets.detailedConversationWindow, now: now)
-            return DetailedPromptLayout.request(model: context.space.detailedModel, context: context, window: window,
-                                                callStart: conversation.startedAt, screenshot: screenshot?.original, question: question)
+            let reused = lastQuick?.question == question ? lastQuick?.tags : nil
+            let pages = try await dependencies.materials?.detailedPages(
+                question: question, window: window, callStart: conversation.startedAt, space: context.space,
+                conversationId: conversationId, reusedTags: reused, wider: wider
+            )
+            let request = DetailedPromptLayout.request(
+                model: context.space.detailedModel, context: context, window: window, callStart: conversation.startedAt,
+                pages: pages?.blocks ?? [], pageImages: pages?.images ?? [], screenshot: screenshot?.original, question: question,
+                tools: dependencies.materials == nil ? [] : AnswerTools.all
+            )
+            return Plan(request: request, space: context.space, selectionUsage: pages?.selectionUsage, preparedTags: pages?.tags ?? [])
         }
     }
 
-    private func run(_ request: ClaudeRequest, cardId: UUID, questionId: Int64?, startedAt: Date) async {
-        var finished: (usage: TokenUsage, stop: String)?
+    /// Streams the answer; a detailed answer may use one tool round.
+    private func run(_ plan: Plan, cardId: UUID, questionId: Int64?, startedAt: Date) async {
+        var request = plan.request
+        var usages: [TokenUsage] = []
+        var stopReason = ""
         do {
-            for try await event in dependencies.provider.streamAnswer(request) {
-                switch event {
-                case .text(let piece): update(cardId) { $0.text += piece }
-                case .citation(let citation): update(cardId) { $0.citations.append(citation) }
-                case .finished(let stop, let usage, _): finished = (usage, stop)
+            for round in 0...Budgets.detailedToolRounds {
+                var content: [ContentBlock] = []
+                for try await event in dependencies.provider.streamAnswer(request) {
+                    switch event {
+                    case .text(let piece): update(cardId) { $0.text += piece }
+                    case .citation(let citation): update(cardId) { $0.citations.append(citation) }
+                    case .finished(let stop, let usage, let blocks):
+                        usages.append(usage)
+                        stopReason = stop
+                        content = blocks
+                    }
                 }
+                guard stopReason == "tool_use", round < Budgets.detailedToolRounds, let materials = dependencies.materials,
+                      let conversationId = conversation.id else { break }
+                let results = await AnswerTools.results(for: content, materials: materials, space: plan.space, conversationId: conversationId)
+                request = ClaudeRequest(
+                    purpose: request.purpose, model: request.model, maxTokens: request.maxTokens, system: request.system,
+                    messages: request.messages + [ClaudeMessage(role: .assistant, content: content),
+                                                  ClaudeMessage(role: .user, content: results + [.text(AnswerTools.noMoreTools)])],
+                    tools: request.tools
+                )
             }
         } catch let error as ClaudeError {
             update(cardId) { $0.state = .failed(.claude(error)) }
@@ -179,39 +236,69 @@ public final class AnswerCoordinator {
         if running.values.contains(where: { $0.card == cardId }) {
             running = running.filter { $0.value.card != cardId }
         }
-        guard let finished else {
+        guard !usages.isEmpty, cards.first(where: { $0.id == cardId })?.state == .streaming else {
             if Task.isCancelled { update(cardId) { $0.state = .stopped } }
+            // A round that finished was billed even if a later one failed.
+            await recordOrphanUsage(usages, request: plan.request, startedAt: startedAt)
             return
         }
-        await complete(cardId, request: request, usage: finished.usage, questionId: questionId, startedAt: startedAt)
+        await complete(cardId, plan: plan, usages: usages, questionId: questionId, startedAt: startedAt)
     }
 
-    private func complete(_ cardId: UUID, request: ClaudeRequest, usage: TokenUsage, questionId: Int64?, startedAt: Date) async {
-        let price = Pricing.price(of: usage, model: request.model)
+    private func complete(_ cardId: UUID, plan: Plan, usages: [TokenUsage], questionId: Int64?, startedAt: Date) async {
+        let request = plan.request
+        let prices = usages.map { Pricing.price(of: $0, model: request.model) }
+        let selectionPrice = plan.selectionUsage.map { Pricing.price(of: $0, model: .haiku) }
+        let total = prices.reduce(selectionPrice ?? .zero, +)
         let elapsed = dependencies.now().timeIntervalSince(startedAt)
         guard let card = cards.first(where: { $0.id == cardId }), let conversationId = conversation.id else { return }
         let split = PageTagParser.splitAnswer(card.text)
+        let cited = card.citations.compactMap { PageAssembler.tag(fromSource: $0.source) }
+        let sources = Array(NSOrderedSet(array: split.tags + cited).compactMap { $0 as? PageTag })
         let kind: MessageKind = request.purpose == .quickAnswer ? .quickAnswer : .detailedAnswer
         update(cardId) {
             $0.text = split.text
-            $0.sources = split.tags
+            $0.sources = sources
             $0.state = .finished
             $0.elapsed = .milliseconds(Int64(elapsed * 1_000))
-            $0.cost = price
+            $0.cost = total
         }
+        if kind == .quickAnswer { lastQuick = (card.question, split.tags) } else { lastDetailedQuestion = card.question }
         do {
             let answerId = try await dependencies.conversations.insertMessage(StoredMessage(
                 conversationId: conversationId, kind: kind, text: split.text, startedAt: startedAt, endedAt: dependencies.now(),
-                model: request.model, sources: split.tags, questionMessageId: questionId
+                model: request.model, sources: sources, questionMessageId: questionId
             ))
-            try await dependencies.usage.recordUsage(UsageEntry(
-                conversationId: conversationId, messageId: answerId, step: request.purpose.usageStep, model: request.model.rawValue,
-                usage: usage, startedAt: startedAt, durationMilliseconds: Int64(elapsed * 1_000), price: price
-            ))
+            if let selection = plan.selectionUsage, let selectionPrice {
+                try await dependencies.usage.recordUsage(UsageEntry(
+                    conversationId: conversationId, messageId: answerId, step: .pageSelection, model: ClaudeModel.haiku.rawValue,
+                    usage: selection, startedAt: startedAt, durationMilliseconds: 0, price: selectionPrice
+                ))
+            }
+            for (usage, price) in zip(usages, prices) {
+                try await dependencies.usage.recordUsage(UsageEntry(
+                    conversationId: conversationId, messageId: answerId, step: request.purpose.usageStep, model: request.model.rawValue,
+                    usage: usage, startedAt: startedAt, durationMilliseconds: Int64(elapsed * 1_000), price: price
+                ))
+            }
         } catch {
             update(cardId) { $0.state = .failed(.storage(String(describing: error))) }
         }
         await refreshLimit()
+    }
+
+    private func recordOrphanUsage(_ usages: [TokenUsage], request: ClaudeRequest, startedAt: Date) async {
+        guard let conversationId = conversation.id else { return }
+        for usage in usages {
+            do {
+                try await dependencies.usage.recordUsage(UsageEntry(
+                    conversationId: conversationId, step: request.purpose.usageStep, model: request.model.rawValue, usage: usage,
+                    startedAt: startedAt, durationMilliseconds: 0, price: Pricing.price(of: usage, model: request.model)
+                ))
+            } catch {
+                costError = String(describing: error)
+            }
+        }
     }
 
     private func cancel(_ kind: AnswerKind) {

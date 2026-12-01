@@ -8,6 +8,10 @@ final class FakeAnswerProvider: AnswerProvider, @unchecked Sendable {
         case failure(ClaudeError)
         /// Streams the text, then waits until cancelled.
         case hang(String)
+        /// Asks for a tool.
+        case tool(name: String, input: String, TokenUsage)
+        /// Answers with a citation of a page.
+        case cited(String, source: String, TokenUsage)
     }
 
     private let lock = NSLock()
@@ -19,6 +23,8 @@ final class FakeAnswerProvider: AnswerProvider, @unchecked Sendable {
     }
 
     var requests: [ClaudeRequest] { lock.withLock { received } }
+
+    func replaceScripts(_ next: [Script]) { lock.withLock { scripts = next } }
 
     func streamAnswer(_ request: ClaudeRequest) -> AsyncThrowingStream<AnswerEvent, Error> {
         let script: Script = lock.withLock {
@@ -34,6 +40,14 @@ final class FakeAnswerProvider: AnswerProvider, @unchecked Sendable {
                     continuation.finish()
                 case .failure(let error):
                     continuation.finish(throwing: error)
+                case .tool(let name, let input, let usage):
+                    continuation.yield(.finished(stopReason: "tool_use", usage: usage, content: [.toolUse(id: "tu", name: name, inputJSON: input)]))
+                    continuation.finish()
+                case .cited(let text, let source, let usage):
+                    continuation.yield(.citation(Citation(source: source, title: "t", citedText: "c")))
+                    continuation.yield(.text(text))
+                    continuation.yield(.finished(stopReason: "end_turn", usage: usage, content: [.text(text)]))
+                    continuation.finish()
                 case .hang(let text):
                     continuation.yield(.text(text))
                     while !Task.isCancelled { try? await Task.sleep(nanoseconds: 1_000_000) }
