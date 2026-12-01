@@ -1,0 +1,97 @@
+import Foundation
+
+/// Every budget, length, size and timing Zmist works with. Each value names
+/// the 1.0 spec section it comes from. No such number appears anywhere else.
+public enum Budgets {
+    // MARK: Haiku context (§3.5 «File modes», §4.5 «Requests»)
+
+    /// All «reads in full» files together.
+    public static let readsInFullTokens = 70_000
+    /// A Haiku request is refused above this, cache reads included.
+    public static let haikuMaxInputTokens = Pricing.haikuLongPromptThreshold
+    /// Both Haiku cache breakpoints live this long.
+    public static let haikuCacheTTL: Duration = .seconds(3_600)
+
+    // MARK: Answers (§4.1–§4.3, §4.6)
+
+    public static let quickAnswerMaxTokens = 120
+    public static let pageSelectionMaxTokens = 30
+    public static let detailedAnswerMaxTokens = 600
+    /// Utterances sent verbatim with a quick answer.
+    public static let quickConversationWindow: Duration = .seconds(5 * 60)
+    /// Utterances sent verbatim with a detailed answer.
+    public static let detailedConversationWindow: Duration = .seconds(10 * 60)
+    public static let rollingSummaryInterval: Duration = .seconds(10 * 60)
+    /// Pages local search adds to a quick answer when some files are «searched».
+    public static let quickSearchPages = 4
+    /// Snippets that travel with page selection when some files are «searched».
+    public static let selectionSearchSnippets = 30
+    public static let selectionMaxPages = 8
+    /// The safety net: local search adds its own best pages to a detailed answer.
+    public static let safetyNetSearchPages = 3
+    /// Ceiling for original pages in one detailed request.
+    public static let detailedPagesTokenCeiling = 10_000
+    /// "Wider": the same question again, with up to this many pages.
+    public static let widerMaxPages = 20
+    /// The detailed model may call a tool this many times.
+    public static let detailedToolRounds = 1
+    /// A failed answer request is repeated automatically this many times.
+    public static let automaticRetries = 1
+
+    // MARK: Files (§1.3 «Spaces», §3.3 «Pipeline», §3.4, §3.6–§3.8)
+
+    public static let spaceMaxFiles = 50
+    public static let fileMaxBytes = 100 * 1_024 * 1_024
+    public static let spaceTextMaxCharacters = 4_000
+    /// A page of text that has no pages of its own.
+    public static let textPartTokens = 600
+    public static let chunkTokens = 400
+    /// The map is written from parts of at most this many tokens.
+    public static let mapPartMaxTokens = 90_000
+    public static let descriptionParallelRequests = 8
+    /// Preparation above this asks the user first.
+    public static let preparationConfirmAbove = Money.dollars(0.10)
+    /// Under this many characters a page counts as visual.
+    public static let visualPageMinTextCharacters = 200
+    /// More "ink outside the text" than this share of the page makes it visual.
+    public static let visualPageInkShare = 0.03
+    /// Long side of a rendered page image and of a screenshot for the quick model.
+    public static let imageLongSidePixels = 1_280
+    public static let tableRowsPerPage = 200
+    public static let tableMaxRows = 2_000
+
+    // MARK: Token estimates
+
+    /// Conversation text is never counted with `count_tokens` on a key press
+    /// (it would add a round-trip). One token per two characters over-counts
+    /// both English and Ukrainian, so a request estimated under the Haiku
+    /// ceiling is under it for real.
+    public static let conservativeCharactersPerToken = 2
+    /// Anthropic's image token formula: width × height / 750.
+    public static let imagePixelsPerToken = 750
+
+    // MARK: Transcription (§2.3 «Soniox», §2.4 «Utterances»)
+
+    public static let audioSampleRate = 16_000
+    /// Soniox closes a stream idle for 20 s; a keepalive goes out well before.
+    public static let sonioxKeepaliveInterval: Duration = .seconds(10)
+    /// Audio kept in memory and resent after a drop.
+    public static let sonioxResendBuffer: Duration = .seconds(60)
+    /// A Soniox stream lasts at most 300 minutes; a new one opens before that.
+    public static let sonioxStreamRollover: Duration = .seconds(290 * 60)
+    /// Neighbor utterances of one channel closer than this are merged.
+    public static let utteranceMergeGap: Duration = .milliseconds(1_500)
+    /// Silence from the other side before the "check the sound" hint (§6.3).
+    public static let otherSideSilenceHint: Duration = .seconds(30)
+
+    // MARK: Search (§3.7 «Search»)
+
+    public static let embeddingDimensions = 768
+    /// The constant of reciprocal rank fusion.
+    public static let rankFusionK = 60
+
+    // MARK: Costs (§7.4 «Daily limit»)
+
+    public static let defaultDailyLimit = Money.dollars(5)
+    public static let dailyLimitWarningShare = 0.8
+}
