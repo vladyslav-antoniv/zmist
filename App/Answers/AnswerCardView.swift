@@ -4,6 +4,9 @@ import ZmistCore
 /// Screen 7: a quick or detailed answer with its label and sources.
 struct AnswerCardView: View {
     let card: AnswerCard
+    @Environment(\.materialServices) private var services
+    @State private var preview: SourceSelection?
+    @State private var inspecting = false
 
     var body: some View {
         Card {
@@ -18,10 +21,20 @@ struct AnswerCardView: View {
                     Text(visibleText).textSelection(.enabled)
                 }
                 if !card.sources.isEmpty {
-                    Text(card.sources.map(SourceLabel.text).joined(separator: " · "))
-                        .font(.caption).foregroundStyle(.secondary)
+                    SourceChips(tags: card.sources) { tag in
+                        preview = SourceSelection(tag: tag, quote: card.citations.first { PageAssemblerSource.tag($0.source) == tag }?.citedText)
+                    }
+                }
+                if card.kind == .detailed, card.messageId != nil {
+                    Button("How the answer was built") { inspecting = true }.buttonStyle(.link).font(.caption)
                 }
             }
+        }
+        .sheet(item: $preview) { selection in
+            if let services { SourcePreviewView(tag: selection.tag, quote: selection.quote, services: services) }
+        }
+        .sheet(isPresented: $inspecting) {
+            if let services, let id = card.messageId { AnswerInspectorView(messageId: id, database: services.database) }
         }
     }
 
@@ -50,7 +63,7 @@ struct StoredAnswerView: View {
                 Text(label).font(.caption.bold()).foregroundStyle(Color.zmistAccent)
                 Text(message.text).textSelection(.enabled)
                 if let sources = message.sources, !sources.isEmpty {
-                    Text(sources.map(SourceLabel.text).joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                    SourceChips(tags: sources) { _ in }
                 }
             }
         }
@@ -72,9 +85,46 @@ enum ModelName {
     }
 }
 
-/// Until stage 4 names files, a source reads as its tag.
 enum SourceLabel {
     static func text(_ tag: PageTag) -> String { String(localized: "file \(tag.fileId), p. \(tag.pageNumber)") }
+}
+
+struct SourceSelection: Identifiable {
+    let tag: PageTag
+    let quote: String?
+    var id: String { tag.description }
+}
+
+enum PageAssemblerSource {
+    /// `zmist://f1/15` → f1:15.
+    static func tag(_ source: String) -> PageTag? {
+        PageTagParser.parseList(source.replacingOccurrences(of: "zmist://", with: "").replacingOccurrences(of: "/", with: ":")).first
+    }
+}
+
+/// Screen 24: «Note.pdf, p. 12, 15 · Slides, slide 4» as tappable chips.
+struct SourceChips: View {
+    let tags: [PageTag]
+    let onOpen: (PageTag) -> Void
+    @Environment(\.materialServices) private var services
+    @State private var names: [Int64: String] = [:]
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(tags, id: \.self) { tag in
+                Button { onOpen(tag) } label: {
+                    Text(names[tag.fileId].map { "\($0), p. \(tag.pageNumber)" } ?? SourceLabel.text(tag))
+                        .font(.caption).lineLimit(1)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Capsule().fill(Color.secondary.opacity(0.12)))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .task {
+            if let services, let loaded = try? await services.sources.fileNames() { names = loaded }
+        }
+    }
 }
 
 struct AnswerFailureText: View {

@@ -1,6 +1,36 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": ""
+          }
+        }
+      }
+    },
+    " + picture": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " + картинка"
+          }
+        }
+      }
+    },
+    "%@ characters ≈ %@ tokens · %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ символів ≈ %2$@ токенів · %3$@"
+          }
+        }
+      }
+    },
     "%@ of %@": {
       "localizations": {
         "uk": {
@@ -11,12 +41,42 @@
         }
       }
     },
+    "%@ of %@ tokens": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ з %2$@ токенів"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · in %lld · cache read %lld · cache write %lld · out %lld": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · вхід %2$lld · з кешу %3$lld · запис у кеш %4$lld · вихід %5$lld"
+          }
+        }
+      }
+    },
+    "%@, p. %lld": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, с. %2$lld"
           }
         }
       }
@@ -187,6 +247,110 @@
         }
       }
     },
+    "%lld pages": {
+      "localizations": {
+        "uk": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld стор."
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld стор."
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld стор."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld стор."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld page"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld pages"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tokens": {
+      "localizations": {
+        "uk": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld токен"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld токени"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld токенів"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld токена"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld token"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld tokens"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld × Haiku 5.5": {
       "localizations": {
         "uk": {
@@ -237,12 +401,42 @@
         }
       }
     },
+    "Add": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати"
+          }
+        }
+      }
+    },
+    "Add files": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Додати файли"
+          }
+        }
+      }
+    },
     "Allowed": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Дозволено"
+          }
+        }
+      }
+    },
+    "Answer": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідь"
           }
         }
       }
@@ -293,6 +487,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Обидві руки"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скасувати"
           }
         }
       }
@@ -397,6 +601,16 @@
         }
       }
     },
+    "Copy report": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати звіт"
+          }
+        }
+      }
+    },
     "Costs": {
       "localizations": {
         "uk": {
@@ -467,12 +681,52 @@
         }
       }
     },
+    "Delete": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити"
+          }
+        }
+      }
+    },
     "Delete space": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Видалити простір"
+          }
+        }
+      }
+    },
+    "Describe again": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Описати заново"
+          }
+        }
+      }
+    },
+    "Describing its pictures and writing its map will cost about %@. Without it the text is still searched.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Опис картинок і карта коштуватимуть близько %@. Без них по тексту все одно шукатиме."
+          }
+        }
+      }
+    },
+    "Description": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Опис"
           }
         }
       }
@@ -513,6 +767,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Детальна модель"
+          }
+        }
+      }
+    },
+    "Did not open": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не відкрився"
+          }
+        }
+      }
+    },
+    "Drop files here": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетягни файли сюди"
+          }
+        }
+      }
+    },
+    "Drop to add to this conversation": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відпусти, щоб додати до цієї розмови"
           }
         }
       }
@@ -567,6 +851,16 @@
         }
       }
     },
+    "Fix": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виправити"
+          }
+        }
+      }
+    },
     "Floating panel": {
       "localizations": {
         "uk": {
@@ -593,6 +887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Гарячі клавіші"
+          }
+        }
+      }
+    },
+    "How the answer was built": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як зібрано відповідь"
           }
         }
       }
@@ -633,6 +937,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Якщо збільшити, ліміт на сьогодні стане %@. Якщо ні — запис і текст розмови працюють далі, але Zmist не відповідатиме до завтра."
+          }
+        }
+      }
+    },
+    "It does not fit «reads in full». Free %@ tokens: switch off pages or another file.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вміщається в «читає повністю». Звільни %@ токенів: вимкни сторінки або інший файл."
           }
         }
       }
@@ -683,6 +997,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ліва"
+          }
+        }
+      }
+    },
+    "Map": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карта"
+          }
+        }
+      }
+    },
+    "Materials of the space": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Матеріали простору"
           }
         }
       }
@@ -777,6 +1111,16 @@
         }
       }
     },
+    "No map yet.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Карти ще немає."
+          }
+        }
+      }
+    },
     "No spaces yet": {
       "localizations": {
         "uk": {
@@ -803,6 +1147,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ще не запитано"
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гаразд"
           }
         }
       }
@@ -837,6 +1191,16 @@
         }
       }
     },
+    "Open the original in Preview →": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити оригінал у Перегляді →"
+          }
+        }
+      }
+    },
     "Opus": {
       "localizations": {
         "uk": {
@@ -853,6 +1217,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Звук інших програм"
+          }
+        }
+      }
+    },
+    "PDF, DOCX, PPTX, TXT, MD, CSV, JPG, PNG, HEIC · up to 100 MB · up to 50 files": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF, DOCX, PPTX, TXT, MD, CSV, JPG, PNG, HEIC · до 100 МБ · до 50 файлів"
+          }
+        }
+      }
+    },
+    "Page selection": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відбір сторінок"
+          }
+        }
+      }
+    },
+    "Pages": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сторінки"
           }
         }
       }
@@ -887,12 +1281,32 @@
         }
       }
     },
+    "Paste text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставити текст"
+          }
+        }
+      }
+    },
     "Paste the key (⌘V)": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Вставте ключ (⌘V)"
+          }
+        }
+      }
+    },
+    "Pasted text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставлений текст"
           }
         }
       }
@@ -907,12 +1321,62 @@
         }
       }
     },
+    "Prepare": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підготувати"
+          }
+        }
+      }
+    },
+    "Prepare «%@»?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підготувати «%@»?"
+          }
+        }
+      }
+    },
+    "Preparing: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готую: %@"
+          }
+        }
+      }
+    },
+    "Preparing: %@ · answers already see its text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готую: %@ · відповіді вже бачать текст"
+          }
+        }
+      }
+    },
     "Privacy": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Приватність"
+          }
+        }
+      }
+    },
+    "Questions for the defense": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Питання до захисту"
           }
         }
       }
@@ -947,6 +1411,16 @@
         }
       }
     },
+    "Quick ≈ %@ · detailed ≈ %@ (%@)": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидка ≈ %1$@ · детальна ≈ %2$@ (%3$@)"
+          }
+        }
+      }
+    },
     "Quit Zmist": {
       "localizations": {
         "uk": {
@@ -973,6 +1447,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Закрий Zmist і відкрий знову. Якщо повторюється — перевір, чи не заповнений диск."
+          }
+        }
+      }
+    },
+    "Reads in full": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Читає повністю"
           }
         }
       }
@@ -1033,6 +1517,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Знімок екрана"
+          }
+        }
+      }
+    },
+    "Sections": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розділи"
           }
         }
       }
@@ -1227,6 +1721,26 @@
         }
       }
     },
+    "Text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текст"
+          }
+        }
+      }
+    },
+    "Text only": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лише текст"
+          }
+        }
+      }
+    },
     "The Claude balance is empty. The conversation is still recorded; no answers.": {
       "localizations": {
         "uk": {
@@ -1327,6 +1841,16 @@
         }
       }
     },
+    "This page no longer exists.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цієї сторінки вже немає."
+          }
+        }
+      }
+    },
     "This space no longer exists.": {
       "localizations": {
         "uk": {
@@ -1383,6 +1907,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Спробуй пізніше."
+          }
+        }
+      }
+    },
+    "Use this page": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використовувати сторінку"
           }
         }
       }
@@ -1537,12 +2071,82 @@
         }
       }
     },
+    "building search": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "будую пошук"
+          }
+        }
+      }
+    },
+    "copying": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "копіюю"
+          }
+        }
+      }
+    },
+    "counting tokens": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "рахую токени"
+          }
+        }
+      }
+    },
+    "describing pictures": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "описую картинки"
+          }
+        }
+      }
+    },
     "file %lld, p. %lld": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "файл %1$lld, с. %2$lld"
+          }
+        }
+      }
+    },
+    "finding pictures": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "шукаю картинки"
+          }
+        }
+      }
+    },
+    "fits in full": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "вміщається повністю"
+          }
+        }
+      }
+    },
+    "indexing words": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "індексую слова"
           }
         }
       }
@@ -1567,12 +2171,102 @@
         }
       }
     },
+    "only this conversation · reads in full": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "лише ця розмова · читає повністю"
+          }
+        }
+      }
+    },
+    "only this conversation · searched": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "лише ця розмова · шукає по ньому"
+          }
+        }
+      }
+    },
+    "p. %lld · %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "с. %1$lld · %2$@"
+          }
+        }
+      }
+    },
+    "reading the text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "читаю текст"
+          }
+        }
+      }
+    },
+    "reads in full": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "читає повністю"
+          }
+        }
+      }
+    },
+    "searched": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "шукає по ньому"
+          }
+        }
+      }
+    },
     "slide descriptions and maps · once": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "описи слайдів і карти · один раз"
+          }
+        }
+      }
+    },
+    "text": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "текст"
+          }
+        }
+      }
+    },
+    "text and picture": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "текст і картинка"
+          }
+        }
+      }
+    },
+    "will be searched": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "буде пошук"
           }
         }
       }
@@ -1593,6 +2287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "без нього Zmist не чує тебе"
+          }
+        }
+      }
+    },
+    "writing the map": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "пишу карту"
           }
         }
       }

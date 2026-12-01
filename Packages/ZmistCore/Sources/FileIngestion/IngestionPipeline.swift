@@ -42,13 +42,26 @@ public actor IngestionPipeline {
         }
     }
 
-    public nonisolated let progress: AsyncStream<IngestionProgress>
-    private let progressContinuation: AsyncStream<IngestionProgress>.Continuation
     let dependencies: Dependencies
+    private var subscribers: [UUID: AsyncStream<IngestionProgress>.Continuation] = [:]
 
     public init(dependencies: Dependencies) {
         self.dependencies = dependencies
-        (progress, progressContinuation) = AsyncStream<IngestionProgress>.makeStream()
+    }
+
+    /// Every finished step, for each screen that listens.
+    public func updates() -> AsyncStream<IngestionProgress> {
+        let (stream, continuation) = AsyncStream<IngestionProgress>.makeStream()
+        let id = UUID()
+        subscribers[id] = continuation
+        continuation.onTermination = { [weak self] _ in Task { await self?.unsubscribe(id) } }
+        return stream
+    }
+
+    private func unsubscribe(_ id: UUID) { subscribers[id] = nil }
+
+    private func publish(_ progress: IngestionProgress) {
+        subscribers.values.forEach { $0.yield(progress) }
     }
 
     /// Steps 1–2, then the rest. The same bytes twice in one owner process nothing.
@@ -113,7 +126,7 @@ public actor IngestionPipeline {
                 try await dependencies.database.writer.write { db in
                     try db.execute(sql: "UPDATE files SET completed_step = ? WHERE id = ?", arguments: [step.rawValue, fileId])
                 }
-                progressContinuation.yield(IngestionProgress(fileId: fileId, step: step))
+                publish(IngestionProgress(fileId: fileId, step: step))
             }
             try await finish(fileId)
         } catch {

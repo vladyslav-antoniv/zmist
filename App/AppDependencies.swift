@@ -17,10 +17,22 @@ enum AppDependencies {
             ).appendingPathComponent("Zmist", isDirectory: true)
             let database = try AppDatabase.onDisk(at: support.appendingPathComponent("zmist.sqlite"))
             let vault = KeychainKeyVault(service: bundleIdentifier)
+            let folders = MaterialFolders(root: support)
+            let client = ClaudeClient(vault: vault, transport: URLSessionTransport())
+            let usage = DatabaseUsageRecorder(database: database)
+            let preparation = HaikuPreparation(provider: client, usage: usage)
+            let pipeline = IngestionPipeline(dependencies: .init(
+                database: database, folders: folders, describer: preparation, mapWriter: preparation,
+                counter: client, embedder: HashingEmbedder(), approval: AlertPreparationApproval()
+            ))
+            let materials = MaterialAnswers(database: database, folders: folders, embedder: HashingEmbedder(), provider: client)
+            Task { try? await pipeline.resumeUnfinished() }
             return .ready(ReadyDependencies(
                 database: database,
                 vault: vault,
-                recording: makeRecordingController(database: database, vault: vault, answers: makeAnswers(database: database, vault: vault)),
+                recording: makeRecordingController(database: database, vault: vault, answers: makeAnswers(database: database, client: client, materials: materials)),
+                materials: MaterialServices(pipeline: pipeline, repository: MaterialRepository(database: database),
+                                            sources: SourceDirectory(database: database, folders: folders), database: database),
                 keyChecker: ServiceKeyChecker(transport: URLSessionTransport()),
                 permissions: SystemPermissionChecker(systemAudioProbe: TCCSystemAudioProbe()),
                 settings: UserDefaultsSettingsStore()
@@ -34,11 +46,13 @@ enum AppDependencies {
     /// of using the microphone, the call apps and Soniox.
     static var usesDemoSpeech: Bool { UserDefaults.standard.bool(forKey: "ZmistDemoSpeech") }
 
-    private static func makeAnswers(database: AppDatabase, vault: any KeyVault) -> AnswerEnvironment {
+    private static func makeAnswers(database: AppDatabase, client: ClaudeClient, materials: MaterialAnswers) -> AnswerEnvironment {
         AnswerEnvironment(
-            provider: ClaudeClient(vault: vault, transport: URLSessionTransport()),
+            provider: client,
             usage: DatabaseUsageRecorder(database: database), ledger: DatabaseCostLedger(database: database),
-            settings: UserDefaultsSettingsStore(), conversations: DatabaseConversationStore(database: database), database: database
+            settings: UserDefaultsSettingsStore(), conversations: DatabaseConversationStore(database: database), database: database,
+            context: { space, conversationId in try await materials.context(space: space, conversationId: conversationId) },
+            materials: materials
         )
     }
 
@@ -68,6 +82,7 @@ struct ReadyDependencies {
     let database: AppDatabase
     let vault: any KeyVault
     let recording: RecordingController
+    let materials: MaterialServices
     let keyChecker: any KeyChecker
     let permissions: any PermissionChecker
     let settings: any SettingsStore

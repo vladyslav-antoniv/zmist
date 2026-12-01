@@ -155,6 +155,9 @@ public enum Budgets {
     /// The constant of reciprocal rank fusion.
     public static let rankFusionK = 60
 
+    /// For price estimates only: a conversation window and summary.
+    public static let estimateConversationTokens = 5_000
+
     // MARK: Evaluation (§4.8)
 
     /// The right page must be among the selected ones this often.

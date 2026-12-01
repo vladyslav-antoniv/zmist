@@ -6,11 +6,17 @@ struct ConversationView: View {
     @Bindable var model: ConversationModel
     @State private var showsCosts = false
     @State private var stoppedNotice = false
+    @State private var droppedFiles: MaterialsModel?
+    @State private var dropTargeted = false
+    @Environment(\.materialServices) private var services
 
     var body: some View {
         VStack(spacing: 0) {
             ForEach(model.problems, id: \.self) { problem in
                 ProblemBanner(problem: problem).padding(.horizontal).padding(.top, 6)
+            }
+            if let droppedFiles, !droppedFiles.files.isEmpty || droppedFiles.problem != nil {
+                ConversationFilesStrip(model: droppedFiles).padding(.horizontal).padding(.top, 6)
             }
             ScrollViewReader { proxy in
                 ScrollView {
@@ -55,11 +61,30 @@ struct ConversationView: View {
                     .popover(isPresented: $showsCosts) { CostsView(model: model) }
             }
         }
+        .overlay {
+            if dropTargeted {
+                RoundedRectangle(cornerRadius: Layout.cardCorner)
+                    .strokeBorder(Color.zmistAccent, style: StrokeStyle(lineWidth: 2, dash: [6]))
+                    .overlay(Text("Drop to add to this conversation").font(.headline).padding(8)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .windowBackgroundColor))))
+                    .padding(6)
+            }
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let droppedFiles else { return false }
+            Task { await droppedFiles.add(urls.map { .file($0) }) }
+            return true
+        } isTargeted: { dropTargeted = $0 }
         .onExitCommand {
             model.answers?.stopAll()
             stoppedNotice = true
         }
         .task {
+            if droppedFiles == nil, let services, let id = model.conversation.id {
+                let files = services.model(owner: .conversation(id), spaceId: model.conversation.spaceId)
+                droppedFiles = files
+                await files.reload()
+            }
             if !model.isRecording { await model.loadHistory() }
             await model.answers?.refreshLimit()
         }
@@ -69,6 +94,40 @@ struct ConversationView: View {
         let messages = model.messages.map { ChatItem(id: "m\($0.id ?? 0)-\($0.startedAt.timeIntervalSince1970)-\($0.text.count)", date: $0.startedAt, content: .message($0)) }
         let cards = (model.answers?.cards ?? []).map { ChatItem(id: $0.id.uuidString, date: $0.createdAt, content: .card($0)) }
         return (messages + cards).sorted { $0.date < $1.date }
+    }
+}
+
+/// Screens 9 and 27: files dropped into this conversation, with their state.
+private struct ConversationFilesStrip: View {
+    let model: MaterialsModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(model.files) { file in
+                Card {
+                    HStack {
+                        Image(systemName: "doc")
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(file.name).lineLimit(1)
+                            Text(state(file)).font(.caption).foregroundStyle(file.status == .failed ? Color.zmistAccent : .secondary)
+                        }
+                        Spacer()
+                        if file.status == .processing { ProgressView().controlSize(.small) }
+                    }
+                }
+            }
+            if let problem = model.problem { Text(problem).font(.caption).foregroundStyle(Color.zmistAccent) }
+        }
+    }
+
+    private func state(_ file: ZmistCore.Material) -> String {
+        switch file.status {
+        case .processing:
+            let step = IngestionStep(rawValue: file.completedStep + 1).map(StepName.text) ?? ""
+            return String(localized: "Preparing: \(step) · answers already see its text")
+        case .ready: return file.mode == .readsInFull ? String(localized: "only this conversation · reads in full") : String(localized: "only this conversation · searched")
+        case .failed: return file.failure ?? ""
+        }
     }
 }
 

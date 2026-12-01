@@ -6,6 +6,7 @@ import ZmistCore
 struct SpaceEditorView: View {
     let store: any SpaceStore
     let spaceId: Int64
+    let materials: MaterialServices
     let onDeleted: () -> Void
 
     @State private var space: Space?
@@ -19,6 +20,9 @@ struct SpaceEditorView: View {
                 }
                 if let binding = Binding($space) {
                     SpaceFields(space: binding)
+                    SectionHeader(title: "Materials of the space")
+                    MaterialsSection(model: materials.model(owner: .space(spaceId), spaceId: spaceId), services: materials,
+                                     detailedModel: binding.wrappedValue.detailedModel)
                     HStack {
                         Button("Delete space", role: .destructive) { delete() }
                             .buttonStyle(.link).foregroundStyle(Color.zmistAccent)

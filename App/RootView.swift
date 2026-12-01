@@ -72,7 +72,7 @@ struct MainNavigationView: View {
             .navigationDestination(for: SpaceRoute.self) { route in
                 switch route {
                 case .settings(let spaceId):
-                    SpaceEditorView(store: dependencies.spaceStore, spaceId: spaceId) {
+                    SpaceEditorView(store: dependencies.spaceStore, spaceId: spaceId, materials: dependencies.materials) {
                         path.removeAll()
                         Task { await spaces?.reload() }
                     }
@@ -93,6 +93,7 @@ struct MainNavigationView: View {
                 }
             }
         }
+        .environment(\.materialServices, dependencies.materials)
         .task {
             if spaces == nil { spaces = dependencies.makeSpacesListModel() }
             if hotkeys == nil {

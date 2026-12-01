@@ -281,7 +281,10 @@ public final class AnswerCoordinator {
                 ))
             }
             // Finished means saved: the answer and what it cost are in the database.
-            update(cardId) { $0.state = .finished }
+            update(cardId) {
+                $0.messageId = answerId
+                $0.state = .finished
+            }
         } catch {
             update(cardId) { $0.state = .failed(.storage(String(describing: error))) }
         }

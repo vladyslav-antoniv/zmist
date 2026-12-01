@@ -69,6 +69,8 @@ public struct AnswerCard: Sendable, Equatable, Identifiable {
     public var state: State
     public var elapsed: Duration?
     public var cost: Money?
+    /// The stored answer row, once saved: "How the answer was built" reads it.
+    public var messageId: Int64?
 }
 
 /// Why an answer did not come. Recording goes on in every case.

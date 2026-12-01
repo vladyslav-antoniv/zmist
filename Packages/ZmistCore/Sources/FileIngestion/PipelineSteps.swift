@@ -216,3 +216,43 @@ enum PreparationEstimate {
         Pricing.price(of: TokenUsage(inputTokens: characters / Budgets.conservativeCharactersPerToken), model: .haiku)
     }
 }
+
+extension IngestionPipeline {
+    /// "Fix" on screen 21: the user's own description replaces Haiku's.
+    public func updateDescription(pageId: Int64, text: String) async throws {
+        let fileId = try await dependencies.database.writer.write { db -> Int64? in
+            try db.execute(sql: "UPDATE pages SET description = ? WHERE id = ?", arguments: [text, pageId])
+            return try Int64.fetchOne(db, sql: "SELECT file_id FROM pages WHERE id = ?", arguments: [pageId])
+        }
+        if let fileId { try await reweigh(fileId: fileId) }
+    }
+
+    /// "Describe again" on screen 21: one more paid description.
+    public func redescribe(pageId: Int64) async throws {
+        guard let (page, file) = try await dependencies.database.writer.read({ db -> (Page, Material)? in
+            guard let page = try Page.fetchOne(db, key: pageId), let file = try Material.fetchOne(db, key: page.fileId) else { return nil }
+            return (page, file)
+        }), let path = page.imagePath, let fileId = file.id else { return }
+        let data = try Data(contentsOf: dependencies.folders.url(path))
+        let image = try ImageEncoding.cgImage(from: data)
+        let description = try await dependencies.describer.describe(
+            page: ExtractedPage(number: page.number, section: page.section, text: page.text),
+            image: EncodedImage(jpeg: data, pixelWidth: image.width, pixelHeight: image.height),
+            isScan: page.text.count < Budgets.visualPageMinTextCharacters && file.format == .pdf, fileId: fileId
+        )
+        try await updateDescription(pageId: pageId, text: description)
+    }
+
+    /// A description changed: the file's weight is counted again (free) and
+    /// modes are re-planned.
+    private func reweigh(fileId: Int64) async throws {
+        guard let file = try await loadFile(fileId) else { return }
+        try await run(.counted, file: file)
+        try await run(.wordIndexed, file: file)
+        try await dependencies.database.writer.write { db in
+            try db.execute(sql: "DELETE FROM chunk_vectors WHERE chunk_id NOT IN (SELECT id FROM chunks)")
+        }
+        try await run(.embedded, file: file)
+        if let spaceId = file.spaceId { try await MaterialRepository(database: dependencies.database).replanModes(spaceId: spaceId) }
+    }
+}
