@@ -35,6 +35,12 @@ let package = Package(
             path: "Sources",
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
+        .executableTarget(
+            name: "zmist-eval",
+            dependencies: ["ZmistCore"],
+            path: "Tools/ZmistEval",
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
         .testTarget(
             name: "ZmistCoreTests",
             dependencies: ["ZmistCore"],

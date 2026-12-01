@@ -1,0 +1,29 @@
+{
+  "files": ["note.pdf", "slides.pptx"],
+  "questions": [
+    {
+      "id": "q01",
+      "question": "А скільки він пропрацює без заряджання?",
+      "conversation": ["me: Живлення — від акумулятора, а між вимірюваннями мікроконтролер спить."],
+      "file": "note.pdf",
+      "page": 15,
+      "reference": "Кілька місяців: STM32 прокидається лише на вимірювання."
+    },
+    {
+      "id": "q02",
+      "question": "Чому ви обрали STM32, а не Arduino?",
+      "conversation": [],
+      "file": "note.pdf",
+      "page": 12,
+      "reference": "12-бітний АЦП, режими низького споживання, апаратні I²C і SPI."
+    },
+    {
+      "id": "q03",
+      "question": "Як датчик з'єднано з мікроконтролером?",
+      "conversation": ["them: Покажіть структурну схему."],
+      "file": "slides.pptx",
+      "page": 4,
+      "reference": "BME280 по I²C до STM32, ESP32 по UART."
+    }
+  ]
+}

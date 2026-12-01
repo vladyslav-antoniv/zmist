@@ -155,6 +155,11 @@ public enum Budgets {
     /// The constant of reciprocal rank fusion.
     public static let rankFusionK = 60
 
+    // MARK: Evaluation (§4.8)
+
+    /// The right page must be among the selected ones this often.
+    public static let evaluationRequiredHitRate = 0.95
+
     // MARK: Costs (§7.4 «Daily limit»)
 
     public static let defaultDailyLimit = Money.dollars(5)
