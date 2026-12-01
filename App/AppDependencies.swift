@@ -27,20 +27,22 @@ enum AppDependencies {
             ))
             let materials = MaterialAnswers(database: database, folders: folders, embedder: HashingEmbedder(), provider: client)
             Task { try? await pipeline.resumeUnfinished() }
+            let settings = UserDefaultsSettingsStore()
             let recording = makeRecordingController(
                 database: database, vault: vault, answers: makeAnswers(database: database, client: client, materials: materials), pipeline: pipeline
             )
+            let screenshots = ScreenshotController(recording: recording, screenshotter: ScreenCaptureKitScreenshotter(), folders: folders, settings: settings)
             return .ready(ReadyDependencies(
                 database: database,
                 vault: vault,
                 recording: recording,
-                screenshots: ScreenshotController(recording: recording, screenshotter: ScreenCaptureKitScreenshotter(), folders: folders),
+                screenshots: screenshots,
                 folders: folders,
                 materials: MaterialServices(pipeline: pipeline, repository: MaterialRepository(database: database),
                                             sources: SourceDirectory(database: database, folders: folders), database: database, folders: folders),
                 keyChecker: ServiceKeyChecker(transport: URLSessionTransport()),
                 permissions: SystemPermissionChecker(systemAudioProbe: TCCSystemAudioProbe()),
-                settings: UserDefaultsSettingsStore()
+                settings: settings
             ))
         } catch {
             return .failed(String(describing: error))

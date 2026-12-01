@@ -26,6 +26,19 @@ struct SettingsModelTests {
         #expect(model.settings.dailyLimit == Budgets.defaultDailyLimit)
     }
 
+    @Test func settingsSavedByAnOlderBuildStillLoad() throws {
+        var saved = try JSONSerialization.jsonObject(with: JSONEncoder().encode(AppSettings(hotkeyHands: .left, keepsHistory: false))) as? [String: Any]
+        saved?.removeValue(forKey: "screenshotIncludesZmist")
+        let old = try JSONSerialization.data(withJSONObject: try #require(saved))
+        let loaded = try JSONDecoder().decode(AppSettings.self, from: old)
+        #expect(loaded == AppSettings(hotkeyHands: .left, keepsHistory: false))
+    }
+
+    @Test func aMalformedSavedValueStillFailsToLoad() {
+        let broken = Data(#"{"hotkeyHands": 5}"#.utf8)
+        #expect(throws: DecodingError.self) { try JSONDecoder().decode(AppSettings.self, from: broken) }
+    }
+
     @Test func settingsSurviveARelaunch() throws {
         let defaults = UserDefaults(suiteName: "zmist.tests.\(UUID().uuidString)")!
         let store = UserDefaultsSettingsStore(defaults: defaults)

@@ -121,8 +121,9 @@ tools: open_pages, search   (one round)
 
 ## 4.7 Screenshots
 
-- Whole screen with Zmist's own panel cropped out (a switch includes it), or
-  a region. `SCScreenshotManager`.
+- Whole screen with Zmist's own panel cropped out (a switch in Settings,
+  screen 17, includes it; off by default), or a region.
+  `SCScreenshotManager`.
 - Compressed to 1280 px for the quick model; the original goes to the detailed
   one.
 - A screenshot goes into the one answer it was taken for. Later requests carry

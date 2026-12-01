@@ -2490,6 +2490,46 @@
           }
         }
       }
+    },
+    "Screenshots": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знімки екрана"
+          }
+        }
+      }
+    },
+    "Include Zmist's panel": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показувати панель Zmist"
+          }
+        }
+      }
+    },
+    "Off: a whole-screen screenshot leaves Zmist's own windows out.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимкнено: на знімку всього екрана вікон Zmist немає."
+          }
+        }
+      }
+    },
+    "Settings could not be read: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати налаштування: %@"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

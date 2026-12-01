@@ -53,6 +53,16 @@ struct SettingsView: View {
                         .pickerStyle(.segmented).labelsHidden().fixedSize()
                     }
                 }
+                SectionHeader(title: "Screenshots")
+                Card {
+                    Toggle(isOn: includesZmist) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Include Zmist's panel")
+                            Text("Off: a whole-screen screenshot leaves Zmist's own windows out.").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .toggleStyle(.switch).tint(Color.zmistAccent)
+                }
                 SectionHeader(title: "Privacy")
                 Card {
                     Toggle("Keep conversation history", isOn: keepsHistory)
@@ -85,6 +95,10 @@ struct SettingsView: View {
 
     private var jsonFormat: Binding<JSONExportFormat> {
         Binding(get: { model.settings.jsonExportFormat }, set: { model.setJSONExportFormat($0) })
+    }
+
+    private var includesZmist: Binding<Bool> {
+        Binding(get: { model.settings.screenshotIncludesZmist }, set: { model.setScreenshotIncludesZmist($0) })
     }
 
     private var keepsHistory: Binding<Bool> {

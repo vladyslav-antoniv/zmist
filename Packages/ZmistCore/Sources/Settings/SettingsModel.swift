@@ -28,6 +28,7 @@ public final class SettingsModel {
     public func setHotkeyHands(_ hands: HotkeyHands) { update { $0.hotkeyHands = hands } }
     public func setJSONExportFormat(_ format: JSONExportFormat) { update { $0.jsonExportFormat = format } }
     public func setKeepsHistory(_ keeps: Bool) { update { $0.keepsHistory = keeps } }
+    public func setScreenshotIncludesZmist(_ includes: Bool) { update { $0.screenshotIncludesZmist = includes } }
 
     /// Whole dollars from the settings field; zero or less is refused.
     public func setDailyLimit(dollars: Int) {

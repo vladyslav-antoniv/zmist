@@ -8,17 +8,23 @@ final class ScreenshotController {
     private let recording: RecordingController
     private let screenshotter: any Screenshotter
     private let folders: MaterialFolders
+    private let settings: any SettingsStore
     private var panel: FloatingPanel?
     private var selector: RegionSelector?
 
-    init(recording: RecordingController, screenshotter: any Screenshotter, folders: MaterialFolders) {
+    init(recording: RecordingController, screenshotter: any Screenshotter, folders: MaterialFolders, settings: any SettingsStore) {
         self.recording = recording
         self.screenshotter = screenshotter
         self.folders = folders
+        self.settings = settings
     }
 
     func captureFullScreen() {
-        capture(.fullScreen(includeZmist: false))
+        do {
+            capture(.fullScreen(includeZmist: try settings.loadSettings().screenshotIncludesZmist))
+        } catch {
+            recording.active?.report(.screenshot(String(localized: "Settings could not be read: \(String(describing: error))")))
+        }
     }
 
     /// Lets the user drag a rectangle, then captures it.

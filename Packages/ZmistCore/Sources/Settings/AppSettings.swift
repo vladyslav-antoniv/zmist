@@ -15,19 +15,38 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var dailyLimitDoubledOn: Date?
     /// The day the user answered "No": answers stay off until tomorrow.
     public var dailyLimitDeclinedOn: Date?
+    /// A whole-screen screenshot keeps Zmist's own windows (1.0 spec §4.7).
+    public var screenshotIncludesZmist: Bool
 
     public init(
         hotkeyHands: HotkeyHands = .both,
         dailyLimit: Money = Budgets.defaultDailyLimit,
         jsonExportFormat: JSONExportFormat = .simple,
         keepsHistory: Bool = true,
-        finishedOnboarding: Bool = false
+        finishedOnboarding: Bool = false,
+        screenshotIncludesZmist: Bool = false
     ) {
         self.hotkeyHands = hotkeyHands
         self.dailyLimit = dailyLimit
         self.jsonExportFormat = jsonExportFormat
         self.keepsHistory = keepsHistory
         self.finishedOnboarding = finishedOnboarding
+        self.screenshotIncludesZmist = screenshotIncludesZmist
+    }
+
+    /// Settings saved by an older build lack the newer keys; those take
+    /// their defaults. A key that is there but malformed still throws.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = AppSettings()
+        hotkeyHands = try container.decodeIfPresent(HotkeyHands.self, forKey: .hotkeyHands) ?? defaults.hotkeyHands
+        dailyLimit = try container.decodeIfPresent(Money.self, forKey: .dailyLimit) ?? defaults.dailyLimit
+        jsonExportFormat = try container.decodeIfPresent(JSONExportFormat.self, forKey: .jsonExportFormat) ?? defaults.jsonExportFormat
+        keepsHistory = try container.decodeIfPresent(Bool.self, forKey: .keepsHistory) ?? defaults.keepsHistory
+        finishedOnboarding = try container.decodeIfPresent(Bool.self, forKey: .finishedOnboarding) ?? defaults.finishedOnboarding
+        dailyLimitDoubledOn = try container.decodeIfPresent(Date.self, forKey: .dailyLimitDoubledOn)
+        dailyLimitDeclinedOn = try container.decodeIfPresent(Date.self, forKey: .dailyLimitDeclinedOn)
+        screenshotIncludesZmist = try container.decodeIfPresent(Bool.self, forKey: .screenshotIncludesZmist) ?? defaults.screenshotIncludesZmist
     }
 }
 
