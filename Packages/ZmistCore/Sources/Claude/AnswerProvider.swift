@@ -31,6 +31,8 @@ public enum ClaudeError: Error, Equatable, Sendable {
     case malformedResponse(String)
     /// The stream ended without a `usage` block: the cost is unknown.
     case usageMissing
+    /// Opus or Sonnet reported a cache write — forbidden by the guardrails.
+    case cacheWriteOnDetailedModel(tokens: Int)
 
     /// Worth the one automatic retry (1.0 spec §6.3 «Model overloaded»).
     public var isRetryable: Bool {

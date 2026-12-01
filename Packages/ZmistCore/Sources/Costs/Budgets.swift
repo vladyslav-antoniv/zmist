@@ -37,6 +37,7 @@ public enum Budgets {
     public static let detailedToolRounds = 1
     /// A failed answer request is repeated automatically this many times.
     public static let automaticRetries = 1
+    public static let automaticRetryDelay: Duration = .seconds(1)
 
     // MARK: Files (§1.3 «Spaces», §3.3 «Pipeline», §3.4, §3.6–§3.8)
 
