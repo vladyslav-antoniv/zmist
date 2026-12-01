@@ -47,7 +47,11 @@ struct AnswerCardView: View {
     private var label: String {
         var parts = [card.kind == .quick ? String(localized: "Quick") : String(localized: "Detailed"), ModelName.text(card.model)]
         if let elapsed = card.elapsed { parts.append(String(format: "%.1f s", elapsed.seconds)) }
-        if let cost = card.cost { parts.append(cost.formatted) }
+        switch card.price {
+        case .known(let cost): parts.append(cost.formatted)
+        case .unknown: parts.append(String(localized: "price unknown"))
+        case .none: break
+        }
         if card.state == .streaming { parts.append("…") }
         return parts.joined(separator: " · ")
     }

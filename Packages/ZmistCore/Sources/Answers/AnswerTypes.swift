@@ -76,6 +76,25 @@ public struct AnswerCard: Sendable, Equatable, Identifiable {
     public var messageId: Int64?
 }
 
+/// What the card says about money (1.0 spec §7.3; unknown is not zero).
+public enum AnswerPrice: Sendable, Equatable {
+    /// Streaming, or nothing was sent.
+    case none
+    case known(Money)
+    /// A request went out and no `usage` came back: Anthropic may bill it.
+    case unknown
+}
+
+extension AnswerCard {
+    public var price: AnswerPrice {
+        if let cost { return .known(cost) }
+        switch state {
+        case .stopped, .failed(.claude): return .unknown
+        case .streaming, .finished, .failed: return .none
+        }
+    }
+}
+
 /// Why an answer did not come. Recording goes on in every case.
 public enum AnswerFailure: Sendable, Equatable {
     case noQuestion

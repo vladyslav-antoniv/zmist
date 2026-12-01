@@ -2480,6 +2480,16 @@
           }
         }
       }
+    },
+    "price unknown": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ціна невідома"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

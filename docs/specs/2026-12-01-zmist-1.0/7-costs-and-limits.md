@@ -38,6 +38,9 @@ that cache starts to win only past ~36 detailed answers in one call.
 - The chat shows the running cost of the conversation; a click opens the
   breakdown: transcription, quick answers, detailed answers, file preparation.
 - File weight comes from `count_tokens`, never from a character estimate.
+- An answer stopped before its `usage` arrived, or ended by an error from
+  Claude, shows "price unknown" on its card: Anthropic may bill it, and the
+  meter cannot know. It never shows as free.
 
 ## 7.4 Daily limit
 

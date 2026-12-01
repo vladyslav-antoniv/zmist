@@ -68,6 +68,7 @@ struct AnswerCoordinatorTests {
         let s = try await setup([], utterances: [(.me, "Я розповім про живлення.")])
         await s.coordinator.handle(KeyPress(kind: .quick, origin: .hotkey))
         #expect(s.coordinator.cards.first?.state == .failed(.noQuestion))
+        #expect(s.coordinator.cards.first?.price == AnswerPrice.none)
         #expect(s.provider.requests.isEmpty)
     }
 
@@ -87,6 +88,8 @@ struct AnswerCoordinatorTests {
         await s.coordinator.handle(KeyPress(kind: .quick, origin: .hotkey))
         await waitForCards(s.coordinator) { $0.count == 2 && $0[1].state == .finished }
         #expect(s.coordinator.cards.map(\.state) == [.stopped, .finished])
+        #expect(s.coordinator.cards.first?.price == .unknown)
+        #expect(s.coordinator.cards.last?.price == .known(Pricing.price(of: quickUsage, model: .haiku)))
         let usage = try await s.database.writer.read { db in try UsageEntry.fetchCount(db) }
         #expect(usage == 1)
     }
@@ -96,6 +99,7 @@ struct AnswerCoordinatorTests {
         await s.coordinator.handle(KeyPress(kind: .detailed, origin: .hotkey))
         await waitForCards(s.coordinator) { $0.first?.state == .failed(.claude(.balanceEmpty)) }
         #expect(s.coordinator.cards.first?.model == .sonnet)
+        #expect(s.coordinator.cards.first?.price == .unknown)
     }
 
     @Test func theDetailedAnswerUsesTheSpaceModelAndNoCache() async throws {
