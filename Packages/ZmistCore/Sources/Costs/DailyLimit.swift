@@ -37,6 +37,21 @@ public enum DailyLimit {
         state == .normal || state == .warning
     }
 
+    /// Today's spending against today's limit, read from the books.
+    public struct Check: Sendable, Equatable {
+        public let spent: Money
+        public let limit: Money
+        public let state: DailyLimitState
+    }
+
+    public static func check(ledger: any CostLedger, settings: any SettingsStore, now: Date, calendar: Calendar) async throws -> Check {
+        let day = today(now, calendar: calendar)
+        let current = try settings.loadSettings()
+        let spent = try await ledger.spent(from: day.start, to: day.end)
+        return Check(spent: spent, limit: effectiveLimit(current, today: day.start, calendar: calendar),
+                     state: state(spent: spent, settings: current, today: day.start, calendar: calendar))
+    }
+
     /// Midnight to midnight in the user's calendar.
     public static func today(_ now: Date, calendar: Calendar) -> (start: Date, end: Date) {
         let start = calendar.startOfDay(for: now)

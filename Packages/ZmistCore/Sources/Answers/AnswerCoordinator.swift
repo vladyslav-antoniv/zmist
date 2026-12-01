@@ -124,13 +124,12 @@ public final class AnswerCoordinator {
     }
 
     public func refreshLimit() async {
-        let today = DailyLimit.today(dependencies.now(), calendar: dependencies.calendar)
         do {
-            let settings = try dependencies.settings.loadSettings()
-            let spent = try await dependencies.ledger.spent(from: today.start, to: today.end)
-            limitState = DailyLimit.state(spent: spent, settings: settings, today: today.start, calendar: dependencies.calendar)
-            spentToday = spent
-            limitToday = DailyLimit.effectiveLimit(settings, today: today.start, calendar: dependencies.calendar)
+            let check = try await DailyLimit.check(ledger: dependencies.ledger, settings: dependencies.settings,
+                                                   now: dependencies.now(), calendar: dependencies.calendar)
+            limitState = check.state
+            spentToday = check.spent
+            limitToday = check.limit
             if let id = conversation.id { breakdown = try await dependencies.ledger.breakdown(conversationId: id) }
             costError = nil
         } catch {
