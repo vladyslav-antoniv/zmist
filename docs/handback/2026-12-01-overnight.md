@@ -112,6 +112,50 @@ you. Speakers are labeled "Them", not a per-space name like the mockup's
    for 10 s mid-sentence loses no words (watch for the reconnect banner).
 2. That a Chrome/Arc/Safari meeting is heard: `CallApps.bundlePrefixes`
    includes `com.apple.WebKit` for Safari, which also catches Mail's web views.
+### Stage 3 — Answers · branch `stage-3-answers` · ✅ green
+
+What exists:
+
+- Contract and test list: `docs/contracts/stage-3-answers.md`.
+- `Claude`: `ClaudeRequest`/`ContentBlock` (text, image, `search_result`
+  with citations, tool use/result, thinking), a deterministic encoder
+  (`anthropic-version: 2026-10-21`), `RequestGuard`, SSE decoder (text,
+  `citations_delta`, thinking + signature, tool input, `usage` with the
+  5 m / 1 h cache-write split), `ClaudeClient` (typed errors, one retry
+  only before any text), `count_tokens`, `max_tokens: 0` warm-up.
+- `Answers`: `ConversationWindow`, `HaikuPromptLayout` (§4.5 prefix with two
+  1-hour breakpoints), `DetailedPromptLayout` (no cache), `PageTagParser`,
+  `AnswerCoordinator` (cards, cancel on second press, Esc, typed questions,
+  stored answers + `usage_log`), `CacheWarmer`, `HaikuSummaryWriter`.
+- `Costs`: `CostLedger` (four rows, today's sum), `DailyLimit` (80 %, 100 %,
+  doubled until midnight, "No" = silent today).
+- `Hotkeys`: `HotkeyConflicts`; the app registers the quick and detailed keys
+  of both hands with KeyboardShortcuts 2.4.0.
+- UI: screens 7, 11 (answer failures and background problems), 12, 15.
+
+Tests: **146, all pass**. Guardrail tests, each broken on purpose and seen red:
+- `aDetailedRequestWithABreakpointAnywhereIsRefused`,
+  `noDetailedRequestEverContainsCacheControl`,
+  `aDetailedAnswerThatWroteToTheCacheFails` (no cache on Opus/Sonnet);
+- `quickAndSelectionShareAByteIdenticalPrefix` — it found a real bug:
+  Foundation's JSON encoder ordered keys differently between runs; keys are
+  now sorted;
+- `aHaikuRequestAboveTheCeilingIsRefusedBeforeSending`;
+- `aWholeCallWithQuestionsSendsNoAnswerRequestWithoutAKeyPress`,
+  `recordOnlySendsNothingAtAll` (mutation: forcing background work → red);
+- `overTheDailyLimitNothingIsSent` (mutation: skipping the check → red).
+
+Not done: the roadmap check ("quick starts streaming within 1.5 s; usage
+matches the Anthropic console") needs keys. Screenshots are wired into the
+requests but not captured (stage 5). Changing "hands" in Settings applies
+after a relaunch. A cancelled answer has an unknown cost: Anthropic may bill
+it, but no `usage` arrives, so it is not in the meter — the card shows no price.
+
+**Verify yourself:**
+1. With keys: press ⌘M after the other side asks something — the card should
+   start within ~1.5 s, and its price should match the console's usage.
+2. A detailed answer on Opus: check `stop_reason` is not `max_tokens`
+   (see `docs/decisions/2026-12-01-thinking-and-effort.md`).
 
 ## Decisions made on your behalf
 
