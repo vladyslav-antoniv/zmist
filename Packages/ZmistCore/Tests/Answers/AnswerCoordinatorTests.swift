@@ -102,6 +102,32 @@ struct AnswerCoordinatorTests {
         #expect(s.coordinator.cards.first?.price == .unknown)
     }
 
+    @Test func answerWithSonnetAsksTheSameQuestionAgainOnSonnet() async throws {
+        let s = try await setup([.failure(.overloaded), .answer("Близько чотирьох місяців.", quickUsage)],
+                                utterances: [(.them, "А скільки він пропрацює?")])
+        await s.coordinator.handle(KeyPress(kind: .detailed, origin: .hotkey, detailedModel: .opus))
+        await waitForCards(s.coordinator) { $0.first?.state == .failed(.claude(.overloaded)) }
+        let failed = try #require(s.coordinator.cards.first)
+        await s.coordinator.handle(failed.againPress(detailedModel: .sonnet))
+        await waitForCards(s.coordinator) { $0.last?.state == .finished }
+        #expect(s.provider.requests.map(\.model) == [.opus, .sonnet])
+        #expect(s.coordinator.cards.last?.question == "А скільки він пропрацює?")
+        let rows = try await s.database.writer.read { db in try StoredMessage.fetchAll(db) }
+        let question = try #require(rows.first { $0.kind == .utterance })
+        #expect(!rows.contains { $0.kind == .typedQuestion })
+        #expect(rows.first { $0.kind == .detailedAnswer }?.questionMessageId == question.id)
+    }
+
+    @Test func aDetailedPressWhileTheQuickAnswerStreamsLeavesTheQuickOneRunning() async throws {
+        let s = try await setup([.hang("Коротко"), .answer("Докладно.", quickUsage)], utterances: [(.them, "Питання?")])
+        await s.coordinator.handle(KeyPress(kind: .quick, origin: .hotkey))
+        await waitForCards(s.coordinator) { $0.first?.text == "Коротко" }
+        await s.coordinator.handle(KeyPress(kind: .detailed, origin: .hotkey))
+        await waitForCards(s.coordinator) { $0.count == 2 && $0[1].state == .finished }
+        #expect(s.coordinator.cards.map(\.kind) == [.quick, .detailed])
+        #expect(s.coordinator.cards.first?.state == .streaming)
+    }
+
     @Test func theDetailedAnswerUsesTheSpaceModelAndNoCache() async throws {
         let s = try await setup([.answer("Висновок.", TokenUsage(inputTokens: 5_000, outputTokens: 300))], utterances: [(.them, "Чому STM32?")])
         await s.coordinator.handle(KeyPress(kind: .detailed, origin: .hotkey))

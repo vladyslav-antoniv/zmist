@@ -145,6 +145,14 @@ public enum Budgets {
     public static let utteranceMergeGap: Duration = .milliseconds(1_500)
     /// Silence from the other side before the "check the sound" hint (§6.3).
     public static let otherSideSilenceHint: Duration = .seconds(30)
+    /// How often recording checks that silence; local, nothing is sent.
+    public static let otherSideSilenceCheckInterval: Duration = .seconds(5)
+    /// A "me" utterance this close in time to a "them" one may be its echo.
+    public static let echoWindow: Duration = .seconds(5)
+    /// Share of words two utterances must share to count as an echo.
+    public static let echoWordOverlap = 0.6
+    /// Shorter utterances ("так", "добре") repeat without any echo.
+    public static let echoMinimumWords = 3
 
     // MARK: Voice-activity gate (§2.3 «Silence is not sent»)
 

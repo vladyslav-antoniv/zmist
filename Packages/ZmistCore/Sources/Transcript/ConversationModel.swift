@@ -150,11 +150,29 @@ public final class ConversationModel {
         if !problems.contains(problem) { problems.append(problem) }
     }
 
+    /// The "check the sound" hint after 30 s with not one word from the
+    /// other side; it goes away when they speak.
+    public func checkOtherSide(now: Date) {
+        guard isRecording, !heardOtherSide,
+              now.timeIntervalSince(conversation.startedAt) >= Budgets.otherSideSilenceHint.seconds else { return }
+        report(.otherSideSilent)
+    }
+
+    private var heardOtherSide = false
+
+    private func otherSideSpoke() {
+        heardOtherSide = true
+        problems.removeAll { $0 == .otherSideSilent }
+    }
+
     func apply(_ update: RecordingUpdate) {
         switch update {
         case .live(let line, let channel):
             live[channel] = line
+            if channel == .them, let line, !line.text.isEmpty { otherSideSpoke() }
         case .stored(let message, let replacesLast):
+            if message.speaker == .them { otherSideSpoke() }
+            if message.speaker == .me, EchoDetector.isEcho(message, among: messages) { report(.echo) }
             if replacesLast, let index = messages.lastIndex(where: { $0.kind == .utterance && $0.speaker == message.speaker }) {
                 messages[index] = message
             } else {

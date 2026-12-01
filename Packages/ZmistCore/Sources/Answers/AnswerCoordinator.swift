@@ -65,7 +65,8 @@ public final class AnswerCoordinator {
     public func handle(_ press: KeyPress, screenshot: PendingImage? = nil) async {
         cancel(press.kind)
         await refreshLimit()
-        let model = await answerModel(for: press.kind)
+        let model: ClaudeModel
+        if press.kind == .detailed, let chosen = press.detailedModel { model = chosen.claudeModel } else { model = await answerModel(for: press.kind) }
         guard DailyLimit.allowsAnswers(limitState) else {
             append(failedCard(press, model: model, question: "", failure: .dailyLimitReached))
             return
@@ -82,6 +83,9 @@ public final class AnswerCoordinator {
                 questionId = try await dependencies.conversations.insertMessage(row)
                 messages.append(row)
                 question = text
+            case .again(let text, let id):
+                question = text
+                questionId = id
             case .hotkey:
                 guard let last = ConversationWindow.lastQuestion(in: messages) else {
                     append(failedCard(press, model: model, question: "", failure: .noQuestion))
@@ -93,7 +97,7 @@ public final class AnswerCoordinator {
             let context = try await dependencies.context()
             let wider = press.kind == .detailed && lastDetailedQuestion == question
             let card = AnswerCard(id: UUID(), createdAt: press.pressedAt, kind: press.kind, model: model,
-                                  question: question, text: "", sources: [], citations: [], state: .streaming)
+                                  question: question, text: "", sources: [], citations: [], state: .streaming, questionId: questionId)
             append(card)
             let mention = screenshot == nil && screenshotShared
             if screenshot != nil { screenshotShared = true }
@@ -101,7 +105,7 @@ public final class AnswerCoordinator {
                 guard let self else { return }
                 do {
                     let plan = try await self.makePlan(press.kind, question: question, messages: messages, context: context,
-                                                       screenshot: screenshot, mention: mention, wider: wider)
+                                                       screenshot: screenshot, mention: mention, wider: wider, detailedModel: press.detailedModel)
                     await self.run(plan, cardId: card.id, questionId: questionId, startedAt: press.pressedAt)
                 } catch let refusal as ClaudeRequestRefusal {
                     self.update(card.id) { $0.state = .failed(.refused(refusal)) }
@@ -176,7 +180,7 @@ public final class AnswerCoordinator {
     }
 
     private func makePlan(_ kind: AnswerKind, question: String, messages: [StoredMessage], context: AnswerContext,
-                          screenshot: PendingImage?, mention: Bool, wider: Bool) async throws -> Plan {
+                          screenshot: PendingImage?, mention: Bool, wider: Bool, detailedModel: DetailedModel?) async throws -> Plan {
         let mentionBlocks: [ContentBlock] = mention ? [.text(Prompts.earlierScreenshot)] : []
         let now = dependencies.now()
         let conversationId = conversation.id ?? 0
@@ -195,7 +199,7 @@ public final class AnswerCoordinator {
                 conversationId: conversationId, reusedTags: reused, wider: wider
             )
             let request = DetailedPromptLayout.request(
-                model: context.space.detailedModel, context: context, window: window, callStart: conversation.startedAt,
+                model: detailedModel ?? context.space.detailedModel, context: context, window: window, callStart: conversation.startedAt,
                 pages: (pages?.blocks ?? []) + mentionBlocks, pageImages: pages?.images ?? [], screenshot: screenshot?.original, question: question,
                 tools: dependencies.materials == nil ? [] : AnswerTools.all
             )

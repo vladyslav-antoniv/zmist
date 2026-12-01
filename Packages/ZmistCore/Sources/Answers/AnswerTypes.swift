@@ -12,16 +12,21 @@ public struct KeyPress: Sendable, Equatable {
         case hotkey
         /// A typed question; its text is the question.
         case typed(String)
+        /// «Try again» or «Answer with Sonnet» on a failed card: its question once more.
+        case again(question: String, questionId: Int64?)
     }
 
     public let kind: AnswerKind
     public let origin: Origin
     public let pressedAt: Date
+    /// «Answer with Sonnet»: a detailed answer on this model instead of the space's.
+    public let detailedModel: DetailedModel?
 
-    public init(kind: AnswerKind, origin: Origin, pressedAt: Date = Date()) {
+    public init(kind: AnswerKind, origin: Origin, pressedAt: Date = Date(), detailedModel: DetailedModel? = nil) {
         self.kind = kind
         self.origin = origin
         self.pressedAt = pressedAt
+        self.detailedModel = detailedModel
     }
 }
 
@@ -74,6 +79,13 @@ public struct AnswerCard: Sendable, Equatable, Identifiable {
     public var cost: Money?
     /// The stored answer row, once saved: "How the answer was built" reads it.
     public var messageId: Int64?
+    /// The utterance or typed question it answers.
+    public var questionId: Int64? = nil
+
+    /// «Try again», or «Answer with Sonnet» with `detailedModel`: a new key press for the same question.
+    public func againPress(detailedModel: DetailedModel? = nil, at now: Date = Date()) -> KeyPress {
+        KeyPress(kind: kind, origin: .again(question: question, questionId: questionId), pressedAt: now, detailedModel: detailedModel)
+    }
 }
 
 /// What the card says about money (1.0 spec §7.3; unknown is not zero).

@@ -21,6 +21,12 @@ public enum RecordingProblem: Sendable, Equatable, Hashable {
     case screenshot(String)
     /// A material picked before the call could not join it.
     case materialNotAdded(name: String, reason: String)
+    /// Recording has heard nothing from the other side yet (§6.3).
+    case otherSideSilent
+    /// The other side's words come back through the microphone: no headphones (§6.3).
+    case echo
+    /// Once, at the first recording: share a window, not the screen (§1.2, §6.3).
+    case shareAWindow
 }
 
 /// Runs one recording: two channels → gate → speech → utterances → database.

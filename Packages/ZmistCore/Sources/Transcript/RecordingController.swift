@@ -63,6 +63,8 @@ public final class RecordingController {
             try await session.start()
             startError = nil
             attach(picked, to: conversationId, model: model)
+            remindToShareAWindow(model)
+            watchTheOtherSide(model)
             if !recordOnly { startBackgroundWork(model: model, space: space, conversationId: conversationId, start: start) }
             return model
         } catch {
@@ -108,6 +110,35 @@ public final class RecordingController {
                 } catch {
                     model?.report(.backgroundRequest(String(describing: error)))
                 }
+            }
+        })
+    }
+
+    /// Once ever, at the first recording. If settings cannot be read, the
+    /// reminder shows again next time rather than never.
+    private func remindToShareAWindow(_ model: ConversationModel) {
+        guard let settings = answers?.settings else { return }
+        do {
+            var current = try settings.loadSettings()
+            guard !current.shareWindowReminderShown else { return }
+            model.report(.shareAWindow)
+            current.shareWindowReminderShown = true
+            try settings.saveSettings(current)
+        } catch {
+            model.report(.shareAWindow)
+        }
+    }
+
+    /// Local and free, so it runs in «Record only» too.
+    private func watchTheOtherSide(_ model: ConversationModel) {
+        background.append(Task { [weak model] in
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: Budgets.otherSideSilenceCheckInterval)
+                } catch {
+                    return
+                }
+                model?.checkOtherSide(now: Date())
             }
         })
     }

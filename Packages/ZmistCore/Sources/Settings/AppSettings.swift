@@ -17,6 +17,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var dailyLimitDeclinedOn: Date?
     /// A whole-screen screenshot keeps Zmist's own windows (1.0 spec §4.7).
     public var screenshotIncludesZmist: Bool
+    /// The "share a window, not the screen" reminder was shown (§6.3, once).
+    public var shareWindowReminderShown: Bool
 
     public init(
         hotkeyHands: HotkeyHands = .both,
@@ -24,7 +26,8 @@ public struct AppSettings: Codable, Sendable, Equatable {
         jsonExportFormat: JSONExportFormat = .simple,
         keepsHistory: Bool = true,
         finishedOnboarding: Bool = false,
-        screenshotIncludesZmist: Bool = false
+        screenshotIncludesZmist: Bool = false,
+        shareWindowReminderShown: Bool = false
     ) {
         self.hotkeyHands = hotkeyHands
         self.dailyLimit = dailyLimit
@@ -32,6 +35,7 @@ public struct AppSettings: Codable, Sendable, Equatable {
         self.keepsHistory = keepsHistory
         self.finishedOnboarding = finishedOnboarding
         self.screenshotIncludesZmist = screenshotIncludesZmist
+        self.shareWindowReminderShown = shareWindowReminderShown
     }
 
     /// Settings saved by an older build lack the newer keys; those take
@@ -47,6 +51,7 @@ public struct AppSettings: Codable, Sendable, Equatable {
         dailyLimitDoubledOn = try container.decodeIfPresent(Date.self, forKey: .dailyLimitDoubledOn)
         dailyLimitDeclinedOn = try container.decodeIfPresent(Date.self, forKey: .dailyLimitDeclinedOn)
         screenshotIncludesZmist = try container.decodeIfPresent(Bool.self, forKey: .screenshotIncludesZmist) ?? defaults.screenshotIncludesZmist
+        shareWindowReminderShown = try container.decodeIfPresent(Bool.self, forKey: .shareWindowReminderShown) ?? defaults.shareWindowReminderShown
     }
 }
 
