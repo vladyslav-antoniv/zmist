@@ -87,8 +87,11 @@ public enum Budgets {
     public static let sonioxContextMaxCharacters = 6_000
     /// One audio message to Soniox.
     public static let audioMessageDuration: Duration = .milliseconds(100)
-    /// A Soniox stream lasts at most 300 minutes; a new one opens before that.
+    /// A Soniox stream lasts at most 300 minutes. After this long a new one
+    /// opens at the next pause…
     public static let sonioxStreamRollover: Duration = .seconds(290 * 60)
+    /// …or here, pause or not.
+    public static let sonioxStreamForcedRollover: Duration = .seconds(298 * 60)
     /// Neighbor utterances of one channel closer than this are merged.
     public static let utteranceMergeGap: Duration = .milliseconds(1_500)
     /// Silence from the other side before the "check the sound" hint (§6.3).
