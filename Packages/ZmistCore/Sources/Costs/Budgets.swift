@@ -57,6 +57,18 @@ public enum Budgets {
     /// The map is written from parts of at most this many tokens.
     public static let mapPartMaxTokens = 90_000
     public static let descriptionParallelRequests = 8
+    /// A description is 2–5 sentences; a scan transcription is a whole page.
+    public static let descriptionMaxTokens = 1_500
+    /// A map line is ~20 tokens (§3.6); room for sections and the file line.
+    public static func mapMaxTokens(pages: Int) -> Int { 300 + pages * 40 }
+    /// Estimate of one description before it is paid: a 1,280 px page image
+    /// is about 1,600 input tokens, a few sentences about 200 out.
+    public static let descriptionEstimateInputTokens = 1_600
+    public static let descriptionEstimateOutputTokens = 200
+    /// Pages per `count_tokens` request when weighing a file.
+    public static let pagesPerCountRequest = 200
+    /// Chunks per embedder call.
+    public static let embeddingBatch = 32
     /// Preparation above this asks the user first.
     public static let preparationConfirmAbove = Money.dollars(0.10)
     /// Under this many characters a page counts as visual.
@@ -65,6 +77,12 @@ public enum Budgets {
     public static let visualPageInkShare = 0.03
     /// Long side of a rendered page image and of a screenshot for the quick model.
     public static let imageLongSidePixels = 1_280
+    /// Only for cutting text into ~600-token parts before it is counted;
+    /// never for weights or prices.
+    public static let splitCharactersPerToken = 3
+    public static let jpegQuality = 0.8
+    /// Side of the small render used to measure "ink outside the text".
+    public static let inkProbeLongSidePixels = 400
     public static let tableRowsPerPage = 200
     public static let tableMaxRows = 2_000
 
@@ -121,6 +139,15 @@ public enum Budgets {
     // MARK: Search (§3.7 «Search»)
 
     public static let embeddingDimensions = 768
+    /// Longest input the embedding model takes; a chunk is ~400 tokens.
+    public static let embeddingMaxTokens = 512
+    /// Each index returns this many candidates per result wanted.
+    public static let searchCandidatesPerResult = 4
+    /// vec0 cannot filter by file inside the search: fetch more, filter after.
+    public static let vectorOverfetch = 4
+    /// Shorter words are not searched; longer ones lose their case ending.
+    public static let minimumSearchWordLength = 3
+    public static let stemmingMinimumWordLength = 5
     /// The constant of reciprocal rank fusion.
     public static let rankFusionK = 60
 

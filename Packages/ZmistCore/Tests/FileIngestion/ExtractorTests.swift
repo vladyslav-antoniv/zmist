@@ -1,0 +1,97 @@
+import Foundation
+import PDFKit
+import Testing
+@testable import ZmistCore
+
+struct ExtractorTests {
+    @Test func markdownHeadingsAreSectionsAndPartsNeverCrossThem() throws {
+        let long = (0..<40).map { "Речення номер \($0) про живлення метеостанції від акумулятора." }.joined(separator: " ")
+        let pages = MarkdownExtractor.pages(from: "# Вступ\nКоротко.\n\n# Живлення\n\(long)\n\n\(long)")
+        #expect(pages.first?.section == "Вступ")
+        #expect(pages.first?.text == "Коротко.")
+        #expect(pages.dropFirst().allSatisfy { $0.section == "Живлення" })
+        #expect(pages.count > 2)
+        let limit = Budgets.textPartTokens * Budgets.splitCharactersPerToken
+        #expect(pages.allSatisfy { $0.text.count <= limit })
+        #expect(pages.map(\.number) == Array(1...pages.count))
+    }
+
+    @Test func docxHeadingsTablesAndParagraphs() throws {
+        let folder = try FixtureFactory.folder()
+        let url = try FixtureFactory.docx(sections: [("Вимоги", ["Поля 2 см.", "Шрифт 14."]), ("Оформлення", ["Таблиці з підписом."])],
+                                          table: [["Параметр", "Значення"], ["Поля", "2 см"]], in: folder)
+        let pages = try DOCXExtractor().extractPages(from: url)
+        #expect(pages.map(\.section) == ["Вимоги", "Оформлення"])
+        #expect(pages[1].text.contains("Параметр | Значення"))
+        #expect(pages[0].text.contains("Поля 2 см."))
+    }
+
+    @Test func pptxSlidesInOrderWithNotesAndPictures() throws {
+        let folder = try FixtureFactory.folder()
+        let slides = (1...12).map { (text: "Слайд \($0)\nПідзаголовок", notes: $0 == 2 ? "Сказати про батарею" : "", picture: $0 == 3) }
+        let pages = try PPTXExtractor().extractPages(from: FixtureFactory.pptx(slides: slides, in: folder))
+        #expect(pages.count == 12)
+        #expect(pages[9].text.hasPrefix("Слайд 10"))
+        #expect(pages[1].text.contains("Speaker notes: Сказати про батарею"))
+        #expect(pages[2].image != nil)
+        #expect(pages[0].image == nil)
+    }
+
+    @Test func csvIsPagedAndCappedWithTheHeaderOnEveryPage() {
+        let rows = (1...2_500).map { "\($0),\"значення, з комою\",\($0 * 2)" }
+        let pages = CSVExtractor.pages(from: "id,назва,число\n" + rows.joined(separator: "\n"))
+        #expect(pages.count == Budgets.tableMaxRows / Budgets.tableRowsPerPage)
+        #expect(pages.allSatisfy { $0.text.hasPrefix("id | назва | число") })
+        #expect(pages[0].text.contains("1 | значення, з комою | 2"))
+    }
+
+    @Test(arguments: ["talk.mp4", "voice.m4a", "bundle.zip", "deck.key", "sheet.xlsx", "old.doc"])
+    func unsupportedFormatsAreRefusedWithAdvice(name: String) {
+        #expect(throws: IngestionError.self) { try FormatRegistry.format(of: URL(fileURLWithPath: "/tmp/" + name)) }
+    }
+
+    @Test func pdfTextIsReadPerPage() throws {
+        let folder = try FixtureFactory.folder()
+        let url = try FixtureFactory.pdf([.init(text: FixtureFactory.prose(1)), .init(text: FixtureFactory.prose(2))], in: folder)
+        let pages = try PDFExtractor().extractPages(from: url)
+        #expect(pages.count == 2)
+        #expect(pages[1].text.contains("Сторінка 2"))
+    }
+}
+
+struct VisualPageDetectorTests {
+    private func page(_ spec: FixtureFactory.PDFPageSpec) throws -> PDFPage {
+        let url = try FixtureFactory.pdf([spec], in: try FixtureFactory.folder())
+        return try #require(PDFDocument(url: url)?.page(at: 0))
+    }
+
+    private func isVisual(_ spec: FixtureFactory.PDFPageSpec) throws -> Bool {
+        let page = try page(spec)
+        return VisualPageDetector.isVisual(textCharacters: (page.string ?? "").count, inkShare: VisualPageDetector.inkShare(of: page))
+    }
+
+    @Test func aPageOfTextIsNotVisual() throws {
+        #expect(try !isVisual(.init(text: FixtureFactory.prose(1, paragraphs: 8))))
+    }
+
+    @Test func textWithADiagramIsVisual() throws {
+        #expect(try isVisual(.init(text: FixtureFactory.prose(1, paragraphs: 3), drawing: .diagram)))
+    }
+
+    @Test func aPictureOnlyPageIsVisual() throws {
+        #expect(try isVisual(.init(text: "", drawing: .photo)))
+    }
+
+    @Test func aRuledTableIsVisual() throws {
+        #expect(try isVisual(.init(text: FixtureFactory.prose(1, paragraphs: 3), drawing: .ruledTable)))
+    }
+
+    @Test func officeRelationshipTargetsResolveParentFolders() {
+        #expect(OfficeArchive.resolve("../notesSlides/notesSlide2.xml", from: "ppt/slides") == "ppt/notesSlides/notesSlide2.xml")
+    }
+
+    @Test func textInkIsMaskedOut() throws {
+        let share = VisualPageDetector.inkShare(of: try page(.init(text: FixtureFactory.prose(1, paragraphs: 12))))
+        #expect(share < Budgets.visualPageInkShare)
+    }
+}
