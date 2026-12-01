@@ -12,13 +12,16 @@ final class HotkeyRegistrar {
     private let screenshots: ScreenshotController
     private var registered: [KeyboardShortcuts.Name] = []
     private(set) var conflicts: [HotkeyConflicts.Conflict] = []
+    private(set) var isApplied = false
 
     init(recording: RecordingController, screenshots: ScreenshotController) {
         self.recording = recording
         self.screenshots = screenshots
     }
 
+    /// Replaces the registered keys; called at launch and on every change in Settings.
     func apply(hands: HotkeyHands) {
+        isApplied = true
         registered.forEach { KeyboardShortcuts.disable($0) }
         registered.removeAll()
         let assignments = HotkeyConflicts.defaults(hands: hands)

@@ -23,7 +23,7 @@ designed for that width. UI strings: English base, Ukrainian localization.
 | 14 | History                   | Conversations of the space with search                                  |
 | 15 | Costs                     | Four rows: transcription, quick, detailed, file preparation             |
 | 16 | Menu bar                  | Recording state, stop, screenshot, settings                             |
-| 17 | Settings                  | Keys, hotkey hands, daily limit, JSON format, privacy                   |
+| 17 | Settings                  | Keys, hotkey hands, daily limit, JSON format, screenshots, privacy      |
 | 18 | Materials — empty         | Drop zone, "Add files", "Paste text", formats line                      |
 | 19 | Materials — processing    | Step named in plain words, cancel, preparation cost                     |
 | 20 | Materials — ready         | «Reads in full» meter, mode and switch per file, price of one question  |
@@ -48,8 +48,8 @@ In the window: `⌘R` record, `⌘K` switch space, `⌘N` new conversation, `⌘
 input field, `Enter` / `⌘Enter` typed question, `⌘V` paste, `Esc` stop the
 answer, `⌘O` add files, `⌘F` search, `⌘E` export, `⌘,` settings.
 
-A setting picks "both hands", "right" or "left". Every key can be changed;
-conflicts are checked. `⌘⇧M` and `⌘⇧A` are avoided: they mute Teams and Zoom.
+A setting picks "both hands", "right" or "left"; a change applies at once,
+without a relaunch. Every key can be changed; conflicts are checked. `⌘⇧M` and `⌘⇧A` are avoided: they mute Teams and Zoom.
 
 ## 6.3 Edge cases
 

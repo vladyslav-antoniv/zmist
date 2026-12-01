@@ -58,7 +58,6 @@ struct MainNavigationView: View {
     let dependencies: ReadyDependencies
     @State private var path: [SpaceRoute] = []
     @State private var spaces: SpacesListModel?
-    @State private var hotkeys: HotkeyRegistrar?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -96,10 +95,8 @@ struct MainNavigationView: View {
         .environment(\.materialServices, dependencies.materials)
         .task {
             if spaces == nil { spaces = dependencies.makeSpacesListModel() }
-            if hotkeys == nil {
-                let registrar = HotkeyRegistrar(recording: dependencies.recording, screenshots: dependencies.screenshots)
-                registrar.apply(hands: (try? dependencies.settings.loadSettings().hotkeyHands) ?? .both)
-                hotkeys = registrar
+            if !dependencies.hotkeys.isApplied {
+                dependencies.hotkeys.apply(hands: (try? dependencies.settings.loadSettings().hotkeyHands) ?? .both)
             }
         }
     }

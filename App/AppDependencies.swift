@@ -37,6 +37,7 @@ enum AppDependencies {
                 vault: vault,
                 recording: recording,
                 screenshots: screenshots,
+                hotkeys: HotkeyRegistrar(recording: recording, screenshots: screenshots),
                 folders: folders,
                 materials: MaterialServices(pipeline: pipeline, repository: MaterialRepository(database: database),
                                             sources: SourceDirectory(database: database, folders: folders), database: database, folders: folders),
@@ -92,6 +93,7 @@ struct ReadyDependencies {
     let vault: any KeyVault
     let recording: RecordingController
     let screenshots: ScreenshotController
+    let hotkeys: HotkeyRegistrar
     let folders: MaterialFolders
     let materials: MaterialServices
     let keyChecker: any KeyChecker

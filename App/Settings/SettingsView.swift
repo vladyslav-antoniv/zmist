@@ -7,7 +7,12 @@ struct SettingsWindow: View {
 
     var body: some View {
         Group {
-            if let model { SettingsView(model: model) } else { ProgressView() }
+            if let model {
+                SettingsView(model: model)
+                    .onChange(of: model.settings.hotkeyHands) { _, hands in dependencies.hotkeys.apply(hands: hands) }
+            } else {
+                ProgressView()
+            }
         }
         .frame(width: Layout.panelWidth)
         .task { if model == nil { model = dependencies.makeSettingsModel() } }
