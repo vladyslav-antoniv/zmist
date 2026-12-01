@@ -12,12 +12,14 @@ Per million tokens, as read on 2026-12-01. The code reads them from
 | Sonnet 5.5                      | $2    | $2.50             | $4              | $0.10      | $10    |
 | Opus 5.5                        | $4    | $5                | $8              | $0.20      | $20    |
 
-Soniox `stt-rt-v6`: about $0.12 per hour of audio per stream.
+Soniox `stt-rt-v6`: $0.12 per hour per stream, billed for every hour the
+stream is open, silence included (§2.3 «Billing»). A call has two streams.
 
 ## 7.2 What one thing costs (estimates)
 
 | Thing                                         | Cost                    |
 |-----------------------------------------------|-------------------------|
+| Transcription, one hour of call (2 streams)   | $0.24, silence included |
 | Warming the Haiku cache, 50k tokens           | ~$0.01, once per call   |
 | Quick answer                                  | ~$0.001                 |
 | Page selection                                | ~$0.001                 |

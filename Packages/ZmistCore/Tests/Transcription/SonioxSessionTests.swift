@@ -152,6 +152,26 @@ struct SonioxSessionTests {
         #expect(connector.connections[0].closed)
     }
 
+    @Test func aStreamIsBilledForTheWholeTimeItWasOpenSilenceIncluded() async throws {
+        let connector = FakeWebSocketConnector()
+        connector.configure = { connection, _ in
+            connection.onSend = { message, socket in
+                if message == .text("") { socket.push(#"{"tokens":[],"final_audio_proc_ms":1000,"finished":true}"#) }
+            }
+        }
+        let time = ManualTimeSource()
+        let (session, log) = makeSession(connector, time: time)
+        try await session.start()
+        await session.send(chunk(ms: 1_000, at: 0, value: 1))
+        time.advance(by: .seconds(600))
+        await session.finish()
+        let billed = log.all.compactMap { event -> Duration? in
+            if case .streamClosed(let billed) = event { return billed }
+            return nil
+        }
+        #expect(billed == [.seconds(600)])
+    }
+
     @Test func finishSendsTheEmptyFrameAndWaitsForTheFinishedResponse() async throws {
         let connector = FakeWebSocketConnector()
         connector.configure = { connection, _ in

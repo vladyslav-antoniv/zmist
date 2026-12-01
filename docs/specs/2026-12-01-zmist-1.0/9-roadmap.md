@@ -19,7 +19,8 @@ its check passes.
 
 - Process taps catch the audio of Chrome, Safari and Arc (browser audio comes
   from helper processes).
-- The real cost of two Soniox streams when silence is not sent.
+- ~~The real cost of two Soniox streams when silence is not sent.~~ Answered
+  from Soniox's docs: an open stream is billed in full (§2.3 «Billing»).
 - Echo cancellation is enough without headphones.
 - Page selection fits in one second, and how often it hits.
 - The trigram word index on Ukrainian case forms.

@@ -31,8 +31,17 @@
 - Model `stt-rt-v6` over WebSocket, one stream per channel.
 - **Context.** Names and terms from the space (file titles, headings, the
   description) are sent as Soniox context so that rare words are spelled right.
-- **Silence is not sent.** A local voice-activity gate drops silence; a
-  keepalive holds the connection (Soniox closes an idle stream after 20 s).
+- **Silence is not sent.** A local voice-activity gate drops silence; a ping
+  every 5 s holds the connection (Soniox closes an idle stream after 20 s) and
+  proves it is alive.
+- **Billing.** Soniox bills a stream for the whole time it is open, not for
+  the audio sent: "You are charged for the full stream duration, not just the
+  audio processed." (docs.soniox.com, «Connection keepalive»,
+  `https://soniox.com/docs/stt/rt/connection-keepalive`, read 2026-12-01).
+  Both streams are open for the whole call, so a call costs about 2 × its
+  length at the hourly price (§7.1). Not sending silence saves bandwidth, not
+  money. The one lever left is closing a stream during a long silence:
+  `docs/decisions/2026-12-01-soniox-idle-streams.md`, not built.
 - **Reconnect.** Up to 60 s of audio is kept in memory and resent after a
   drop. An unfinished utterance is completed, not duplicated.
 - **Long calls.** A stream lasts at most 300 minutes; Zmist opens a new one
