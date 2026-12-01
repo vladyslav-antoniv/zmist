@@ -18,6 +18,8 @@ public final class ConversationModel {
     public var draft = ""
     /// Quick and detailed answers for this conversation.
     public var answers: AnswerCoordinator?
+    /// Screen 13, once the conversation has ended.
+    public var afterCall: AfterCallModel?
     /// A screenshot or pasted image waiting for the next answer (screen 8).
     public private(set) var pendingImage: PendingImage?
 

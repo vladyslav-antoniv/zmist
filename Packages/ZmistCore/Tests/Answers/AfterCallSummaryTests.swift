@@ -53,3 +53,34 @@ struct AfterCallSummaryTests {
         #expect(kept.map(\.startedAt) == messages.suffix(3).map(\.startedAt))
     }
 }
+
+@MainActor
+struct AfterCallModelTests {
+    @Test func aSecondPressWhileTheSummaryIsBeingWrittenSendsNothing() async throws {
+        let (database, id) = try await ExportFixture.make()
+        let provider = FakeAnswerProvider([.answer("• Готово.", TokenUsage(inputTokens: 10, outputTokens: 5))])
+        let environment = AnswerEnvironment(provider: provider, usage: DatabaseUsageRecorder(database: database),
+                                            ledger: DatabaseCostLedger(database: database), settings: InMemorySettingsStore(),
+                                            conversations: DatabaseConversationStore(database: database), database: database)
+        var conversation = try await DatabaseConversationStore(database: database).conversation(id: id)
+        conversation.afterCallSummary = nil
+        let model = AfterCallModel(conversation: conversation, otherSideLabel: "Викладач", environment: environment)
+        async let first: Void = model.writeSummary()
+        async let second: Void = model.writeSummary()
+        _ = await (first, second)
+        #expect(provider.requests.count == 1)
+        #expect(model.summary == .written("• Готово."))
+    }
+
+    @Test func aSummaryWrittenBeforeIsShownWithoutARequest() async throws {
+        let (database, id) = try await ExportFixture.make()
+        let provider = FakeAnswerProvider([])
+        let environment = AnswerEnvironment(provider: provider, usage: DatabaseUsageRecorder(database: database),
+                                            ledger: DatabaseCostLedger(database: database), settings: InMemorySettingsStore(),
+                                            conversations: DatabaseConversationStore(database: database), database: database)
+        let conversation = try await DatabaseConversationStore(database: database).conversation(id: id)
+        let model = AfterCallModel(conversation: conversation, otherSideLabel: "Викладач", environment: environment)
+        #expect(model.summary == .written("• 6 питань, на всі є відповіді."))
+        #expect(provider.requests.isEmpty)
+    }
+}

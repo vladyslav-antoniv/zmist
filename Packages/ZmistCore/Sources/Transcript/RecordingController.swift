@@ -32,6 +32,11 @@ public final class RecordingController {
         return AnswerCoordinator(conversation: conversation, dependencies: answers.dependencies(space: space, conversationId: conversationId))
     }
 
+    public func makeAfterCallModel(for conversation: Conversation, otherSideLabel: String) -> AfterCallModel? {
+        guard let answers else { return nil }
+        return AfterCallModel(conversation: conversation, otherSideLabel: otherSideLabel, environment: answers)
+    }
+
     public var isRecording: Bool { active?.isRecording == true }
 
     /// Creates the conversation and starts both channels, then attaches the
@@ -74,6 +79,7 @@ public final class RecordingController {
         background.removeAll()
         model.answers?.stopAll()
         await model.stopRecording()
+        model.afterCall = makeAfterCallModel(for: model.conversation, otherSideLabel: model.otherSideLabel)
     }
 
     /// The two automatic requests the spec allows, both skipped in «Record
