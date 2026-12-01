@@ -15,6 +15,10 @@ its check passes.
 | 8. Polish         | Every edge case in §6.3, history with search, costs, JSON, Sparkle                              | Every row of §6.3 reproduced by hand                                                       |
 | Release 1.0       | A real one-hour call; README with key setup                                                     | A new user installs and makes a first call in 5 minutes                                    |
 
+Order: stage 8 is built before stage 7, because it holds what the course
+assignment asks for (history, after the call, export, costs, edge cases).
+Sparkle and signing in stage 8 wait for the owner's Developer ID.
+
 ## 9.1 To prove on a prototype first
 
 - Process taps catch the audio of Chrome, Safari and Arc (browser audio comes
