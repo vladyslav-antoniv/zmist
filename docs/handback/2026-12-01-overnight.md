@@ -72,6 +72,46 @@ signing tonight. The real Keychain test is skipped by default
    talk to Anthropic and Soniox. Soniox `GET /v1/models` as a key check is
    an assumption (see «What needs you»).
 
+### Stage 2 — Sound and text · branch `stage-2-sound-and-text` · ✅ green
+
+What exists:
+
+- Contract and test list: `docs/contracts/stage-2-sound-and-text.md`.
+- `AudioCapture`: `AudioSource`; `MicrophoneSource` (AVAudioEngine, voice
+  processing on) and `CallAudioSource` (one Core Audio process tap over every
+  browser, Zoom, Teams and Slack process, private aggregate device). Both
+  **compiled, not exercised** — they need permission dialogs.
+- `VoiceActivityGate`: pure logic, tested on generated tones and silence.
+- `Transcription`: `SpeechProvider`; the Soniox client — start request,
+  context cut to Soniox's limit, ping/pong liveness, a numbered send buffer
+  (60 s cap), Soniox's own stream reconnect, a new-stream fallback that
+  resends only the audio after the last final word, rollover before 300
+  minutes, error mapping. Tested against a fake WebSocket and a manual clock.
+- `Transcript`: `UtteranceAssembler` (neighbor merge, provisional never
+  stored), `TranscriptRecorder` (each utterance written when final),
+  `RollingSummarySchedule` + `RollingSummarizer` (Haiku writer comes in
+  stage 3), `RecordingSession`, `RecordingController`.
+- UI: screens 5, 6, 16. `-ZmistDemoSpeech YES` replays the mockup's
+  conversation through `ScriptedSpeechProvider`.
+
+Tests: **102, all pass** (`swift test --package-path Packages/ZmistCore`);
+app builds unsigned. The guardrail tests were broken on purpose and went red:
+removing the `seq` check duplicates a word after a reconnect; resending from
+message 0 sends audio twice.
+
+Key tests: `aDropMidUtteranceReconnectsResendsAndCompletesTheUtteranceOnce`,
+`aRefusedReconnectStartsANewStreamWithTheAudioAfterTheLastFinalWord`,
+`aCrashMidStreamLosesOnlyTheOpenUtterance`, `rolloverAtAPauseKeepsEveryWordOnce`.
+
+Not done: the roadmap's check (20 minutes of a real Meet and Zoom call) needs
+you. Speakers are labeled "Them", not a per-space name like the mockup's
+"Викладач".
+
+**Verify yourself:**
+1. A real call with headphones: both channels appear, and turning Wi-Fi off
+   for 10 s mid-sentence loses no words (watch for the reconnect banner).
+2. That a Chrome/Arc/Safari meeting is heard: `CallApps.bundlePrefixes`
+   includes `com.apple.WebKit` for Safari, which also catches Mail's web views.
 
 ## Decisions made on your behalf
 
