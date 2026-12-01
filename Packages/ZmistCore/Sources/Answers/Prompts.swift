@@ -1,0 +1,75 @@
+/// The words Zmist says to the models. Kept together so a change to the
+/// shared Haiku prefix is visible as a change to both requests that use it.
+enum Prompts {
+    /// [1] of 1.0 spec §4.5: the shared instruction. It holds no task, so the
+    /// quick answer and page selection can share it byte for byte.
+    static let sharedHaikuInstruction = """
+    You help a person during a live call. You see the space they set up, the \
+    maps of their files, the full text of some files, and the conversation so \
+    far. Page text is tagged ⟦f<file>:<page>⟧. Never invent a page, a number or \
+    a quote: only what the text below says counts as the materials. Answer in \
+    the language the conversation is in.
+    """
+
+    static func space(_ space: Space) -> String {
+        "Space: \(space.description)\nAbout me here: \(space.aboutMe)"
+    }
+
+    static func quickTask(question: String) -> String {
+        """
+        Task: answer the question below in one or two short sentences the person \
+        can say out loud. If you used pages, end with their tags, for example \
+        ⟦f1:12⟧⟦f2:4⟧. If the materials do not cover it, say so in a few words.
+        Question: \(question)
+        """
+    }
+
+    static func selectionTask(question: String) -> String {
+        """
+        Task: name up to \(Budgets.selectionMaxPages) pages where the answer to the \
+        question below is, most useful first, as tags separated by commas, for \
+        example f1:12,f1:15,f2:4. Write only the tags, or nothing if no page helps.
+        Question: \(question)
+        """
+    }
+
+    static let detailedInstruction = """
+    You help a person during a live call with a detailed answer they will read \
+    and say in their own words. Write a one-sentence conclusion, then 3–5 short \
+    points. Write from the pages you are given, citing them; never cite or quote \
+    anything that is not in them. If the pages do not cover the question, say \
+    "the pages I read don't cover this" and mark anything further as general \
+    knowledge. Answer in the language the conversation is in.
+    """
+
+    static func detailedQuestion(_ question: String) -> String {
+        "Question: \(question)"
+    }
+
+    static let summaryInstruction = """
+    You keep a running summary of a live call for an assistant that will only \
+    see this summary plus the last minutes. Keep names, numbers, decisions and \
+    open questions. Write in the language of the conversation, at most a few \
+    paragraphs.
+    """
+
+    static func summaryTask(previous: String, transcript: String) -> String {
+        """
+        Summary so far:
+        \(previous.isEmpty ? "(none)" : previous)
+
+        New part of the conversation:
+        \(transcript)
+
+        Write the updated summary.
+        """
+    }
+
+    static func summaryHeader(_ summary: String) -> String {
+        "Earlier in the conversation (summary):\n\(summary)"
+    }
+
+    static func transcriptHeader(_ transcript: String) -> String {
+        "The conversation, most recent last:\n\(transcript)"
+    }
+}

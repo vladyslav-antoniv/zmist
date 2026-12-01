@@ -59,6 +59,7 @@ public struct AnswerCard: Sendable, Equatable, Identifiable {
     }
 
     public let id: UUID
+    public let createdAt: Date
     public let kind: AnswerKind
     public let model: ClaudeModel
     public let question: String

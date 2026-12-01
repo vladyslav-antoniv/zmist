@@ -13,6 +13,8 @@ public protocol ConversationStore: Sendable {
     func endConversation(id: Int64, at end: Date) async throws
     func pastConversations(spaceId: Int64) async throws -> [ConversationSummary]
     func messages(conversationId: Int64) async throws -> [StoredMessage]
+    /// Inserts a typed question or an answer; returns its id.
+    func insertMessage(_ message: StoredMessage) async throws -> Int64
     /// Throws `ConversationStoreError.notFound` when the row is gone.
     func conversation(id: Int64) async throws -> Conversation
 }
@@ -50,6 +52,15 @@ public struct DatabaseConversationStore: ConversationStore {
                 FROM conversations WHERE space_id = ? ORDER BY started_at DESC
                 """, arguments: [spaceId])
             return try rows.map { ConversationSummary(conversation: try Conversation(row: $0), utteranceCount: $0["utterance_count"]) }
+        }
+    }
+
+    public func insertMessage(_ message: StoredMessage) async throws -> Int64 {
+        try await database.writer.write { db in
+            var row = message
+            try row.insert(db)
+            guard let id = row.id else { throw ConversationStoreError.notFound(-1) }
+            return id
         }
     }
 

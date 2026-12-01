@@ -35,6 +35,9 @@ public final class SettingsModel {
         update { $0.dailyLimit = .dollars(Double(dollars)) }
     }
 
+    public func doubleDailyLimit(today: Date) { update { $0.dailyLimitDoubledOn = today } }
+    public func declineDailyLimit(today: Date) { update { $0.dailyLimitDeclinedOn = today } }
+
     private func update(_ change: (inout AppSettings) -> Void) {
         // Saved settings that could not be read are not overwritten with defaults.
         guard loadError == nil else { return }

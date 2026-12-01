@@ -35,6 +35,11 @@ public enum Budgets {
     public static let widerMaxPages = 20
     /// The detailed model may call a tool this many times.
     public static let detailedToolRounds = 1
+    /// The rolling summary's length. Not in the spec: about 600 words.
+    public static let rollingSummaryMaxTokens = 800
+    /// Haiku 5.5 caches nothing shorter than this; warming a smaller prefix
+    /// would only pay for an uncached request.
+    public static let haikuMinimumCacheableTokens = 512
     /// A failed answer request is repeated automatically this many times.
     public static let automaticRetries = 1
     public static let automaticRetryDelay: Duration = .seconds(1)

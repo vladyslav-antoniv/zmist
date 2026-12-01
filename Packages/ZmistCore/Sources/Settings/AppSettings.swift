@@ -11,6 +11,10 @@ public struct AppSettings: Codable, Sendable, Equatable {
     public var jsonExportFormat: JSONExportFormat
     public var keepsHistory: Bool
     public var finishedOnboarding: Bool
+    /// The day the user answered "Yes, double it".
+    public var dailyLimitDoubledOn: Date?
+    /// The day the user answered "No": answers stay off until tomorrow.
+    public var dailyLimitDeclinedOn: Date?
 
     public init(
         hotkeyHands: HotkeyHands = .both,
