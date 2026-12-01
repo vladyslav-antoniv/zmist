@@ -43,6 +43,12 @@ public enum Budgets {
     public static let detailedToolRounds = 1
     /// The rolling summary's length. Not in the spec: about 600 words.
     public static let rollingSummaryMaxTokens = 800
+    /// Screen 13's summary: a few bullet points.
+    public static let afterCallSummaryMaxTokens = 400
+    /// The newest part of a call the summary reads verbatim, at one token per
+    /// character well under the 100,000-token Haiku ceiling; older parts come
+    /// from the rolling summary.
+    public static let afterCallTranscriptMaxCharacters = 60_000
     /// Haiku 5.5 caches nothing shorter than this; warming a smaller prefix
     /// would only pay for an uncached request.
     public static let haikuMinimumCacheableTokens = 512

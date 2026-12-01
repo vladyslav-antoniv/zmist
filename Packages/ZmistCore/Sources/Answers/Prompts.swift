@@ -56,6 +56,17 @@ enum Prompts {
     paragraphs.
     """
 
+    static let afterCallSummaryInstruction = """
+    The call below has ended. Write its summary as 3 to 5 short bullet points, \
+    each starting with "• ": what was asked and answered, what was decided, \
+    what is still open. Keep names and numbers exact. Write in the language of \
+    the conversation. Nothing else.
+    """
+
+    static func afterCallSummaryTask(earlier: String, transcript: String) -> String {
+        earlier.isEmpty ? "Conversation:\n\(transcript)" : "Earlier part, summarized:\n\(earlier)\n\nThe rest of the conversation:\n\(transcript)"
+    }
+
     static func summaryTask(previous: String, transcript: String) -> String {
         """
         Summary so far:

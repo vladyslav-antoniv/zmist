@@ -55,7 +55,7 @@ public struct ToolDefinition: Sendable, Equatable {
 
 /// What the request is for; names the `usage_log` step and decides the limits.
 public enum RequestPurpose: Sendable, Equatable {
-    case cacheWarm, quickAnswer, pageSelection, detailedAnswer, rollingSummary, pageDescription, fileMap
+    case cacheWarm, quickAnswer, pageSelection, detailedAnswer, rollingSummary, afterCallSummary, pageDescription, fileMap
 
     public var usageStep: UsageStep {
         switch self {
@@ -64,6 +64,7 @@ public enum RequestPurpose: Sendable, Equatable {
         case .pageSelection: .pageSelection
         case .detailedAnswer: .detailedAnswer
         case .rollingSummary: .rollingSummary
+        case .afterCallSummary: .afterCallSummary
         case .pageDescription: .pageDescription
         case .fileMap: .fileMap
         }
