@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan for secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Test the package
+        run: swift test --package-path Packages/ZmistCore
+
+      - name: Build the app, unsigned
+        run: |
+          xcodegen generate
+          xcodebuild -scheme Zmist -configuration Debug CODE_SIGNING_ALLOWED=NO build
