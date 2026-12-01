@@ -4,16 +4,18 @@ import KeyboardShortcuts
 import ZmistCore
 
 /// Registers the global keys of 1.0 spec §6.2 with KeyboardShortcuts and
-/// routes them to the active conversation. Screenshot, floating panel and
-/// summary keys arrive with their stages; until then they are not taken.
+/// routes them. The summary key arrives with its stage; until then it is
+/// not taken.
 @MainActor
 final class HotkeyRegistrar {
     private let recording: RecordingController
+    private let screenshots: ScreenshotController
     private var registered: [KeyboardShortcuts.Name] = []
     private(set) var conflicts: [HotkeyConflicts.Conflict] = []
 
-    init(recording: RecordingController) {
+    init(recording: RecordingController, screenshots: ScreenshotController) {
         self.recording = recording
+        self.screenshots = screenshots
     }
 
     func apply(hands: HotkeyHands) {
@@ -22,7 +24,7 @@ final class HotkeyRegistrar {
         let assignments = HotkeyConflicts.defaults(hands: hands)
         conflicts = HotkeyConflicts.find(in: assignments)
         guard conflicts.isEmpty else { return }
-        for action in [HotkeyAction.quickAnswer, .detailedAnswer] {
+        for action in [HotkeyAction.quickAnswer, .detailedAnswer, .fullScreenshot, .regionScreenshot, .floatingPanel] {
             for (index, combo) in (assignments[action] ?? []).enumerated() {
                 guard let shortcut = Self.shortcut(for: combo) else { continue }
                 let name = KeyboardShortcuts.Name("\(action.rawValue)-\(index)", default: shortcut)
@@ -37,9 +39,16 @@ final class HotkeyRegistrar {
     }
 
     private func fire(_ action: HotkeyAction) {
-        guard let model = recording.active else { return }
-        let kind: AnswerKind = action == .quickAnswer ? .quick : .detailed
-        Task { await model.askFromHotkey(kind) }
+        switch action {
+        case .quickAnswer, .detailedAnswer:
+            guard let model = recording.active else { return }
+            let kind: AnswerKind = action == .quickAnswer ? .quick : .detailed
+            Task { await model.askFromHotkey(kind) }
+        case .fullScreenshot: screenshots.captureFullScreen()
+        case .regionScreenshot: screenshots.captureRegion()
+        case .floatingPanel: screenshots.toggleFloatingPanel()
+        case .summary: break
+        }
     }
 
     static func shortcut(for combo: KeyCombo) -> KeyboardShortcuts.Shortcut? {

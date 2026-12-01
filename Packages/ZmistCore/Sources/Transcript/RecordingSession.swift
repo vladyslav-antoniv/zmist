@@ -18,6 +18,7 @@ public enum RecordingProblem: Sendable, Equatable, Hashable {
     case audioCapture(Speaker, String)
     /// The cache warm-up or the rolling summary failed; answers still work.
     case backgroundRequest(String)
+    case screenshot(String)
 }
 
 /// Runs one recording: two channels → gate → speech → utterances → database.

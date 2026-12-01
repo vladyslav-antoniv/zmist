@@ -141,7 +141,7 @@ public final class ConversationModel {
         return logged + transcriptionCost(at: now)
     }
 
-    func report(_ problem: RecordingProblem) {
+    public func report(_ problem: RecordingProblem) {
         if !problems.contains(problem) { problems.append(problem) }
     }
 

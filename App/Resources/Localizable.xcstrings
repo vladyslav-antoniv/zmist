@@ -881,6 +881,16 @@
         }
       }
     },
+    "Goes with the next answer": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Піде з наступною відповіддю"
+          }
+        }
+      }
+    },
     "Hotkeys": {
       "localizations": {
         "uk": {
@@ -1121,6 +1131,16 @@
         }
       }
     },
+    "No question yet": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Питання ще не було"
+          }
+        }
+      }
+    },
     "No spaces yet": {
       "localizations": {
         "uk": {
@@ -1147,6 +1167,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ще не запитано"
+          }
+        }
+      }
+    },
+    "Not recording": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запис не йде"
           }
         }
       }
@@ -1821,6 +1851,16 @@
         }
       }
     },
+    "The screenshot failed. Check «Screen & System Audio Recording» in System Settings.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знімок не вдався. Перевір «Запис екрана й системного звуку» в Системних налаштуваннях."
+          }
+        }
+      }
+    },
     "Them": {
       "localizations": {
         "uk": {
@@ -2327,6 +2367,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "⌘R"
+          }
+        }
+      }
+    },
+    "● Recording": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "● Іде запис"
           }
         }
       }

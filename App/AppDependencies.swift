@@ -27,12 +27,15 @@ enum AppDependencies {
             ))
             let materials = MaterialAnswers(database: database, folders: folders, embedder: HashingEmbedder(), provider: client)
             Task { try? await pipeline.resumeUnfinished() }
+            let recording = makeRecordingController(database: database, vault: vault, answers: makeAnswers(database: database, client: client, materials: materials))
             return .ready(ReadyDependencies(
                 database: database,
                 vault: vault,
-                recording: makeRecordingController(database: database, vault: vault, answers: makeAnswers(database: database, client: client, materials: materials)),
+                recording: recording,
+                screenshots: ScreenshotController(recording: recording, screenshotter: ScreenCaptureKitScreenshotter(), folders: folders),
+                folders: folders,
                 materials: MaterialServices(pipeline: pipeline, repository: MaterialRepository(database: database),
-                                            sources: SourceDirectory(database: database, folders: folders), database: database),
+                                            sources: SourceDirectory(database: database, folders: folders), database: database, folders: folders),
                 keyChecker: ServiceKeyChecker(transport: URLSessionTransport()),
                 permissions: SystemPermissionChecker(systemAudioProbe: TCCSystemAudioProbe()),
                 settings: UserDefaultsSettingsStore()
@@ -82,6 +85,8 @@ struct ReadyDependencies {
     let database: AppDatabase
     let vault: any KeyVault
     let recording: RecordingController
+    let screenshots: ScreenshotController
+    let folders: MaterialFolders
     let materials: MaterialServices
     let keyChecker: any KeyChecker
     let permissions: any PermissionChecker

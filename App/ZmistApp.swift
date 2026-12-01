@@ -15,7 +15,7 @@ struct ZmistApp: App {
 
         MenuBarExtra {
             if case .ready(let ready) = dependencies {
-                MenuBarContent(recording: ready.recording)
+                MenuBarContent(recording: ready.recording, screenshots: ready.screenshots)
             }
         } label: {
             if case .ready(let ready) = dependencies {

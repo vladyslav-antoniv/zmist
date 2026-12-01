@@ -4,6 +4,7 @@ import ZmistCore
 /// Screen 16: recording state and the few things worth doing from the menu bar.
 struct MenuBarContent: View {
     let recording: RecordingController
+    let screenshots: ScreenshotController
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 
@@ -20,8 +21,8 @@ struct MenuBarContent: View {
             openWindow(id: "main")
             NSApp.activate()
         }
-        Button("Floating panel") {}.disabled(true)
-        Button("Screenshot") {}.disabled(true)
+        Button("Floating panel") { screenshots.toggleFloatingPanel() }
+        Button("Screenshot") { screenshots.captureFullScreen() }.disabled(recording.active == nil)
         Divider()
         Button("Settings…") { openSettings() }.keyboardShortcut(",", modifiers: .command)
         Button("Check for updates") {}.disabled(true)

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import ZmistCore
 
@@ -51,6 +52,9 @@ struct ConversationView: View {
             if let error = model.loadError {
                 Text(error).font(.caption).foregroundStyle(Color.zmistAccent)
             }
+            if let pending = model.pendingImage {
+                PendingImageStrip(image: pending) { model.discardPendingImage() }.padding(.horizontal)
+            }
             InputBar(model: model)
         }
         .navigationTitle(model.conversation.topic.isEmpty ? String(localized: "Conversation") : model.conversation.topic)
@@ -75,6 +79,13 @@ struct ConversationView: View {
             Task { await droppedFiles.add(urls.map { .file($0) }) }
             return true
         } isTargeted: { dropTargeted = $0 }
+        .onPasteCommand(of: [.png, .jpeg, .tiff, .heic]) { providers in
+            guard let services, let provider = providers.first else { return }
+            _ = provider.loadDataRepresentation(for: .image) { data, _ in
+                guard let data, let pending = try? PendingImageMaker.make(fromData: data) else { return }
+                Task { @MainActor in await model.attachImage(pending, kind: .pastedImage, saveTo: services.folders) }
+            }
+        }
         .onExitCommand {
             model.answers?.stopAll()
             stoppedNotice = true
@@ -94,6 +105,23 @@ struct ConversationView: View {
         let messages = model.messages.map { ChatItem(id: "m\($0.id ?? 0)-\($0.startedAt.timeIntervalSince1970)-\($0.text.count)", date: $0.startedAt, content: .message($0)) }
         let cards = (model.answers?.cards ?? []).map { ChatItem(id: $0.id.uuidString, date: $0.createdAt, content: .card($0)) }
         return (messages + cards).sorted { $0.date < $1.date }
+    }
+}
+
+/// Screen 8: the image waiting for the next answer.
+private struct PendingImageStrip: View {
+    let image: PendingImage
+    let onRemove: () -> Void
+
+    var body: some View {
+        HStack {
+            if let thumbnail = NSImage(data: image.reduced.jpeg) {
+                Image(nsImage: thumbnail).resizable().scaledToFit().frame(height: 48).clipShape(RoundedRectangle(cornerRadius: 6))
+            }
+            Text("Goes with the next answer").font(.caption).foregroundStyle(.secondary)
+            Spacer()
+            Button { onRemove() } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain)
+        }
     }
 }
 
@@ -273,13 +301,14 @@ struct ProblemBanner: View {
         case .audioCapture(.them, _): "Zmist cannot hear the other side."
         case .audioCapture: "Zmist cannot hear the microphone."
         case .backgroundRequest: "A background request to Claude failed. Answers still work."
+        case .screenshot: "The screenshot failed. Check «Screen & System Audio Recording» in System Settings."
         }
     }
 
     private var detail: String? {
         switch problem {
         case .transcription(.rejected(let reason)), .transcription(.serviceUnavailable(let reason)): reason
-        case .storage(let reason), .audioCapture(_, let reason), .backgroundRequest(let reason): reason
+        case .storage(let reason), .audioCapture(_, let reason), .backgroundRequest(let reason), .screenshot(let reason): reason
         default: nil
         }
     }

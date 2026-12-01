@@ -8,6 +8,7 @@ struct MaterialServices {
     let repository: MaterialRepository
     let sources: SourceDirectory
     let database: AppDatabase
+    let folders: MaterialFolders
 
     @MainActor
     func model(owner: MaterialOwner, spaceId: Int64) -> MaterialsModel {

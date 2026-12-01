@@ -97,7 +97,7 @@ struct MainNavigationView: View {
         .task {
             if spaces == nil { spaces = dependencies.makeSpacesListModel() }
             if hotkeys == nil {
-                let registrar = HotkeyRegistrar(recording: dependencies.recording)
+                let registrar = HotkeyRegistrar(recording: dependencies.recording, screenshots: dependencies.screenshots)
                 registrar.apply(hands: (try? dependencies.settings.loadSettings().hotkeyHands) ?? .both)
                 hotkeys = registrar
             }
