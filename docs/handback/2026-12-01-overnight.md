@@ -157,11 +157,52 @@ it, but no `usage` arrives, so it is not in the meter — the card shows no pric
 2. A detailed answer on Opus: check `stop_reason` is not `max_tokens`
    (see `docs/decisions/2026-12-01-thinking-and-effort.md`).
 
-### Stage 4 — File core · branch `stage-4-file-core` · in progress
+### Stage 4 — File core · branch `stage-4-file-core` · ✅ green
 
-Core done and green (187 tests): readers, visual pages, the resumable
-nine-step pipeline, search, file modes, answers from original pages,
-evaluation harness. UI (screens 4, 9, 18–27) in progress.
+What exists:
+
+- Contract and test list: `docs/contracts/stage-4-file-core.md`.
+- `FileIngestion`: readers for PDF, DOCX, PPTX, TXT/MD/code, CSV, images,
+  pasted text; unsupported formats refused with advice; `VisualPageDetector`
+  (text < 200 characters, or ink outside text > 3 %); `IngestionPipeline`
+  with the nine steps of §3.3, SHA-256 de-duplication, resume after restart
+  without paying twice, delete of everything in §3.2, approval above $0.10;
+  `HaikuPreparation` (descriptions, scan transcription, two-level map);
+  `FileModePlanner` (70,000 budget, order added, refused switch with the
+  amount to free, page switch); description Fix / Describe again.
+- `SearchIndex`: chunks within a page with the header line, FTS5 trigram
+  with Ukrainian case endings dropped from the query, sqlite-vec, reciprocal
+  rank fusion. `Embedder`: `HashingEmbedder` in use, `CoreMLEmbedder` written.
+- `Answers`: Haiku context from maps + «reads in full» text (visual pages as
+  descriptions); quick answer's 4 found pages for «searched» files; page
+  selection on the shared prefix (skipped when everything fits, reused after
+  a quick answer); safety net top 3; neighbor page; 10,000-token ceiling;
+  visual pages with images; `search_result` pages with citations → source
+  chips; one tool round (`open_pages`, `search`); "Wider" (20 pages).
+- Evaluation: `EvaluationSet`, `EvaluationRunner`, `zmist-eval` command,
+  `Packages/ZmistCore/Evaluation/README.md`. **No real score tonight**: it
+  needs the Claude key and 30 questions over real fixture files.
+- UI: screens 4 (materials part), 9, 18–27.
+
+Tests: **188, all pass.** Every scenario of the plan is generated in code
+and checked for weight class and mode (`ScenarioTests`): small PDF, 40
+slides, 150 pages, 1,200 pages, photos only, a scan, text files, pasted
+text, a file mid-call. Mutations seen red: removing the neighbor rule;
+allowing two tool rounds.
+
+A real race found and fixed: an answer card turned "finished" before its
+usage was saved (`Mark an answer finished only once it is saved`).
+
+Not done: the roadmap check (evaluation ≥ 95 %; zero cache writes on the
+detailed model in real usage) needs keys. Vectors are not semantic yet.
+Screen 5's «add to this conversation» before starting is not built —
+files join a conversation by dropping them into the chat.
+
+**Verify yourself:**
+1. Add a real course PDF with diagrams: open screen 21 and check which pages
+   were marked visual — especially thin line drawings (see the finding in
+   `docs/decisions/2026-12-01-file-core-details.md`).
+2. Write 30 questions and run `zmist-eval` (`Packages/ZmistCore/Evaluation/README.md`).
 
 ## Decisions made on your behalf
 
