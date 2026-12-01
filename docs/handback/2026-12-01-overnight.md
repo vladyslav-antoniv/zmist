@@ -157,6 +157,12 @@ it, but no `usage` arrives, so it is not in the meter — the card shows no pric
 2. A detailed answer on Opus: check `stop_reason` is not `max_tokens`
    (see `docs/decisions/2026-12-01-thinking-and-effort.md`).
 
+### Stage 4 — File core · branch `stage-4-file-core` · in progress
+
+Core done and green (187 tests): readers, visual pages, the resumable
+nine-step pipeline, search, file modes, answers from original pages,
+evaluation harness. UI (screens 4, 9, 18–27) in progress.
+
 ## Decisions made on your behalf
 
 <!-- links to docs/decisions/ -->
