@@ -73,4 +73,5 @@ struct OnboardingView: View {
 enum ExternalLinks {
     static let claudeKeys = URL(string: "https://console.anthropic.com/settings/keys")
     static let sonioxKeys = URL(string: "https://console.soniox.com")
+    static let anthropicBilling = URL(string: "https://console.anthropic.com/settings/billing")
 }

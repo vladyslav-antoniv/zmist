@@ -1,12 +1,74 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ of %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ з %2$@"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%lld answers": {
+      "localizations": {
+        "uk": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld відповідь"
+                }
+              },
+              "few": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld відповіді"
+                }
+              },
+              "many": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld відповідей"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld відповіді"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld answer"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld answers"
+                }
+              }
+            }
           }
         }
       }
@@ -115,6 +177,46 @@
         }
       }
     },
+    "%lld min · two channels": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld хв · два канали"
+          }
+        }
+      }
+    },
+    "%lld × Haiku 5.5": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld × Haiku 5.5"
+          }
+        }
+      }
+    },
+    "%lld%%": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
+        }
+      }
+    },
+    "A background request to Claude failed. Answers still work.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фоновий запит до Claude не вдався. Відповіді працюють."
+          }
+        }
+      }
+    },
     "API keys": {
       "localizations": {
         "uk": {
@@ -141,6 +243,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дозволено"
+          }
+        }
+      }
+    },
+    "Answer stopped": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідь зупинено"
+          }
+        }
+      }
+    },
+    "Answer stopped · Esc": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідь зупинено · Esc"
           }
         }
       }
@@ -205,6 +327,16 @@
         }
       }
     },
+    "Check the key in Settings →": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевір ключ у налаштуваннях →"
+          }
+        }
+      }
+    },
     "Classes and defenses: course projects, labs, presentations. Answer as a student — short and to the point.": {
       "localizations": {
         "uk": {
@@ -221,6 +353,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude API"
+          }
+        }
+      }
+    },
+    "Claude is busy. Try again in a moment.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude зараз перевантажений. Спробуй ще раз за мить."
+          }
+        }
+      }
+    },
+    "Claude refused the request: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude відхилив запит: %@"
           }
         }
       }
@@ -255,6 +407,26 @@
         }
       }
     },
+    "Costs could not be read: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати витрати: %@"
+          }
+        }
+      }
+    },
+    "Costs · this conversation": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Витрати · ця розмова"
+          }
+        }
+      }
+    },
     "Could not check — no answer": {
       "localizations": {
         "uk": {
@@ -285,6 +457,16 @@
         }
       }
     },
+    "Daily limit %@ reached": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Денний ліміт %@ вичерпано"
+          }
+        }
+      }
+    },
     "Delete space": {
       "localizations": {
         "uk": {
@@ -295,12 +477,32 @@
         }
       }
     },
+    "Detailed": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Детальна"
+          }
+        }
+      }
+    },
     "Detailed answer": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Детальна відповідь"
+          }
+        }
+      }
+    },
+    "Detailed answers": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Детальні відповіді"
           }
         }
       }
@@ -341,6 +543,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Експорт"
+          }
+        }
+      }
+    },
+    "File preparation": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підготовка файлів"
           }
         }
       }
@@ -395,12 +607,32 @@
         }
       }
     },
+    "I don't see a question — type it.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не бачу питання — напиши його."
+          }
+        }
+      }
+    },
     "Icon": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Іконка"
+          }
+        }
+      }
+    },
+    "If you raise it, today's limit becomes %@. If not, recording and the conversation text continue, but Zmist will not answer until tomorrow.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Якщо збільшити, ліміт на сьогодні стане %@. Якщо ні — запис і текст розмови працюють далі, але Zmist не відповідатиме до завтра."
           }
         }
       }
@@ -521,6 +753,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Далі"
+          }
+        }
+      }
+    },
+    "No": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ні"
+          }
+        }
+      }
+    },
+    "No internet. Recording continues; answers are off.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає інтернету. Запис триває; відповіді поки недоступні."
           }
         }
       }
@@ -665,12 +917,32 @@
         }
       }
     },
+    "Quick": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидка"
+          }
+        }
+      }
+    },
     "Quick answer": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Швидка відповідь"
+          }
+        }
+      }
+    },
+    "Quick answers": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Швидкі відповіді"
           }
         }
       }
@@ -895,6 +1167,16 @@
         }
       }
     },
+    "Speech recognition": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розпізнавання мови"
+          }
+        }
+      }
+    },
     "Start recording": {
       "localizations": {
         "uk": {
@@ -945,6 +1227,26 @@
         }
       }
     },
+    "The Claude balance is empty. The conversation is still recorded; no answers.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На рахунку Claude закінчилися кошти. Розмова записується далі, відповідей не буде."
+          }
+        }
+      }
+    },
+    "The Claude key does not work. Recording continues.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ Claude не працює. Запис триває."
+          }
+        }
+      }
+    },
     "The Keychain refused to save the key: %@": {
       "localizations": {
         "uk": {
@@ -975,6 +1277,36 @@
         }
       }
     },
+    "The answer could not be saved: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося зберегти відповідь: %@"
+          }
+        }
+      }
+    },
+    "The daily limit is reached. Recording continues; answers are off.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Денний ліміт вичерпано. Запис триває; відповіді вимкнено."
+          }
+        }
+      }
+    },
+    "The materials are too large for a quick answer. Switch some files to «searched».": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Матеріали завеликі для швидкої відповіді. Переведи частину файлів у «пошук»."
+          }
+        }
+      }
+    },
     "Them": {
       "localizations": {
         "uk": {
@@ -1001,6 +1333,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Цього простору вже немає."
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сьогодні"
+          }
+        }
+      }
+    },
+    "Top up in the Anthropic console →": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поповнити в консолі Anthropic →"
           }
         }
       }
@@ -1095,6 +1447,16 @@
         }
       }
     },
+    "Yes, raise it": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Так, збільшити"
+          }
+        }
+      }
+    },
     "Zmist": {
       "localizations": {
         "uk": {
@@ -1155,12 +1517,32 @@
         }
       }
     },
+    "Zmist refused to send the request: %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist не надіслав запит: %@"
+          }
+        }
+      }
+    },
     "Zmist stays silent until you press ⌘M": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Zmist мовчить, поки не натиснеш ⌘M"
+          }
+        }
+      }
+    },
+    "file %lld, p. %lld": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "файл %1$lld, с. %2$lld"
           }
         }
       }
@@ -1181,6 +1563,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS не дав доступу до мікрофона"
+          }
+        }
+      }
+    },
+    "slide descriptions and maps · once": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "описи слайдів і карти · один раз"
           }
         }
       }

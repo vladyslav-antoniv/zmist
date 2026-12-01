@@ -20,7 +20,7 @@ enum AppDependencies {
             return .ready(ReadyDependencies(
                 database: database,
                 vault: vault,
-                recording: makeRecordingController(database: database, vault: vault),
+                recording: makeRecordingController(database: database, vault: vault, answers: makeAnswers(database: database, vault: vault)),
                 keyChecker: ServiceKeyChecker(transport: URLSessionTransport()),
                 permissions: SystemPermissionChecker(systemAudioProbe: TCCSystemAudioProbe()),
                 settings: UserDefaultsSettingsStore()
@@ -34,8 +34,16 @@ enum AppDependencies {
     /// of using the microphone, the call apps and Soniox.
     static var usesDemoSpeech: Bool { UserDefaults.standard.bool(forKey: "ZmistDemoSpeech") }
 
-    private static func makeRecordingController(database: AppDatabase, vault: any KeyVault) -> RecordingController {
-        RecordingController(conversations: DatabaseConversationStore(database: database)) {
+    private static func makeAnswers(database: AppDatabase, vault: any KeyVault) -> AnswerEnvironment {
+        AnswerEnvironment(
+            provider: ClaudeClient(vault: vault, transport: URLSessionTransport()),
+            usage: DatabaseUsageRecorder(database: database), ledger: DatabaseCostLedger(database: database),
+            settings: UserDefaultsSettingsStore(), conversations: DatabaseConversationStore(database: database), database: database
+        )
+    }
+
+    private static func makeRecordingController(database: AppDatabase, vault: any KeyVault, answers: AnswerEnvironment) -> RecordingController {
+        RecordingController(conversations: DatabaseConversationStore(database: database), answers: answers) {
             let utterances = DatabaseUtteranceStore(database: database)
             let usage = DatabaseUsageRecorder(database: database)
             if usesDemoSpeech {

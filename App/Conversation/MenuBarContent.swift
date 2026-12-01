@@ -10,7 +10,7 @@ struct MenuBarContent: View {
     var body: some View {
         if let model = recording.active, model.isRecording {
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text("● Recording \(ElapsedFormat.text(model.elapsed(at: context.date))) · \(model.transcriptionCost(at: context.date).formatted)")
+                Text("● Recording \(ElapsedFormat.text(model.elapsed(at: context.date))) · \(model.totalCost(at: context.date)?.formatted ?? "…")")
             }
             Button("Stop recording") { Task { await recording.stopRecording() } }
                 .keyboardShortcut("r", modifiers: .command)

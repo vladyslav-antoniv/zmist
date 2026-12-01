@@ -58,6 +58,7 @@ struct MainNavigationView: View {
     let dependencies: ReadyDependencies
     @State private var path: [SpaceRoute] = []
     @State private var spaces: SpacesListModel?
+    @State private var hotkeys: HotkeyRegistrar?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -88,12 +89,17 @@ struct MainNavigationView: View {
                             }
                     }
                 case .conversation(let conversationId):
-                    PastConversationView(conversationId: conversationId, store: dependencies.conversationStore)
+                    PastConversationView(conversationId: conversationId, dependencies: dependencies)
                 }
             }
         }
         .task {
             if spaces == nil { spaces = dependencies.makeSpacesListModel() }
+            if hotkeys == nil {
+                let registrar = HotkeyRegistrar(recording: dependencies.recording)
+                registrar.apply(hands: (try? dependencies.settings.loadSettings().hotkeyHands) ?? .both)
+                hotkeys = registrar
+            }
         }
     }
 }
@@ -108,7 +114,7 @@ enum SpaceRoute: Hashable {
 /// A finished conversation, read back from the database.
 struct PastConversationView: View {
     let conversationId: Int64
-    let store: any ConversationStore
+    let dependencies: ReadyDependencies
     @State private var model: ConversationModel?
     @State private var problem: String?
 
@@ -127,8 +133,12 @@ struct PastConversationView: View {
 
     private func load() async {
         do {
-            let summary = try await store.conversation(id: conversationId)
-            model = ConversationModel(conversation: summary, store: store)
+            let conversation = try await dependencies.conversationStore.conversation(id: conversationId)
+            let loaded = ConversationModel(conversation: conversation, store: dependencies.conversationStore)
+            if let space = try await dependencies.spaceStore.space(id: conversation.spaceId) {
+                loaded.answers = dependencies.recording.makeAnswerCoordinator(for: conversation, space: space)
+            }
+            model = loaded
         } catch {
             problem = String(describing: error)
         }

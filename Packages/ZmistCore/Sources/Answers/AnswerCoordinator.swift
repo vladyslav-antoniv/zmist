@@ -37,6 +37,11 @@ public struct AnswerDependencies: Sendable {
 public final class AnswerCoordinator {
     public private(set) var cards: [AnswerCard] = []
     public private(set) var limitState: DailyLimitState = .normal
+    /// This conversation's spending from `usage_log`; nil until read.
+    public private(set) var breakdown: CostBreakdown?
+    public private(set) var spentToday: Money?
+    public private(set) var limitToday: Money?
+    public private(set) var costError: String?
 
     private let conversation: Conversation
     private let dependencies: AnswerDependencies
@@ -103,10 +108,36 @@ public final class AnswerCoordinator {
             let settings = try dependencies.settings.loadSettings()
             let spent = try await dependencies.ledger.spent(from: today.start, to: today.end)
             limitState = DailyLimit.state(spent: spent, settings: settings, today: today.start, calendar: dependencies.calendar)
+            spentToday = spent
+            limitToday = DailyLimit.effectiveLimit(settings, today: today.start, calendar: dependencies.calendar)
+            if let id = conversation.id { breakdown = try await dependencies.ledger.breakdown(conversationId: id) }
+            costError = nil
         } catch {
             // Unknown spend is not "under the limit": answers stay off and the reason shows.
             limitState = .reachedAsking
+            costError = String(describing: error)
         }
+    }
+
+    /// "Yes, double it" on the daily-limit banner (screen 12).
+    public func doubleDailyLimit() async {
+        await answerLimitBanner { $0.dailyLimitDoubledOn = self.dependencies.now() }
+    }
+
+    /// "No": silent until tomorrow; recording goes on.
+    public func declineDailyLimit() async {
+        await answerLimitBanner { $0.dailyLimitDeclinedOn = self.dependencies.now() }
+    }
+
+    private func answerLimitBanner(_ change: (inout AppSettings) -> Void) async {
+        do {
+            var settings = try dependencies.settings.loadSettings()
+            change(&settings)
+            try dependencies.settings.saveSettings(settings)
+        } catch {
+            costError = String(describing: error)
+        }
+        await refreshLimit()
     }
 
     private func answerModel(for kind: AnswerKind) async -> ClaudeModel {

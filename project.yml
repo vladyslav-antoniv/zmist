@@ -15,6 +15,9 @@ settings:
 packages:
   ZmistCore:
     path: Packages/ZmistCore
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    exactVersion: 2.4.0
 targets:
   Zmist:
     type: application
@@ -26,6 +29,7 @@ targets:
           - Zmist.entitlements
     dependencies:
       - package: ZmistCore
+      - package: KeyboardShortcuts
     settings:
       base:
         PRODUCT_NAME: Zmist

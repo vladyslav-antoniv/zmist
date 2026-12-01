@@ -3,7 +3,9 @@ import ZmistCore
 
 /// Screen 6 «During a call», and a past conversation read back.
 struct ConversationView: View {
-    let model: ConversationModel
+    @Bindable var model: ConversationModel
+    @State private var showsCosts = false
+    @State private var stoppedNotice = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -13,30 +15,72 @@ struct ConversationView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: Layout.spacing) {
-                        ForEach(Array(model.messages.enumerated()), id: \.offset) { _, message in
-                            MessageBubble(message: message)
+                        ForEach(timeline) { item in
+                            switch item.content {
+                            case .message(let message) where message.kind == .quickAnswer || message.kind == .detailedAnswer:
+                                StoredAnswerView(message: message)
+                            case .message(let message):
+                                MessageBubble(message: message)
+                            case .card(let card):
+                                AnswerCardView(card: card)
+                            }
                         }
                         ForEach(model.liveLines, id: \.speaker) { line in
                             LiveBubble(line: line)
+                        }
+                        if let answers = model.answers { LimitBanner(answers: answers) }
+                        if stoppedNotice {
+                            Text("Answer stopped · Esc").font(.caption).foregroundStyle(.secondary)
+                                .padding(.horizontal, 10).padding(.vertical, 4)
+                                .background(Capsule().fill(Color.secondary.opacity(0.12)))
                         }
                         Color.clear.frame(height: 1).id("bottom")
                     }
                     .padding()
                 }
-                .onChange(of: model.messages.count) { proxy.scrollTo("bottom") }
+                .onChange(of: timeline.count) { proxy.scrollTo("bottom") }
                 .onChange(of: model.liveLines) { proxy.scrollTo("bottom") }
+                .onChange(of: model.answers?.cards.last?.text) { proxy.scrollTo("bottom") }
             }
             if let error = model.loadError {
                 Text(error).font(.caption).foregroundStyle(Color.zmistAccent)
             }
-            InputBar(draft: Bindable(model).draft)
+            InputBar(model: model)
         }
         .navigationTitle(model.conversation.topic.isEmpty ? String(localized: "Conversation") : model.conversation.topic)
         .toolbar {
-            ToolbarItem { MeterPill(model: model) }
+            ToolbarItem {
+                Button { showsCosts.toggle() } label: { MeterPill(model: model) }
+                    .buttonStyle(.plain)
+                    .popover(isPresented: $showsCosts) { CostsView(model: model) }
+            }
         }
-        .task { if !model.isRecording { await model.loadHistory() } }
+        .onExitCommand {
+            model.answers?.stopAll()
+            stoppedNotice = true
+        }
+        .task {
+            if !model.isRecording { await model.loadHistory() }
+            await model.answers?.refreshLimit()
+        }
     }
+
+    private var timeline: [ChatItem] {
+        let messages = model.messages.map { ChatItem(id: "m\($0.id ?? 0)-\($0.startedAt.timeIntervalSince1970)-\($0.text.count)", date: $0.startedAt, content: .message($0)) }
+        let cards = (model.answers?.cards ?? []).map { ChatItem(id: $0.id.uuidString, date: $0.createdAt, content: .card($0)) }
+        return (messages + cards).sorted { $0.date < $1.date }
+    }
+}
+
+struct ChatItem: Identifiable {
+    enum Content {
+        case message(StoredMessage)
+        case card(AnswerCard)
+    }
+
+    let id: String
+    let date: Date
+    let content: Content
 }
 
 private struct MessageBubble: View {
@@ -52,6 +96,13 @@ private struct MessageBubble: View {
                     .foregroundStyle(Color(nsColor: .windowBackgroundColor))
                     .background(RoundedRectangle(cornerRadius: Layout.cardCorner).fill(Color.primary))
                     .textSelection(.enabled)
+            }
+        case nil where message.kind == .typedQuestion:
+            HStack {
+                Spacer(minLength: 40)
+                Text(message.text)
+                    .padding(10)
+                    .background(RoundedRectangle(cornerRadius: Layout.cardCorner).strokeBorder(Color.primary.opacity(0.3)))
             }
         case .them, nil:
             HStack {
@@ -85,7 +136,7 @@ private struct LiveBubble: View {
     }
 }
 
-/// "● 18:05 · $0.27": time recorded and money spent.
+/// "● 18:05 · $0.27": time recorded and money spent; red from 80 % of the daily limit.
 struct MeterPill: View {
     let model: ConversationModel
 
@@ -93,11 +144,16 @@ struct MeterPill: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             HStack(spacing: 6) {
                 Circle().fill(model.isRecording ? Color.zmistAccent : Color.secondary).frame(width: 8, height: 8)
-                Text("\(ElapsedFormat.text(model.elapsed(at: context.date))) · \(model.transcriptionCost(at: context.date).formatted)")
+                Text("\(ElapsedFormat.text(model.elapsed(at: context.date))) · \(model.totalCost(at: context.date)?.formatted ?? "…")")
                     .monospacedDigit()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(overLimitWarning ? Color.zmistAccent : .secondary)
             }
         }
+    }
+
+    private var overLimitWarning: Bool {
+        guard let state = model.answers?.limitState else { return false }
+        return state != .normal
     }
 }
 
@@ -114,18 +170,25 @@ enum ElapsedFormat {
     }
 }
 
+/// Enter asks for a quick answer, ⌘Enter for a detailed one.
 private struct InputBar: View {
-    @Binding var draft: String
+    @Bindable var model: ConversationModel
 
     var body: some View {
         HStack {
-            TextField("Write to Zmist…", text: $draft)
+            TextField("Write to Zmist…", text: $model.draft)
                 .textFieldStyle(.plain)
+                .onSubmit { Task { await model.askTyped(.quick) } }
             Text("Enter · ⌘Enter").foregroundStyle(.secondary).font(.callout)
+            Button("Detailed") { Task { await model.askTyped(.detailed) } }
+                .keyboardShortcut(.return, modifiers: .command)
+                .hidden()
+                .frame(width: 0)
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: Layout.cardCorner).strokeBorder(Color(nsColor: .separatorColor)))
         .padding()
+        .disabled(model.answers == nil)
     }
 }
 
@@ -150,13 +213,14 @@ struct ProblemBanner: View {
         case .storage: "Zmist could not save part of the conversation."
         case .audioCapture(.them, _): "Zmist cannot hear the other side."
         case .audioCapture: "Zmist cannot hear the microphone."
+        case .backgroundRequest: "A background request to Claude failed. Answers still work."
         }
     }
 
     private var detail: String? {
         switch problem {
         case .transcription(.rejected(let reason)), .transcription(.serviceUnavailable(let reason)): reason
-        case .storage(let reason), .audioCapture(_, let reason): reason
+        case .storage(let reason), .audioCapture(_, let reason), .backgroundRequest(let reason): reason
         default: nil
         }
     }

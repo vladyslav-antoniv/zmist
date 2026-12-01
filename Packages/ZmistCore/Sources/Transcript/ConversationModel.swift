@@ -36,7 +36,8 @@ public final class ConversationModel {
     /// Transcription so far: Soniox bills every open stream for its whole
     /// duration. Answers join the meter in stage 3.
     public func transcriptionCost(at now: Date) -> Money {
-        Pricing.transcriptionPrice(streamMilliseconds: elapsed(at: now).milliseconds) * Int64(channels)
+        guard isRecording else { return .zero }
+        return Pricing.transcriptionPrice(streamMilliseconds: elapsed(at: now).milliseconds) * Int64(channels)
     }
 
     /// Live lines in the order the chat shows them: the other side first.
@@ -79,6 +80,28 @@ public final class ConversationModel {
                 problems.append(.storage(String(describing: error)))
             }
         }
+    }
+
+    /// Enter (quick) or ⌘Enter (detailed) in the input field.
+    public func askTyped(_ kind: AnswerKind) async {
+        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, let answers, let id = conversation.id else { return }
+        draft = ""
+        let press = KeyPress(kind: kind, origin: .typed(text))
+        messages.append(StoredMessage(conversationId: id, kind: .typedQuestion, text: text, startedAt: press.pressedAt, endedAt: press.pressedAt))
+        await answers.handle(press)
+    }
+
+    /// The hotkeys: answer the other side's last utterance.
+    public func askFromHotkey(_ kind: AnswerKind) async {
+        await answers?.handle(KeyPress(kind: kind, origin: .hotkey))
+    }
+
+    /// Money spent in this conversation: everything logged, plus the
+    /// transcription streams still open. Nil while the log is unread.
+    public func totalCost(at now: Date) -> Money? {
+        guard let logged = answers?.breakdown?.total else { return nil }
+        return logged + transcriptionCost(at: now)
     }
 
     func report(_ problem: RecordingProblem) {
