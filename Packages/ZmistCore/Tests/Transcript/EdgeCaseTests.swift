@@ -113,3 +113,21 @@ struct EdgeCaseTests {
         #expect(try await unfinished.list().isEmpty)
     }
 }
+
+struct FileStillPreparingTests {
+    @Test func aFileDroppedMidCallIsReadAsRawTextWhileItIsStillPreparing() {
+        var file = Material(owner: .conversation(1), name: "Вимоги.pdf", format: .pdf, sha256: "h", byteCount: 1, storedPath: "p",
+                            mode: .searched, status: .processing)
+        file.id = 7
+        let page = Page(fileId: 7, number: 2, text: "Поля 2 см, шрифт 14.")
+        let loaded = MaterialContext.Loaded(spaceFiles: [], conversationFiles: [file], pages: [7: [page]], maps: [:])
+        let context = MaterialContext.context(space: Space(name: "s", icon: .book), loaded: loaded)
+        let texts = context.conversationMaterials.compactMap { block -> String? in
+            if case .text(let text, _, _) = block { return text }
+            return nil
+        }
+        #expect(texts.count == 1)
+        #expect(texts.first?.contains("⟦f7:2⟧") == true)
+        #expect(texts.first?.contains("Поля 2 см") == true)
+    }
+}
