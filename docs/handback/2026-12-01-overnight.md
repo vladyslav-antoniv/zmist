@@ -204,6 +204,27 @@ files join a conversation by dropping them into the chat.
    `docs/decisions/2026-12-01-file-core-details.md`).
 2. Write 30 questions and run `zmist-eval` (`Packages/ZmistCore/Evaluation/README.md`).
 
+### Stage 5 — Screenshots · branch `stage-5-screenshots` · ✅ green
+
+What exists: `ScreenCapture` (`Screenshotter`, `ScreenCaptureKitScreenshotter`
+— display under the mouse, Zmist's windows excluded, region cut from it —
+compiled, not exercised), `PendingImageMaker` (original + 1,280 px), the
+pending image on the conversation saved as an attachment, sent with the one
+next answer, later answers get a mention, the attachment records its answer.
+App: full and region keys, region selector overlay, ⌘V image paste, the
+pending thumbnail (screen 8), the floating panel (screen 10), menu bar items.
+
+Tests: **192, all pass** (`PendingImageTests`, `ScreenshotAnswerTests`).
+
+Not done: the roadmap check ("a screenshot of a slide yields a correct
+answer about its diagram") needs keys and the permission. The "include
+Zmist's panel" switch exists in code (`includeZmist`) but has no control yet.
+The floating panel is not tested by a test (AppKit window).
+
+**Verify yourself:** press ⌘⇧L during a call with a slide on screen, then
+⌘⇧J — the card should talk about the slide; check the thumbnail disappears
+after the first answer.
+
 ## Decisions made on your behalf
 
 Veto any of them; each file lists the options and what changing it costs.
@@ -283,6 +304,8 @@ open .build/xcode/Build/Products/Debug/Zmist.app
 2. Step 2: paste the Claude key (console.anthropic.com → API keys) and the
    Soniox key (console.soniox.com), press "Check" on each → "Next".
 3. Step 3: pick a template; open the space's gear to add files.
-4. To try the chat without audio: quit, then run
+4. The Debug build is signed ad hoc, so macOS may ask for permissions and
+   Keychain access again after each rebuild; a Developer ID build will not.
+5. To try the chat without audio: quit, then run
    `open .build/xcode/Build/Products/Debug/Zmist.app --args -ZmistDemoSpeech YES`
    — the mockup's conversation plays; ⌘M asks Haiku for real (costs ~$0.001).
