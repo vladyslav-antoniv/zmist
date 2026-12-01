@@ -259,7 +259,6 @@ public final class AnswerCoordinator {
         update(cardId) {
             $0.text = split.text
             $0.sources = sources
-            $0.state = .finished
             $0.elapsed = .milliseconds(Int64(elapsed * 1_000))
             $0.cost = total
         }
@@ -281,6 +280,8 @@ public final class AnswerCoordinator {
                     usage: usage, startedAt: startedAt, durationMilliseconds: Int64(elapsed * 1_000), price: price
                 ))
             }
+            // Finished means saved: the answer and what it cost are in the database.
+            update(cardId) { $0.state = .finished }
         } catch {
             update(cardId) { $0.state = .failed(.storage(String(describing: error))) }
         }
