@@ -1,0 +1,163 @@
+import SwiftUI
+import ZmistCore
+
+/// Screen 6 «During a call», and a past conversation read back.
+struct ConversationView: View {
+    let model: ConversationModel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(model.problems, id: \.self) { problem in
+                ProblemBanner(problem: problem).padding(.horizontal).padding(.top, 6)
+            }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(spacing: Layout.spacing) {
+                        ForEach(Array(model.messages.enumerated()), id: \.offset) { _, message in
+                            MessageBubble(message: message)
+                        }
+                        ForEach(model.liveLines, id: \.speaker) { line in
+                            LiveBubble(line: line)
+                        }
+                        Color.clear.frame(height: 1).id("bottom")
+                    }
+                    .padding()
+                }
+                .onChange(of: model.messages.count) { proxy.scrollTo("bottom") }
+                .onChange(of: model.liveLines) { proxy.scrollTo("bottom") }
+            }
+            if let error = model.loadError {
+                Text(error).font(.caption).foregroundStyle(Color.zmistAccent)
+            }
+            InputBar(draft: Bindable(model).draft)
+        }
+        .navigationTitle(model.conversation.topic.isEmpty ? String(localized: "Conversation") : model.conversation.topic)
+        .toolbar {
+            ToolbarItem { MeterPill(model: model) }
+        }
+        .task { if !model.isRecording { await model.loadHistory() } }
+    }
+}
+
+private struct MessageBubble: View {
+    let message: StoredMessage
+
+    var body: some View {
+        switch message.speaker {
+        case .me:
+            HStack {
+                Spacer(minLength: 40)
+                Text(message.text)
+                    .padding(10)
+                    .foregroundStyle(Color(nsColor: .windowBackgroundColor))
+                    .background(RoundedRectangle(cornerRadius: Layout.cardCorner).fill(Color.primary))
+                    .textSelection(.enabled)
+            }
+        case .them, nil:
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Them").font(.caption.bold()).foregroundStyle(.secondary)
+                    Text(message.text).textSelection(.enabled)
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: Layout.cardCorner).fill(Color.secondary.opacity(0.12)))
+                Spacer(minLength: 40)
+            }
+        }
+    }
+}
+
+/// The words being spoken right now: gray and italic until final.
+private struct LiveBubble: View {
+    let line: LiveUtterance
+
+    var body: some View {
+        HStack {
+            if line.speaker == .me { Spacer(minLength: 40) }
+            VStack(alignment: .leading, spacing: 2) {
+                if line.speaker == .them { Text("Them").font(.caption.bold()).foregroundStyle(.secondary) }
+                Text(line.text).italic().foregroundStyle(.secondary)
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: Layout.cardCorner).fill(Color.secondary.opacity(0.08)))
+            if line.speaker == .them { Spacer(minLength: 40) }
+        }
+    }
+}
+
+/// "● 18:05 · $0.27": time recorded and money spent.
+struct MeterPill: View {
+    let model: ConversationModel
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            HStack(spacing: 6) {
+                Circle().fill(model.isRecording ? Color.zmistAccent : Color.secondary).frame(width: 8, height: 8)
+                Text("\(ElapsedFormat.text(model.elapsed(at: context.date))) · \(model.transcriptionCost(at: context.date).formatted)")
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+enum ElapsedFormat {
+    /// `18:05`, or `1:02:03` past an hour.
+    static func text(_ duration: Duration) -> String {
+        let total = Int(duration.seconds)
+        let hours = total / 3_600
+        let minutes = (total % 3_600) / 60
+        let seconds = total % 60
+        return hours > 0
+            ? String(format: "%d:%02d:%02d", hours, minutes, seconds)
+            : String(format: "%d:%02d", minutes, seconds)
+    }
+}
+
+private struct InputBar: View {
+    @Binding var draft: String
+
+    var body: some View {
+        HStack {
+            TextField("Write to Zmist…", text: $draft)
+                .textFieldStyle(.plain)
+            Text("Enter · ⌘Enter").foregroundStyle(.secondary).font(.callout)
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: Layout.cardCorner).strokeBorder(Color(nsColor: .separatorColor)))
+        .padding()
+    }
+}
+
+/// One banner per problem; the recording continues (screen 11).
+struct ProblemBanner: View {
+    let problem: RecordingProblem
+
+    var body: some View {
+        WarningBox {
+            Text(title).font(.headline)
+            if let detail { Text(detail).font(.caption) }
+        }
+    }
+
+    private var title: LocalizedStringKey {
+        switch problem {
+        case .transcriptionReconnecting: "Connection to Soniox lost — reconnecting. Audio is kept."
+        case .transcription(.missingKey), .transcription(.invalidKey): "The Soniox key does not work. Recording continues without text."
+        case .transcription(.balanceEmpty): "The Soniox balance is empty. Recording continues without text."
+        case .transcription: "Soniox stopped transcribing."
+        case .audioLost: "Part of the audio was lost during a long outage."
+        case .storage: "Zmist could not save part of the conversation."
+        case .audioCapture(.them, _): "Zmist cannot hear the other side."
+        case .audioCapture: "Zmist cannot hear the microphone."
+        }
+    }
+
+    private var detail: String? {
+        switch problem {
+        case .transcription(.rejected(let reason)), .transcription(.serviceUnavailable(let reason)): reason
+        case .storage(let reason), .audioCapture(_, let reason): reason
+        default: nil
+        }
+    }
+}

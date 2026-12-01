@@ -13,6 +13,12 @@ public protocol ConversationStore: Sendable {
     func endConversation(id: Int64, at end: Date) async throws
     func pastConversations(spaceId: Int64) async throws -> [ConversationSummary]
     func messages(conversationId: Int64) async throws -> [StoredMessage]
+    /// Throws `ConversationStoreError.notFound` when the row is gone.
+    func conversation(id: Int64) async throws -> Conversation
+}
+
+public enum ConversationStoreError: Error, Equatable, Sendable {
+    case notFound(Int64)
 }
 
 public struct DatabaseConversationStore: ConversationStore {
@@ -45,6 +51,13 @@ public struct DatabaseConversationStore: ConversationStore {
                 """, arguments: [spaceId])
             return try rows.map { ConversationSummary(conversation: try Conversation(row: $0), utteranceCount: $0["utterance_count"]) }
         }
+    }
+
+    public func conversation(id: Int64) async throws -> Conversation {
+        guard let found = try await database.writer.read({ db in try Conversation.fetchOne(db, key: id) }) else {
+            throw ConversationStoreError.notFound(id)
+        }
+        return found
     }
 
     public func messages(conversationId: Int64) async throws -> [StoredMessage] {

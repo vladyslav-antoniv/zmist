@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ · %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "%lld conversations": {
       "localizations": {
         "uk": {
@@ -185,6 +195,16 @@
         }
       }
     },
+    "Check for updates": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевірити оновлення"
+          }
+        }
+      }
+    },
     "Classes and defenses: course projects, labs, presentations. Answer as a student — short and to the point.": {
       "localizations": {
         "uk": {
@@ -201,6 +221,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude API"
+          }
+        }
+      }
+    },
+    "Connection to Soniox lost — reconnecting. Audio is kept.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зв'язок із Soniox втрачено — під'єднуюся знову. Звук збережено."
+          }
+        }
+      }
+    },
+    "Conversation": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмова"
           }
         }
       }
@@ -285,6 +325,16 @@
         }
       }
     },
+    "Enter · ⌘Enter": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter · ⌘Enter"
+          }
+        }
+      }
+    },
     "Export": {
       "localizations": {
         "uk": {
@@ -301,6 +351,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перший простір"
+          }
+        }
+      }
+    },
+    "Floating panel": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плаваюча панель"
           }
         }
       }
@@ -475,6 +535,16 @@
         }
       }
     },
+    "No topic": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без теми"
+          }
+        }
+      }
+    },
     "Not asked yet": {
       "localizations": {
         "uk": {
@@ -535,6 +605,36 @@
         }
       }
     },
+    "Part of the audio was lost during a long outage.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Частину звуку втрачено під час довгого обриву."
+          }
+        }
+      }
+    },
+    "Past conversations": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередні розмови"
+          }
+        }
+      }
+    },
+    "Past conversations could not be read": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати попередні розмови"
+          }
+        }
+      }
+    },
     "Paste the key (⌘V)": {
       "localizations": {
         "uk": {
@@ -575,6 +675,16 @@
         }
       }
     },
+    "Quit Zmist": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вийти"
+          }
+        }
+      }
+    },
     "Quit Zmist and open it again.": {
       "localizations": {
         "uk": {
@@ -591,6 +701,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Закрий Zmist і відкрий знову. Якщо повторюється — перевір, чи не заповнений диск."
+          }
+        }
+      }
+    },
+    "Record only": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тільки запис"
+          }
+        }
+      }
+    },
+    "Recording did not start": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запис не почався"
           }
         }
       }
@@ -655,6 +785,26 @@
         }
       }
     },
+    "Settings…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Налаштування…"
+          }
+        }
+      }
+    },
+    "Show Zmist": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати Zmist"
+          }
+        }
+      }
+    },
     "Simple": {
       "localizations": {
         "uk": {
@@ -681,6 +831,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Soniox API"
+          }
+        }
+      }
+    },
+    "Soniox stopped transcribing.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soniox перестав розпізнавати."
           }
         }
       }
@@ -735,12 +895,42 @@
         }
       }
     },
+    "Start recording": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Почати запис"
+          }
+        }
+      }
+    },
     "Step %lld of %lld": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "крок %1$lld з %2$lld"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинити"
+          }
+        }
+      }
+    },
+    "Stop recording": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинити запис"
           }
         }
       }
@@ -765,6 +955,46 @@
         }
       }
     },
+    "The Soniox balance is empty. Recording continues without text.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На рахунку Soniox закінчились гроші. Запис триває без тексту."
+          }
+        }
+      }
+    },
+    "The Soniox key does not work. Recording continues without text.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ Soniox не працює. Запис триває без тексту."
+          }
+        }
+      }
+    },
+    "Them": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Співрозмовник"
+          }
+        }
+      }
+    },
+    "This conversation could not be read": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося прочитати цю розмову"
+          }
+        }
+      }
+    },
     "This space no longer exists.": {
       "localizations": {
         "uk": {
@@ -775,12 +1005,32 @@
         }
       }
     },
+    "Topic": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тема"
+          }
+        }
+      }
+    },
     "Try again": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Повторити"
+          }
+        }
+      }
+    },
+    "Try again later.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спробуй пізніше."
           }
         }
       }
@@ -805,6 +1055,16 @@
         }
       }
     },
+    "What is this conversation about?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Про що ця розмова?"
+          }
+        }
+      }
+    },
     "Work": {
       "localizations": {
         "uk": {
@@ -825,12 +1085,42 @@
         }
       }
     },
+    "Write to Zmist…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написати Zmist…"
+          }
+        }
+      }
+    },
     "Zmist": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
             "value": "Zmist"
+          }
+        }
+      }
+    },
+    "Zmist cannot hear the microphone.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist не чує мікрофон."
+          }
+        }
+      }
+    },
+    "Zmist cannot hear the other side.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist не чує співрозмовника."
           }
         }
       }
@@ -851,6 +1141,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zmist не зміг прочитати налаштування"
+          }
+        }
+      }
+    },
+    "Zmist could not save part of the conversation.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist не зміг зберегти частину розмови."
+          }
+        }
+      }
+    },
+    "Zmist stays silent until you press ⌘M": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist мовчить, поки не натиснеш ⌘M"
           }
         }
       }
@@ -911,6 +1221,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "⌘K"
+          }
+        }
+      }
+    },
+    "⌘R": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "⌘R"
+          }
+        }
+      }
+    },
+    "● Recording %@ · %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "● Іде запис %1$@ · %2$@"
           }
         }
       }

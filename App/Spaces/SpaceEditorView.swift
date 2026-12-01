@@ -112,12 +112,3 @@ private struct SpaceFields: View {
         Card { Toggle("“Record only” by default", isOn: $space.recordOnlyByDefault).toggleStyle(.switch).tint(Color.zmistAccent) }
     }
 }
-
-/// Screen 5 arrives in stage 2.
-struct NewConversationPlaceholderView: View {
-    let spaceId: Int64
-
-    var body: some View {
-        Text("New conversation").foregroundStyle(.secondary).padding()
-    }
-}

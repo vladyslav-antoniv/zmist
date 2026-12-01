@@ -76,7 +76,19 @@ struct MainNavigationView: View {
                         Task { await spaces?.reload() }
                     }
                 case .newConversation(let spaceId):
-                    NewConversationPlaceholderView(spaceId: spaceId)
+                    NewConversationView(spaceId: spaceId, dependencies: dependencies) { path.append($0) }
+                case .activeRecording:
+                    if let model = dependencies.recording.active {
+                        ConversationView(model: model)
+                            .toolbar {
+                                if model.isRecording {
+                                    Button("Stop") { Task { await dependencies.recording.stopRecording() } }
+                                        .keyboardShortcut("r", modifiers: .command)
+                                }
+                            }
+                    }
+                case .conversation(let conversationId):
+                    PastConversationView(conversationId: conversationId, store: dependencies.conversationStore)
                 }
             }
         }
@@ -89,4 +101,36 @@ struct MainNavigationView: View {
 enum SpaceRoute: Hashable {
     case settings(Int64)
     case newConversation(Int64)
+    case activeRecording
+    case conversation(Int64)
+}
+
+/// A finished conversation, read back from the database.
+struct PastConversationView: View {
+    let conversationId: Int64
+    let store: any ConversationStore
+    @State private var model: ConversationModel?
+    @State private var problem: String?
+
+    var body: some View {
+        Group {
+            if let model {
+                ConversationView(model: model)
+            } else if let problem {
+                ProblemView(title: "This conversation could not be read", detail: problem, advice: "Try again later.")
+            } else {
+                ProgressView()
+            }
+        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        do {
+            let summary = try await store.conversation(id: conversationId)
+            model = ConversationModel(conversation: summary, store: store)
+        } catch {
+            problem = String(describing: error)
+        }
+    }
 }
