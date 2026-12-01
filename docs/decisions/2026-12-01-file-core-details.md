@@ -10,8 +10,9 @@
    counted. Only the cut, never a weight or a price, uses this estimate.
 3. **DOCX pictures** become visual pages after the text parts. Where each
    picture sits in the text is not kept.
-4. **XLSX is refused** with "export to CSV": the prompt asked for CSV only,
-   and parsing XLSX needs shared strings and styles.
+4. ~~XLSX is refused.~~ Read since the day run (1.0 spec §3.8): shared
+   strings and cells, no styles. The 2,000-row cut counts rows of the whole
+   file, not of each sheet; hidden sheets are read like the others.
 5. **Preparation approval.** Above $0.10 the app asks. Declined, the file
    gets no descriptions and an empty map, but is still counted, indexed and
    searched. The estimate counts one token per character (high).

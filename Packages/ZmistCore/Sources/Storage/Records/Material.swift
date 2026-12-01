@@ -44,6 +44,8 @@ public struct Material: Sendable, Hashable, Identifiable, TableRecord, SnakeCase
     public var completedStep: Int
     public var failure: String?
     public var addedAt: Date
+    /// Rows of a CSV or XLSX source, header rows included; `nil` otherwise.
+    public var tableRowCount: Int?
 
     public init(
         id: Int64? = nil,
@@ -59,7 +61,8 @@ public struct Material: Sendable, Hashable, Identifiable, TableRecord, SnakeCase
         status: MaterialStatus = .processing,
         completedStep: Int = 0,
         failure: String? = nil,
-        addedAt: Date = Date()
+        addedAt: Date = Date(),
+        tableRowCount: Int? = nil
     ) {
         self.id = id
         switch owner {
@@ -78,6 +81,12 @@ public struct Material: Sendable, Hashable, Identifiable, TableRecord, SnakeCase
         self.completedStep = completedStep
         self.failure = failure
         self.addedAt = addedAt
+        self.tableRowCount = tableRowCount
+    }
+
+    /// The table had more rows than Zmist reads (1.0 spec §3.8).
+    public var isTableCut: Bool {
+        (tableRowCount ?? 0) > Budgets.tableMaxRows
     }
 
     public var owner: MaterialOwner? {

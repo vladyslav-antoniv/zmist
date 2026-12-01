@@ -1251,12 +1251,12 @@
         }
       }
     },
-    "PDF, DOCX, PPTX, TXT, MD, CSV, JPG, PNG, HEIC · up to 100 MB · up to 50 files": {
+    "PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JPG, PNG, HEIC · up to 100 MB · up to 50 files": {
       "localizations": {
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "PDF, DOCX, PPTX, TXT, MD, CSV, JPG, PNG, HEIC · до 100 МБ · до 50 файлів"
+            "value": "PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JPG, PNG, HEIC · до 100 МБ · до 50 файлів"
           }
         }
       }
@@ -2387,6 +2387,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "● Іде запис %1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "only the first %@ of %@ rows": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "лише перші %@ з %@ рядків"
           }
         }
       }

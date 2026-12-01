@@ -31,6 +31,9 @@ extension IngestionPipeline {
         let extraction = try FormatRegistry.extractor(for: file.format).extract(from: dependencies.folders.url(file.storedPath))
         guard !extraction.pages.isEmpty else { throw IngestionError.empty }
         try await replacePages(extraction.pages, fileId: fileId)
+        try await dependencies.database.writer.write { db in
+            try db.execute(sql: "UPDATE files SET table_row_count = ? WHERE id = ?", arguments: [extraction.tableRowCount, fileId])
+        }
     }
 
     private func replacePages(_ pages: [ExtractedPage], fileId: Int64) async throws {

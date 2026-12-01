@@ -77,7 +77,7 @@ struct MaterialsSection: View {
             VStack(spacing: Layout.spacing) {
                 Image(systemName: "tray.and.arrow.down").font(.title)
                 Text("Drop files here").font(.headline)
-                Text("PDF, DOCX, PPTX, TXT, MD, CSV, JPG, PNG, HEIC · up to 100 MB · up to 50 files")
+                Text("PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JPG, PNG, HEIC · up to 100 MB · up to 50 files")
                     .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
@@ -122,7 +122,9 @@ private struct MaterialRow: View {
         case .ready:
             let weight = file.weightTokens.map { $0.formatted() } ?? "…"
             let mode = file.mode == .readsInFull ? String(localized: "reads in full") : String(localized: "searched")
-            return "\(weight) · \(mode)"
+            guard file.isTableCut, let rows = file.tableRowCount else { return "\(weight) · \(mode)" }
+            let cut = String(localized: "only the first \(Budgets.tableMaxRows.formatted()) of \(rows.formatted()) rows")
+            return "\(weight) · \(mode) · \(cut)"
         }
     }
 }

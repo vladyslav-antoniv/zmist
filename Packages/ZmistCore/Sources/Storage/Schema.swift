@@ -7,6 +7,9 @@ enum Schema {
         migrator.registerMigration("v1-all-tables") { db in
             try db.execute(sql: v1)
         }
+        migrator.registerMigration("v2-table-row-count") { db in
+            try db.execute(sql: "ALTER TABLE files ADD COLUMN table_row_count INTEGER")
+        }
     }
 
     private static let v1 = """

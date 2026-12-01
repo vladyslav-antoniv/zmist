@@ -48,6 +48,14 @@ struct OfficeArchive {
     }
 }
 
+/// Element names without their namespace prefix: `x:row` and `row` are the
+/// same element, and writers differ in which they use.
+enum XMLName {
+    static func local(_ name: String) -> String {
+        name.split(separator: ":").last.map(String.init) ?? name
+    }
+}
+
 /// Collects the attributes of every element with one name.
 final class ElementCollector: NSObject, XMLParserDelegate {
     private let element: String
@@ -62,7 +70,7 @@ final class ElementCollector: NSObject, XMLParserDelegate {
     }
 
     func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?, attributes: [String: String]) {
-        if name == element { self.attributes.append(attributes) }
+        if XMLName.local(name) == element { self.attributes.append(attributes) }
     }
 }
 
@@ -219,7 +227,7 @@ enum FormatRegistry {
         case "mp3", "m4a", "wav", "aac", "flac": throw IngestionError.unsupportedFormat("Audio is not supported. Add a transcript instead.")
         case "zip", "rar", "7z", "tar", "gz": throw IngestionError.unsupportedFormat("Archives are not supported. Unpack them and add the files.")
         case "key", "pages", "numbers": throw IngestionError.unsupportedFormat("Keynote, Pages and Numbers files are not supported. Export to PDF first.")
-        case "xlsx": throw IngestionError.unsupportedFormat("XLSX is not supported yet. Export the sheet to CSV.")
+        case "xlsx": return .xlsx
         case "doc", "ppt": throw IngestionError.unsupportedFormat("Old Office formats are not supported. Save as DOCX or PPTX, or export to PDF.")
         default: throw IngestionError.unsupportedFormat("This file type is not supported. Export it to PDF or plain text.")
         }
@@ -234,7 +242,7 @@ enum FormatRegistry {
         case .markdown: MarkdownExtractor()
         case .csv: CSVExtractor()
         case .image: ImageExtractor()
-        case .xlsx: throw IngestionError.unsupportedFormat("XLSX is not supported yet. Export the sheet to CSV.")
+        case .xlsx: XLSXExtractor()
         }
     }
 }

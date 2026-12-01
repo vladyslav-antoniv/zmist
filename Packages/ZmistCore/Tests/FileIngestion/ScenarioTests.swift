@@ -38,6 +38,9 @@ struct ScenarioTests {
         Scenario(name: "text files", make: { folder in
             [.file(try FixtureFactory.write(FixtureFactory.prose(1, paragraphs: 20), in: folder, name: "notes.md"))]
         }, weightClass: .light, mode: .readsInFull),
+        Scenario(name: "a spreadsheet over 2,000 rows", make: { folder in
+            [.file(try FixtureFactory.xlsx([FixtureFactory.readings("Заміри", count: 2_999)], in: folder))]
+        }, weightClass: .light, mode: .readsInFull),
         Scenario(name: "pasted text", make: { _ in
             [.pastedText(name: "Вимоги", text: FixtureFactory.prose(7, paragraphs: 10))]
         }, weightClass: .light, mode: .readsInFull),
@@ -73,6 +76,19 @@ struct ScenarioTests {
         #expect(midCall.mode == .searched)
         let spaceAfter = try await MaterialRepository(database: database).materials(of: .space(spaceId))
         #expect(spaceAfter.map(\.mode) == spaceBefore.map(\.mode))
+    }
+
+    @Test func aTableKeepsItsRowCountSoACutCanBeShown() async throws {
+        let (pipeline, database, _, _) = try PipelineHarness.make()
+        let spaceId = try await PipelineHarness.space(database)
+        let folder = try FixtureFactory.folder()
+        _ = try await pipeline.add(.file(try FixtureFactory.xlsx([FixtureFactory.readings("Заміри", count: 2_999)], in: folder)), owner: .space(spaceId))
+        let csv = "id,значення\n" + (1...9).map { "\($0),\($0 * 3)" }.joined(separator: "\n")
+        _ = try await pipeline.add(.file(try FixtureFactory.write(csv, in: folder, name: "small.csv")), owner: .space(spaceId))
+        _ = try await pipeline.add(.file(try FixtureFactory.pdf([.init(text: FixtureFactory.prose(1))], in: folder)), owner: .space(spaceId))
+        let files = try await MaterialRepository(database: database).materials(of: .space(spaceId))
+        #expect(files.map(\.tableRowCount) == [3_000, 10, nil])
+        #expect(files.map(\.isTableCut) == [true, false, false])
     }
 
     @Test func aSwitchThatDoesNotFitIsRefusedWithTheAmountToFree() {

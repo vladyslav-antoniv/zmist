@@ -131,6 +131,14 @@ Two levels, written by Haiku in one pass:
 
 - PPTX and DOCX are not rendered: a slide's layout is not reproduced. When the
   exact look matters, the user is told to export to PDF.
+- CSV and XLSX: each table (the CSV file, each sheet of a workbook) starts its
+  own pages, and its header row is repeated on every page. The first 2,000
+  rows of the file are read, header rows included; past that the file's row
+  on screen 20 says "only the first 2,000 of N rows".
+- XLSX cells: shared and inline strings, numbers, booleans, errors, and the
+  last value of a formula. Styles are not read, so a date appears as an Excel
+  serial number (days counted from 1899-12-30) and a percentage as a
+  fraction.
 - Not supported: video, audio, archives, Keynote and Pages files,
   password-protected PDFs. The refusal says why and what to do.
 

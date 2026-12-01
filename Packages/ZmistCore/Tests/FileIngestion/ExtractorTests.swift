@@ -47,7 +47,7 @@ struct ExtractorTests {
         #expect(extraction.tableRowCount == 2_501)
     }
 
-    @Test(arguments: ["talk.mp4", "voice.m4a", "bundle.zip", "deck.key", "sheet.xlsx", "old.doc"])
+    @Test(arguments: ["talk.mp4", "voice.m4a", "bundle.zip", "deck.key", "old.doc"])
     func unsupportedFormatsAreRefusedWithAdvice(name: String) {
         #expect(throws: IngestionError.self) { try FormatRegistry.format(of: URL(fileURLWithPath: "/tmp/" + name)) }
     }
