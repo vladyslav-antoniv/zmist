@@ -44,6 +44,24 @@ public struct MaterialRepository: Sendable {
         }
     }
 
+    /// After the call, a conversation's file joins its space (1.0 spec §3.9).
+    /// The same file already in the space is not added twice.
+    public func moveToSpace(fileId: Int64) async throws -> MoveToSpaceOutcome {
+        let outcome: (MoveToSpaceOutcome, Int64) = try await database.writer.write { db in
+            guard let file = try Material.fetchOne(db, key: fileId), let conversationId = file.conversationId,
+                  let conversation = try Conversation.fetchOne(db, key: conversationId) else {
+                throw MaterialMoveError.notAConversationFile(fileId)
+            }
+            let spaceId = conversation.spaceId
+            let duplicate = try Material.filter(Column("space_id") == spaceId && Column("sha256") == file.sha256).fetchCount(db) > 0
+            guard !duplicate else { return (.alreadyInSpace, spaceId) }
+            try db.execute(sql: "UPDATE files SET space_id = ?, conversation_id = NULL WHERE id = ?", arguments: [spaceId, fileId])
+            return (.moved, spaceId)
+        }
+        if outcome.0 == .moved { try await replanModes(spaceId: outcome.1) }
+        return outcome.0
+    }
+
     /// The user's switch; a switch to «reads in full» that does not fit is refused.
     public func chooseMode(_ mode: FileMode, fileId: Int64, spaceId: Int64) async throws -> FileModePlanner.SwitchCheck {
         let check: FileModePlanner.SwitchCheck = try await database.writer.read { db in
@@ -83,4 +101,13 @@ public struct MaterialRepository: Sendable {
             try db.execute(sql: "UPDATE files SET mode = ? WHERE id = ?", arguments: [mode.rawValue, id])
         }
     }
+}
+
+public enum MoveToSpaceOutcome: Sendable, Equatable {
+    case moved
+    case alreadyInSpace
+}
+
+public enum MaterialMoveError: Error, Equatable, Sendable {
+    case notAConversationFile(Int64)
 }
