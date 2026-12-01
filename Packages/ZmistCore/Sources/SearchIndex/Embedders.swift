@@ -70,4 +70,8 @@ public struct CoreMLEmbedder: Embedder, @unchecked Sendable {
 
 public enum EmbedderError: Error, Equatable, Sendable {
     case unexpectedOutput
+    /// macOS has no such model.
+    case modelUnavailable
+    /// The model's files are not on this Mac yet; they download on request.
+    case assetsMissing
 }
