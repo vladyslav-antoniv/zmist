@@ -107,6 +107,7 @@ struct EdgeCaseTests {
         try await store.endConversation(id: closed.id!, at: start.addingTimeInterval(10))
         let unfinished = UnfinishedConversations(database: database)
         #expect(try await unfinished.list().map(\.id) == [crashed.id])
+        #expect(try await unfinished.list(excluding: crashed.id).isEmpty)
         try await unfinished.close(crashed.id!)
         #expect(try await store.conversation(id: crashed.id!).endedAt == start.addingTimeInterval(62))
         #expect(try await unfinished.list().isEmpty)

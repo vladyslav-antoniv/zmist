@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import ZmistCore
 
@@ -58,6 +59,9 @@ struct MainNavigationView: View {
     let dependencies: ReadyDependencies
     @State private var path: [SpaceRoute] = []
     @State private var spaces: SpacesListModel?
+    @State private var unfinished: [Conversation] = []
+    @State private var checkedUnfinished = false
+    @State private var restoreProblem: String?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -97,14 +101,55 @@ struct MainNavigationView: View {
                 }
             }
         }
+        .alert("Restore conversation?", isPresented: Binding(get: { !unfinished.isEmpty }, set: { if !$0 { unfinished = [] } })) {
+            Button("Restore") { closeUnfinished(opening: unfinished.first?.id) }
+            Button("Not now", role: .cancel) { closeUnfinished(opening: nil) }
+        } message: {
+            Text("Zmist closed during «\(unfinished.first?.topic ?? "")». What was said until then is saved.")
+        }
+        .alert("An unfinished conversation could not be checked", isPresented: Binding(
+            get: { restoreProblem != nil }, set: { if !$0 { restoreProblem = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(restoreProblem ?? "")
+        }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.willSleepNotification)) { _ in
+            Task { await dependencies.recording.stopRecording() }
+        }
         .environment(\.materialServices, dependencies.materials)
         .environment(\.exportConversation) { [dependencies] id, topic in
             await ConversationExporter.export(conversationId: id, topic: topic, database: dependencies.database, settings: dependencies.settings)
         }
         .task {
             if spaces == nil { spaces = dependencies.makeSpacesListModel() }
+            if !checkedUnfinished {
+                checkedUnfinished = true
+                do {
+                    unfinished = try await UnfinishedConversations(database: dependencies.database)
+                        .list(excluding: dependencies.recording.active?.conversation.id)
+                } catch {
+                    restoreProblem = String(describing: error)
+                }
+            }
             if !dependencies.hotkeys.isApplied {
                 dependencies.hotkeys.apply(hands: (try? dependencies.settings.loadSettings().hotkeyHands) ?? .both)
+            }
+        }
+    }
+}
+
+extension MainNavigationView {
+    /// Both answers close every unfinished conversation; «Restore» also opens the newest.
+    func closeUnfinished(opening conversationId: Int64?) {
+        let ids = unfinished.compactMap(\.id)
+        unfinished = []
+        Task {
+            let store = UnfinishedConversations(database: dependencies.database)
+            do {
+                for id in ids { try await store.close(id) }
+                if let conversationId { path.append(.conversation(conversationId)) }
+            } catch {
+                restoreProblem = String(describing: error)
             }
         }
     }

@@ -10,10 +10,11 @@ public struct UnfinishedConversations: Sendable {
         self.database = database
     }
 
-    /// At launch, before anything records, every unclosed conversation is one a crash left.
-    public func list() async throws -> [Conversation] {
+    /// Unclosed conversations other than the one recording now: a crash left them.
+    public func list(excluding recording: Int64? = nil) async throws -> [Conversation] {
         try await database.writer.read { db in
             try Conversation.filter(Column("ended_at") == nil).order(Column("started_at").desc).fetchAll(db)
+                .filter { $0.id != recording }
         }
     }
 

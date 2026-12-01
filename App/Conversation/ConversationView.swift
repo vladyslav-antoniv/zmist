@@ -40,7 +40,9 @@ struct ConversationView: View {
                             case .message(let message):
                                 MessageBubble(message: message, otherSideLabel: model.otherSideLabel)
                             case .card(let card):
-                                AnswerCardView(card: card)
+                                AnswerCardView(card: card) { detailedModel in
+                                    Task { await model.answers?.handle(card.againPress(detailedModel: detailedModel)) }
+                                }
                             }
                         }
                         ForEach(model.liveLines, id: \.speaker) { line in
@@ -316,6 +318,9 @@ struct ProblemBanner: View {
         case .backgroundRequest: "A background request to Claude failed. Answers still work."
         case .screenshot: "The screenshot failed. Check «Screen & System Audio Recording» in System Settings."
         case .materialNotAdded(let name, _): "«\(name)» did not join this conversation."
+        case .otherSideSilent: "Zmist hears nothing from the other side. Check that the call is on and its sound plays on this Mac."
+        case .echo: "The other side's words come back through your microphone. Put on headphones."
+        case .shareAWindow: "Share a window, not the whole screen: Zmist cannot hide from screen sharing."
         }
     }
 

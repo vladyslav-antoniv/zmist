@@ -2790,6 +2790,96 @@
           }
         }
       }
+    },
+    "Zmist hears nothing from the other side. Check that the call is on and its sound plays on this Mac.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist нічого не чує від співрозмовника. Перевір, що дзвінок іде і його звук грає на цьому Mac."
+          }
+        }
+      }
+    },
+    "The other side's words come back through your microphone. Put on headphones.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слова співрозмовника повертаються через твій мікрофон. Надінь навушники."
+          }
+        }
+      }
+    },
+    "Share a window, not the whole screen: Zmist cannot hide from screen sharing.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показуй вікно, а не весь екран: Zmist не може сховатися від демонстрації екрана."
+          }
+        }
+      }
+    },
+    "Answer with Sonnet": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповісти через Sonnet"
+          }
+        }
+      }
+    },
+    "Restore conversation?": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відновити розмову?"
+          }
+        }
+      }
+    },
+    "Restore": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відновити"
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не зараз"
+          }
+        }
+      }
+    },
+    "Zmist closed during «%@». What was said until then is saved.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zmist закрився під час «%@». Усе сказане до того збережено."
+          }
+        }
+      }
+    },
+    "An unfinished conversation could not be checked": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося перевірити незавершену розмову"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

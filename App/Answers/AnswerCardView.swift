@@ -4,6 +4,8 @@ import ZmistCore
 /// Screen 7: a quick or detailed answer with its label and sources.
 struct AnswerCardView: View {
     let card: AnswerCard
+    /// «Try again» (`nil`) or «Answer with Sonnet» on a failed card.
+    let onAgain: (DetailedModel?) -> Void
     @Environment(\.materialServices) private var services
     @State private var preview: SourceSelection?
     @State private var inspecting = false
@@ -14,7 +16,7 @@ struct AnswerCardView: View {
                 Text(label).font(.caption.bold()).foregroundStyle(Color.zmistAccent)
                 switch card.state {
                 case .failed(let failure):
-                    AnswerFailureText(failure: failure)
+                    AnswerFailureText(failure: failure, kind: card.kind, model: card.model, onAgain: onAgain)
                 case .stopped where card.text.isEmpty:
                     Text("Answer stopped").foregroundStyle(.secondary)
                 default:
@@ -133,6 +135,9 @@ struct SourceChips: View {
 
 struct AnswerFailureText: View {
     let failure: AnswerFailure
+    let kind: AnswerKind
+    let model: ClaudeModel
+    let onAgain: (DetailedModel?) -> Void
 
     var body: some View {
         switch failure {
@@ -151,7 +156,16 @@ struct AnswerFailureText: View {
                 }
             }
         case .claude(.overloaded), .claude(.rateLimited), .claude(.serverError):
-            Text("Claude is busy. Try again in a moment.")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Claude is busy. Try again in a moment.")
+                HStack {
+                    Button("Try again") { onAgain(nil) }.buttonStyle(.link)
+                    if kind == .detailed, model == .opus {
+                        Button("Answer with Sonnet") { onAgain(.sonnet) }.buttonStyle(.link)
+                    }
+                }
+                .foregroundStyle(Color.zmistAccent)
+            }
         case .claude(.unreachable): Text("No internet. Recording continues; answers are off.")
         case .claude(let error): Text("Claude refused the request: \(String(describing: error))")
         case .refused(.haikuTooLarge): Text("The materials are too large for a quick answer. Switch some files to «searched».")
