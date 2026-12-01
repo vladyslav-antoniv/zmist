@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zmist 1.0: повний план</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product plan an engineer reads end to end, with real-looking screens
+   IDEA a product spec sheet: a working screen at the top, then screen-by-screen pages
+   PICTURE a Mac screen split 2:1 — the meeting with a slide, Zmist's narrow panel — stepping through one question
+   COLOUR white / night #16191c ground, steel #d5dbe0 panels, black ink, alarm red #e8251a for Zmist's own marks
+   TYPE Inter Tight 600 for titles + Inter for text and UI
+   LAYOUT laptop: title, full-width screen, step bar; then screens as mock + steps side by side; phone: everything stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#0b0d0f,#eef1f3);--panel:light-dark(#d5dbe0,#23282d);--soft:light-dark(#eef1f3,#1d2125);--line:light-dark(#c3cad0,#3a4148);--mute:light-dark(#46505a,#a9b2ba);--red:#e8251a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);margin:0 0 12px}
+h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 12px}
+h3{font-size:21px;margin:0 0 8px;line-height:1.2}
+p{margin:0 0 12px;max-width:70ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--soft)}
+.lead{font-size:18px;color:var(--mute);max-width:66ch}
+.note{font-size:13px;color:var(--mute)}
+nav.scroll{display:flex;gap:6px 18px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);font-size:15px;white-space:nowrap}
+nav.scroll a{text-decoration:none;font-weight:500;padding:8px 0;flex:none}
+nav.scroll a:hover{color:var(--red)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{aspect-ratio:16/10;container-type:inline-size;border:6px solid #0b0d0f;border-radius:14px;overflow:hidden;background:#0b0d0f;margin-top:22px}
+.scr{height:100%;display:flex;flex-direction:column;font-size:1.3cqw;font-family:Inter,system-ui,sans-serif;color:#111}
+.menubar{display:flex;gap:1.2em;padding:.25em 1em;background:#e9ecef;font-size:.85em}
+.menubar .r{margin-left:auto}
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:68fr 32fr}
+.meet{background:#202124;position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:.8em;padding:1.1em}
+.slide{background:#fff;border-radius:.4em;padding:2em 2.2em;display:flex;flex-direction:column;justify-content:center}
+.sl-t{font:600 2.3em/1.1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.sl-s{color:#6b7280;margin:.4em 0 1.6em}
+.dia{display:flex;align-items:center;gap:.5em}
+.dia div{flex:1;border:.15em solid #111;border-radius:.5em;padding:.7em .3em;text-align:center;font-weight:600}
+.dia small{display:block;font-weight:400;color:#6b7280;font-size:.8em}
+.dia i{flex:none;width:1.4em;height:.15em;background:#111;position:relative}
+.dia i::after{content:"";position:absolute;right:-.2em;top:-.3em;border:.38em solid transparent;border-left-color:#111}
+.ppl{display:flex;gap:.6em;justify-content:flex-end}
+.tile{width:9em;aspect-ratio:16/10;background:#3c4043;color:#e8eaed;border-radius:.4em;display:flex;align-items:flex-end;padding:.4em;font-size:.85em}
+.tile.me{outline:.15em solid #9aa0a6}
+.ctl{display:flex;justify-content:center;gap:.8em}
+.ctl i{width:2.4em;height:2.4em;border-radius:50%;background:#3c4043}
+.ctl i.end{background:#d93025;width:3.4em;border-radius:1.2em}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:fl .7s ease-out}
+@keyframes fl{0%{opacity:.9}100%{opacity:0}}
+.crop{position:absolute;inset:.45em;border:.2em dashed var(--red);border-radius:.4em;opacity:0;transition:opacity .3s;pointer-events:none}
+.crop.on{opacity:1}
+.crop span{position:absolute;top:.6em;left:.6em;background:var(--red);color:#fff;font-size:.9em;padding:.2em .6em;border-radius:.3em}
+.alb{background:#fff;display:flex;flex-direction:column;border-left:1px solid #cfd5db;min-height:0}
+.ahd{display:flex;align-items:center;gap:.5em;padding:.6em .8em;border-bottom:1px solid #e3e6ea}
+.ahd span{color:#6b7280;font-size:.85em}
+.pillm{margin-left:auto;font-size:.8em;border:1px solid #e3e6ea;border-radius:1em;padding:.15em .6em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pillm i{display:inline-block;width:.5em;height:.5em;border-radius:50%;background:var(--red);margin-right:.35em}
+.chat{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:.5em .8em}
+.inp{margin:.5em .8em .8em;border:1px solid #cfd5db;border-radius:.6em;padding:.5em .7em;color:#9aa1a9;display:flex;justify-content:space-between;gap:.5em;font-size:.9em}
+.bub{max-width:84%;padding:.5em .7em;border-radius:.9em;margin:.22em 0;font-size:.92em;line-height:1.35}
+.bub.me{align-self:flex-end;background:#111;color:#fff;border-bottom-right-radius:.3em}
+.bub.oth{align-self:flex-start;background:#eceff2;color:#111;border-bottom-left-radius:.3em}
+.bub b{display:block;font-size:.8em;color:#6b7280;font-weight:600}
+.bub.typing{font-style:italic;color:#6b7280}
+.card{align-self:stretch;border:1px solid #e3e6ea;border-radius:.8em;padding:.55em .75em;margin:.3em 0;background:#fff;color:#111;font-size:.92em;line-height:1.35}
+.card .h{font-size:.8em;color:var(--red);font-weight:600;margin-bottom:.25em}
+.card ul{margin:.2em 0;padding-left:1.1em}
+.card .src{font-size:.8em;color:#6b7280;margin-top:.35em}
+.shot{align-self:flex-end;width:56%;border-radius:.6em;overflow:hidden;border:1px solid #cfd5db;background:#202124;margin:.22em 0}
+.shot .mini{aspect-ratio:16/10;display:grid;place-items:center}
+.shot .mini div{background:#fff;width:76%;height:66%;border-radius:.2em}
+.shot small{display:block;background:#111;color:#fff;font-size:.75em;padding:.25em .5em}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:start;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.nav2 button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav2{display:flex;gap:6px}
+.nav2 button.next{background:var(--red);border-color:var(--red);color:#fff}
+.cap{grid-column:1/-1;background:var(--panel);border-radius:10px;padding:14px 18px}
+.cap h3{margin-bottom:4px}
+.cap p{margin:0}
+.dec{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:10px;margin-top:16px}
+.dec div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.dec b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:17px}
+.dec span{font-size:14px;color:var(--mute)}
+.sc{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:36px;align-items:start;padding-block:30px;border-top:1px solid var(--line)}
+.sc:first-of-type{border-top:0}
+.sc ol{margin:0;padding-left:1.2em}
+.sc li{margin-bottom:8px}
+.pane{container-type:inline-size;width:100%}
+.pn{font-size:3.6cqw;font-family:Inter,system-ui,sans-serif;background:#fff;color:#111;border:1px solid #c9d0d6;border-radius:.9em;overflow:hidden}
+.pn .tb{display:flex;align-items:center;gap:.4em;padding:.6em .8em;border-bottom:1px solid #e3e6ea;background:#f6f7f8;font-weight:600}
+.pn .tb i{width:.7em;height:.7em;border-radius:50%;background:#d0d5da;flex:none}
+.pn .tb>span{margin-left:auto;font-weight:500;color:#6b7280;font-size:.85em}
+.pb{padding:.4em .9em .9em}
+.pb .chat{padding:0;justify-content:flex-start}
+.lab{font-size:.8em;color:#6b7280;margin:.9em 0 .35em;font-weight:500}
+.rw{display:flex;justify-content:space-between;gap:.6em;align-items:center;padding:.5em .7em;border:1px solid #e3e6ea;border-radius:.6em;margin-bottom:.4em}
+.rw small{display:block;color:#6b7280;font-size:.8em}
+.ok{color:#16803c;font-weight:600;white-space:nowrap}
+.fl{border:1px solid #cfd5db;border-radius:.5em;padding:.45em .6em;background:#fff;margin-bottom:.3em}
+.fl.ph{color:#9aa1a9}
+.lnk{color:var(--red);font-size:.85em;font-weight:500}
+.act{display:flex;gap:.5em;justify-content:flex-end;margin-top:.9em}
+.b2{display:inline-block;background:#111;color:#fff;border-radius:.5em;padding:.45em .9em;font-weight:600;white-space:nowrap}
+.b2.gh{background:#fff;color:#111;border:1px solid #cfd5db}
+.b2.wide{display:block;text-align:center;margin-bottom:.4em}
+.sg{display:flex;border:1px solid #cfd5db;border-radius:.5em;overflow:hidden;font-size:.9em}
+.sg span{flex:1;text-align:center;padding:.35em .6em;white-space:nowrap}
+.sg .on{background:#111;color:#fff}
+.tg{width:2.3em;height:1.3em;border-radius:1em;background:#cfd5db;position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:.15em;left:.15em;width:1em;height:1em;border-radius:50%;background:#fff}
+.tg.on{background:var(--red)}
+.tg.on::after{left:1.15em}
+.mt{height:.5em;background:#e9ecef;border-radius:.3em;overflow:hidden;margin:.3em 0}
+.mt div{height:100%;background:#111}
+.rec{display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff;border-radius:.7em;padding:.8em 1em;font-weight:600;font-size:1.1em}
+.rec i{display:inline-block;width:.7em;height:.7em;border-radius:50%;background:var(--red);margin-right:.5em}
+.dot{white-space:nowrap;font-weight:500}
+.dot::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#16a34a;margin-right:.35em}
+.ms{display:grid;grid-template-columns:68fr 32fr;aspect-ratio:16/10;border-radius:.5em;overflow:hidden;border:1px solid #cfd5db;margin-top:.5em}
+.ms-m{background:#202124;position:relative;display:grid;place-items:center;outline:.18em dashed var(--red);outline-offset:-.3em}
+.ms-m div{background:#fff;width:70%;height:55%;border-radius:.2em}
+.ms-a{position:relative;background:repeating-linear-gradient(45deg,#f3f4f6 0 .5em,#e2e5e9 .5em 1em)}
+.ms span{position:absolute;bottom:.4em;left:.4em;right:.4em;font-size:.68em;background:var(--red);color:#fff;padding:.1em .4em;border-radius:.3em}
+.ms-a span{background:#6b7280}
+.chp{display:flex;flex-wrap:wrap;gap:.35em}
+.chp span{border:1px solid #cfd5db;border-radius:1em;padding:.2em .75em;font-size:.9em}
+.empty{border:1.5px dashed #cfd5db;border-radius:.8em;padding:1em;text-align:center;color:#6b7280;font-size:.92em}
+.hint{font-size:.78em;color:#6b7280;margin:-.1em 0 .5em .2em}
+.kb{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.dlg{align-self:stretch;border:1px solid #cfd5db;border-radius:.8em;padding:.7em;margin:.4em 0;background:#fff}
+.note2{font-size:.85em;color:#6b7280;margin:.2em 0 .4em}
+.opt2{display:flex;align-items:center;gap:.5em;padding:.45em .5em;border-radius:.5em;font-size:.95em}
+.opt2.on{background:#f1f3f5}
+.opt2 i{width:.95em;height:.95em;border-radius:50%;border:.15em solid #9aa1a9;flex:none}
+.opt2.on i{border:.32em solid var(--red)}
+.sp{display:flex;align-items:center;gap:.7em;padding:.5em .6em;border:1px solid #e3e6ea;border-radius:.7em;margin-bottom:.4em}
+.sp>div{flex:1}
+.sp small{display:block;color:#6b7280;font-size:.8em}
+.ic{width:2.1em;height:2.1em;border-radius:.55em;background:#111;color:#fff;display:grid;place-items:center;flex:none}
+.ic svg{width:1.2em;height:1.2em}
+.ic.r{background:var(--red)}
+.ic.g{background:#e9ecef;color:#46505a}
+.ic.on{outline:.15em solid var(--red);outline-offset:.12em}
+.ic.plus{background:#f3f4f6;color:#111;font-weight:600}
+.sp.add{border-style:dashed;color:#6b7280}
+.gear{width:2.2em;height:2.2em;display:grid;place-items:center;border-radius:.5em;color:#6b7280;background:#f3f4f6;flex:none}
+.gear svg{width:1.2em;height:1.2em}
+.icons{display:flex;gap:.45em;flex-wrap:wrap}
+.fcard{align-self:flex-end;display:flex;gap:.55em;align-items:center;border:1px solid #cfd5db;border-radius:.7em;padding:.45em .7em;background:#fff;font-size:.92em;margin:.22em 0}
+.fcard i{width:1.5em;height:1.9em;border-radius:.2em;background:var(--red);flex:none}
+.fcard small{display:block;color:#6b7280;font-size:.8em}
+.lim{align-self:stretch;border:.12em solid var(--red);border-radius:.8em;padding:.7em .8em;background:#fff;margin:.4em 0}
+.lim b{display:block;margin-bottom:.25em}
+.lim p{margin:0 0 .6em;font-size:.88em;color:#374151;max-width:none}
+.b2.red{background:var(--red)}
+.road.hood li{grid-template-columns:200px minmax(0,1fr)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.flow div{background:var(--panel);border-radius:10px;padding:12px 14px}
+.flow b{display:block;font-family:"Inter Tight",Inter,sans-serif;font-size:17px}
+.flow span{font-size:14px;color:var(--mute)}
+.layers{display:grid;grid-template-columns:5fr 2fr 4fr;margin-top:12px;border-radius:10px;overflow:hidden}
+.layers div{padding:12px 14px;min-height:84px}
+.layers b{display:block;font-family:"Inter Tight",Inter,sans-serif}
+.layers span{font-size:14px}
+.layers .l1{background:var(--ink);color:var(--bg)}
+.layers .l2{background:color-mix(in srgb,var(--ink) 55%,var(--bg));color:var(--bg)}
+.layers .l3{background:var(--red);color:#fff}
+@media(max-width:720px){.flow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.layers{grid-template-columns:minmax(0,1fr)}.road.hood li{grid-template-columns:minmax(0,1fr)}}
+.sys{align-self:center;font-size:.8em;color:#6b7280;background:#f3f4f6;border-radius:1em;padding:.25em .8em;margin:.3em 0;text-align:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Inter Tight",Inter,sans-serif;font-size:16px}
+td.k{white-space:nowrap;font-weight:600}
+.arch{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.3fr) 40px minmax(0,1fr);align-items:stretch;margin-top:18px}
+.col{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.col.core{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.col h3{font-size:18px}
+.col div{padding:8px 0;border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);font-size:15px}
+.col small{display:block;opacity:.7;font-size:13px}
+.arr{display:grid;place-items:center;font-size:26px;color:var(--red);font-weight:600}
+.road{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:0}
+.road li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.road b{font-family:"Inter Tight",Inter,sans-serif;font-size:18px}
+.road li:last-child b{color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+ul.pl{padding-left:1.1em;margin:0}
+ul.pl li{margin-bottom:8px}
+@media(min-width:1100px){.demo{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:24px;align-items:start}.demo .steps{grid-template-columns:minmax(0,1fr);margin-top:22px}.demo .chips{flex-direction:column}.demo .chips button{text-align:left}}
+@media(max-width:900px){.sc{grid-template-columns:minmax(0,1fr)}.pane{max-width:400px}.arch{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg);height:36px}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.road li{grid-template-columns:minmax(0,1fr);gap:4px}table{font-size:13px}th,td{padding:6px 4px}.stackt thead{display:none}.stackt tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stackt td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stackt td::before{content:attr(data-l);color:var(--mute);font-weight:500;text-align:left}}
+@media(prefers-reduced-motion:reduce){.flash.go{animation:none}.crop{transition:none}}
+
+.badge{display:inline-block;background:var(--red);color:#fff;border-radius:6px;padding:2px 10px;font:600 14px Inter,sans-serif;margin-bottom:8px}
+.warn{align-self:stretch;border:1px solid #e0b400;background:#fff8db;border-radius:.8em;padding:.6em .75em;margin:.35em 0;font-size:.9em;color:#111}
+.warn b{display:block}
+.warn .lnk{display:block;margin-top:.3em}
+.err{color:var(--red);font-weight:600;white-space:nowrap}
+.fbar{display:flex;align-items:center;gap:.6em;background:#111;color:#fff;border-radius:.9em;padding:.6em .8em;font-size:.9em;margin-bottom:.5em}
+.fbar small{color:#b8bfc6;display:block}
+.fbar .k2{margin-left:auto;display:flex;gap:.3em;flex:none}
+.fbar .k2 span{border:1px solid #555;border-radius:.4em;padding:.1em .4em;font-size:.85em;white-space:nowrap}
+.menu div{display:flex;justify-content:space-between;gap:1em;padding:.4em .6em;border-radius:.4em}
+.menu div.on{background:#f1f3f5;font-weight:600}
+.menu div span{color:#6b7280}
+.menu hr{border:0;border-top:1px solid #e3e6ea;margin:.3em 0}
+.ta{border:1px solid #cfd5db;border-radius:.5em;padding:.5em .6em;height:7.5em;overflow:hidden;color:#374151;font-size:.9em;line-height:1.4}
+.scen{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:14px}
+.scen h3{margin-bottom:4px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.facts div{background:var(--panel);border-radius:10px;padding:12px 14px}
+.facts b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.facts span{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;font-size:17px;line-height:1.25;display:block}
+.facts small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.pick{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scen ol{margin:0;padding-left:1.3em}
+.scen li{margin-bottom:8px;max-width:80ch}
+.bud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.bud div{border-radius:10px;padding:14px 16px;background:var(--bg);border:1px solid var(--line)}
+.bud div b{font-family:"Inter Tight",Inter,sans-serif;font-size:19px;display:block}
+.bud div i{font-style:normal;font-size:13px;color:var(--mute);display:block;margin-bottom:6px}
+.bud div span{font-size:15px}
+.n{display:inline-grid;place-items:center;width:1.45em;height:1.45em;border-radius:50%;background:var(--red);color:#fff;font:600 .72em/1 Inter,sans-serif;vertical-align:.1em;margin:0 .15em;flex:none}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.toc a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--bg)}
+.toc a:hover{border-color:var(--red);color:var(--red)}
+.bud.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.views{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.views>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.views>div>i{font-style:normal;font-size:13px;color:var(--mute)}
+.views pre,.ta.mono{font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:0;overflow-wrap:anywhere}
+.ta.mono{white-space:normal;font-size:.8em}
+.pg{background:#fff;color:#111;border:1px solid #cfd5db;border-radius:.4em;padding:.8em;font-size:.82em;line-height:1.4}
+.views .pg{font-size:12px}
+.pg p{margin:0 0 .5em;max-width:none}
+.pg p:first-child{font-weight:600}
+.pg mark{background:#ffe566;color:#111}
+.dia.mini2{font-size:10px;gap:.3em}
+.dia.mini2 div{padding:.4em .1em;border-width:1.5px}
+.dia.mini2 i{width:.9em;height:1.5px}
+.dia.mini2 i::after{display:none}
+.code{background:#0b0d0f;color:#eef1f3;border-radius:10px;padding:14px 16px;font:13px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre;margin:0}
+.sc .note{margin-top:10px}
+@media(max-width:1100px){.views{grid-template-columns:repeat(2,minmax(0,1fr))}.bud.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.views{grid-template-columns:minmax(0,1fr)}.bud.four{grid-template-columns:minmax(0,1fr)}}
+.src li{margin-bottom:4px;font-size:14px;overflow-wrap:anywhere}
+h3.sub{margin-top:34px}
+@media(max-width:900px){.facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bud{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Zmist 1.0 — повний план застосунку</h1>
+<p class="lead">Нативний застосунок для macOS: зустріч у Meet, Zoom, Teams чи Slack займає більшу частину екрана, Zmist — вузьку панель збоку. Він слухає розмову, знімає екран і підказує відповіді за твоїми файлами. Нижче — усі екрани, усі випадки, повний розбір роботи з файлами, ринок і технології. Спершу натискай «Далі», щоб пройти один момент захисту крок за кроком.</p>
+<div class="demo">
+<div class="screen" role="img" aria-label="Екран Mac: зустріч з презентацією ліворуч, панель Zmist праворуч">
+<div class="scr">
+<div class="menubar"><b>Zmist</b><span>Файл</span><span>Правка</span><span>Вигляд</span><span class="r">Пн 30 лист. 10:24</span></div>
+<div class="tiles">
+<div class="meet">
+<div class="slide"><div class="sl-t">Метеостанція на STM32</div><div class="sl-s">Слайд 4 · Апаратна частина</div>
+<div class="dia"><div>BME280<small>датчик</small></div><i></i><div>STM32<small>обробка</small></div><i></i><div>ESP32<small>Wi-Fi</small></div><i></i><div>Сервер<small>графіки</small></div></div></div>
+<div class="ppl"><div class="tile">Викладач</div><div class="tile">Олена К.</div><div class="tile me">Ти</div></div>
+<div class="ctl"><i></i><i></i><i class="end"></i><i></i></div>
+<div class="flash" id="flash"></div>
+<div class="crop" id="crop"><span>⌘⇧L / ⌃⌥S · увесь екран без панелі Zmist</span></div>
+</div>
+<div class="alb">
+<div class="ahd"><b>Навчання</b><span>Захист курсової</span><span class="pillm"><i></i>12:40 · $0,31</span></div>
+<div class="chat" id="chat"></div>
+<div class="inp"><span>Написати Zmist…</span><span>Enter · ⌘Enter</span></div>
+</div>
+</div>
+</div>
+</div>
+<div class="steps">
+<div class="chips" id="chips" role="group" aria-label="Кроки демонстрації"></div>
+<div class="nav2"><button type="button" id="prev">Назад</button><button type="button" class="next" id="next">Далі</button></div>
+<div class="cap" aria-live="polite"><h3 id="capt"></h3><p id="capd"></p></div>
+</div>
+</div>
+<p class="note" style="margin-top:10px">Розмова, слайд і файли на ілюстраціях — приклад.</p>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Розділи"><a href="#verdict">Що змінилося</a><a href="#func">Функції</a><a href="#screens">Екрани</a><a href="#cases">Усі випадки</a><a href="#files">Ядро: файли</a><a href="#tokens">Токени</a><a href="#market">Ринок</a><a href="#tech">Технології</a><a href="#backend">Ядро</a><a href="#keys">Клавіші</a><a href="#safe">Безпека</a><a href="#road">Етапи</a><a href="#open">Ще вирішити</a></nav>
+
+<section class="band alt" id="verdict"><div class="wrap">
+<h2>Що я змінив після дослідження</h2>
+<p class="lead">Основа плану правильна: Swift, Soniox, Claude, дві швидкості відповіді. Але дев'ять речей варто зробити інакше — вони роблять застосунок простішим, дешевшим або чеснішим.</p>
+<div class="dec">
+<div><b>1. Звук — через Core Audio taps</b><span>Було: ScreenCaptureKit. Apple сама радить taps, коли потрібен лише звук. Вистачає дозволу на системний звук; запис екрана просимо тільки при першому знімку.</span></div>
+<div><b>2. Soniox лишається, але з підказками</b><span>Він найдешевший і знає українську. Нове: назви й терміни з простору передаються в Soniox як контекст, тож «STM32» чи прізвища пишуться правильно.</span></div>
+<div><b>3. Відповідь завжди з оригіналу</b><span>Конспекту, з якого відповідають, більше немає. Замість нього — карта: зміст файлу, який лише показує, на якій сторінці шукати. Модель пише відповідь зі справжніх сторінок.</span></div>
+<div><b>4. На дорогій моделі кешу немає</b><span>Запис у кеш Opus — $8 за мільйон токенів. Тому Opus чи Sonnet отримує ≈8 відібраних оригінальних сторінок і коштує ≈8 центів за відповідь, однаково першу й десяту. Кеш лишився тільки на Haiku.</span></div>
+<div><b>5. Картинки — лише де вони щось несуть</b><span>Сторінка суцільного тексту йде текстом. Картинкою йдуть тільки слайди, схеми, скани й фото. Це в рази менше токенів без втрати точності.</span></div>
+<div><b>6. Haiku один раз описує кожну схему</b><span>Близько 1 цента за 40 слайдів. Після цього швидка відповідь «знає», що намальовано, хоча самих картинок не бачить.</span></div>
+<div><b>7. PPTX і DOCX не перемальовуємо</b><span>Без Office точно відтворити слайд неможливо. Беремо текст, нотатки й вбудовані картинки; потрібен точний вигляд — Zmist радить експорт у PDF.</span></div>
+<div><b>8. Без «невидимого режиму»</b><span>Багато конкурентів обіцяють ховатися від показу екрана. На нових macOS публічного способу немає, тож ми цього не обіцяємо, а радимо ділитися вікном.</span></div>
+<div><b>9. Нічого не генерується без клавіші</b><span>Передгенерація вимкнена; з довгої розмови в запит ідуть останні хвилини й стислий підсумок ранішого.</span></div>
+</div>
+</div></section>
+
+<section class="band" id="func"><div class="wrap">
+<h2>Що вміє Zmist</h2>
+<div class="dec">
+<div><b>Слухає</b><span>Мікрофон — це ти, звук Meet, Zoom, Teams і Slack — співрозмовник. Текст з'являється наживо як чат: ти справа, інші зліва.</span></div>
+<div><b>Відповідає швидко</b><span>⌘M або ⌃⌥A: одне-два речення за ~1 секунду, які можна одразу сказати вголос.</span></div>
+<div><b>Відповідає детально</b><span>⌘⇧J або ⌃⌥D: тези з фактами за 5–10 секунд і посиланням на сторінку чи слайд.</span></div>
+<div><b>Бачить екран</b><span>Знімок усього екрана без своєї панелі або виділеної області; картинку можна й просто вставити.</span></div>
+<div><b>Знає твої матеріали</b><span>Простори з описом, «Про мене», файлами й текстом. Файл можна кинути в чат прямо посеред дзвінка.</span></div>
+<div><b>Відповідає на текст</b><span>Написав питання в полі: Enter — швидко, ⌘Enter — детально. Працює і без дзвінка.</span></div>
+<div><b>Рахує гроші</b><span>Лічильник у чаті, розбивка витрат, денний ліміт із плашкою «Збільшити вдвічі?».</span></div>
+<div><b>Зберігає</b><span>Історія розмов з пошуком, підсумок після дзвінка, копіювання й JSON.</span></div>
+<div><b>Робочі сервіси</b><span>Jira, Confluence й Figma через MCP — лише читання, вмикаються окремо для простору.</span></div>
+<div><b>Чого не робить</b><span>Не зберігає звук, не розрізняє людей між собою, не відповідає сам без клавіші, не ховається від показу екрана.</span></div>
+</div>
+</div></section>
+
+<section class="band alt" id="screens"><div class="wrap">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-case" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V5h6v2M3 12h18" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><g fill="currentColor"><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(45 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(90 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(135 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(180 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(225 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(270 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="5.6" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+</defs></svg>
+<h2>Усі екрани</h2>
+<p>Сімнадцять екранів у тому порядку, в якому їх бачить людина: перший запуск, простори, розмова, проблеми, підсумок, налаштування. Ще десять екранів про матеріали й джерела — у розділі <a href="#files">«Ядро: файли»</a>, з поясненням кожної кнопки.</p>
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Ласкаво просимо<span>крок 2 з 3</span></div><div class="pb">
+<div class="lab">Дозволи</div>
+<div class="rw">Мікрофон<span class="ok">✓ Дозволено</span></div>
+<div class="rw">Звук інших програм<span class="ok">✓ Дозволено</span></div>
+<div class="lab">Claude API</div><div class="fl">sk-ant-••••••••••••••••3f9a</div><div class="rw" style="border:0;padding:0 .1em"><span class="lnk">Як отримати ключ →</span><span class="ok">✓ Працює</span></div>
+<div class="lab">Soniox API</div><div class="fl ph">Вставте ключ (⌘V)</div><div class="rw" style="border:0;padding:0 .1em"><span class="lnk">Як отримати ключ →</span><span class="b2 gh">Перевірити</span></div>
+<div class="act"><span class="b2 gh">Назад</span><span class="b2">Далі</span></div>
+</div></div></div>
+<div><h3>Перший запуск</h3><p>Майстер на три кроки відкривається один раз.</p><ol>
+<li><b>Два дозволи:</b> мікрофон і «Запис системного звуку». Дозвіл на запис екрана Zmist попросить пізніше — у момент першого знімка, щоб не лякати зайвими вікнами на старті.</li>
+<li><b>Два ключі</b> — Claude API і Soniox API — з кнопкою «Перевірити» та інструкцією «Як отримати ключ». Зберігаються в Keychain.</li>
+<li><b>Перший простір.</b> До цього просторів немає взагалі, тож Zmist пропонує створити перший із шаблону.</li></ol></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Ласкаво просимо<span>крок 1 з 3</span></div><div class="pb">
+<div class="lab">Дозволи</div>
+<div class="rw">Мікрофон<span class="ok">✓ Дозволено</span></div>
+<div class="rw"><div>Звук інших програм<small>без нього Zmist не чує співрозмовника</small></div><span class="err">Немає</span></div>
+<div class="warn"><b>macOS не дав доступу до звуку</b>Відкрий Системні налаштування → Приватність і безпека → Запис екрана й системного звуку та ввімкни «Zmist».<span class="lnk">Відкрити налаштування →</span></div>
+<div class="act"><span class="b2 gh">Перевірити ще раз</span><span class="b2" style="opacity:.4">Далі</span></div>
+</div></div></div>
+<div><h3>Якщо дозволу немає</h3><ol>
+<li>Zmist не пускає далі, поки не чує співрозмовника: інакше перший же дзвінок буде порожнім.</li>
+<li>Кнопка веде одразу в потрібний розділ Системних налаштувань.</li>
+<li>Той самий екран з'являється пізніше, якщо дозвіл хтось вимкнув: Zmist перевіряє його перед кожним записом.</li></ol></div>
+</div>
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Zmist<span>⌘K</span></div><div class="pb">
+<div class="lab">Простори</div>
+<div class="sp"><span class="ic"><svg><use href="#i-book"/></svg></span><div>Навчання<small>3 файли · 12 розмов</small></div><span class="gear"><svg><use href="#i-gear"/></svg></span></div>
+<div class="sp"><span class="ic r"><svg><use href="#i-case"/></svg></span><div>Робота<small>Jira, Figma · 31 розмова</small></div><span class="gear"><svg><use href="#i-gear"/></svg></span></div>
+<div class="sp"><span class="ic g"><svg><use href="#i-chat"/></svg></span><div>Англійська<small>1 файл · 4 розмови</small></div><span class="gear"><svg><use href="#i-gear"/></svg></span></div>
+<div class="sp add"><span class="ic plus">+</span><div>Новий простір</div></div>
+<div class="lab">Коли просторів ще немає</div>
+<div class="empty">Створи перший простір: опиши, що в нього входить, і додай файли або текст<div class="chp" style="justify-content:center;margin-top:.6em"><span>Навчання</span><span>Робота</span><span>Порожній</span></div></div>
+</div></div></div>
+<div><h3>Простори — головний екран</h3><p>Простір — як проєкт у Claude: окрема «кімната» зі своїм описом, даними про тебе, файлами й налаштуваннями.</p><ol>
+<li><b>Натиснув на простір — одразу нова розмова</b> з його налаштуваннями й файлами.</li>
+<li><b>Шестерня</b> в кінці рядка відкриває налаштування простору.</li>
+<li><b>Іконку</b> на початку рядка обираєш у налаштуваннях простору.</li>
+<li><b>Спочатку порожньо:</b> Zmist пропонує створити простір із шаблону «Навчання», «Робота» або «Порожній».</li>
+<li><b>Перемикання</b> — ⌘K, навіть посеред дзвінка.</li></ol></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Навчання<span>налаштування</span></div><div class="pb">
+<div class="lab">Іконка</div>
+<div class="icons"><span class="ic on"><svg><use href="#i-book"/></svg></span><span class="ic g"><svg><use href="#i-case"/></svg></span><span class="ic g"><svg><use href="#i-chat"/></svg></span><span class="ic g"><svg><use href="#i-star"/></svg></span><span class="ic g"><svg><use href="#i-code"/></svg></span></div>
+<div class="lab">Що входить у цей простір</div><div class="fl">Пари й захисти: курсові, лабораторні, презентації. Відповідай як студент — коротко й по суті.</div>
+<div class="lab">Про мене тут</div><div class="fl">Студент 3-го курсу, комп'ютерна інженерія; захищаю курсові й лабораторні.</div>
+<div class="lab">Матеріали простору · 47 з 70 тис. · читає повністю</div><div class="mt"><div style="width:67%"></div></div>
+<div class="rw"><div>Методичка з курсового.pdf<small>18 стор. · 38 тис.</small></div><span class="ok">✓</span></div>
+<div class="rw"><div>Вимоги до оформлення.docx<small>9 тис.</small></div><span class="ok">✓</span></div>
+<div class="lab">Відповіді</div>
+<div class="rw">Детальна модель<span class="sg"><span>Opus</span><span class="on">Sonnet</span></span></div>
+<div class="hint">Sonnet 5.5 удвічі дешевший за Opus 5.5: $2 / $10 проти $4 / $20 за мільйон токенів</div>
+<div class="rw">Готувати відповідь заздалегідь<span class="tg on"></span></div>
+<div class="rw">Відповідати на «Zmist…»<span class="tg on"></span></div>
+<div class="rw">«Тільки запис» за замовчуванням<span class="tg"></span></div>
+<div class="rw"><div>Jira і Figma<small>для робочих просторів</small></div><span class="tg"></span></div>
+<div class="act" style="justify-content:space-between"><span class="lnk">Видалити простір</span><span class="b2 gh">Дублювати</span></div>
+</div></div></div>
+<div><h3>Налаштування простору</h3><ol>
+<li><b>Іконка і назва</b> — для головного екрана.</li>
+<li><b>Опис «що сюди входить»</b> працює як інструкція проєкту: Zmist читає його в кожному запиті.</li>
+<li><b>«Про мене тут».</b> У «Навчанні» — університет і курс, у «Роботі» — роль, проєкт і стек. Так дані не змішуються.</li>
+<li><b>Матеріали простору</b> — файли й текст, які бачать усі розмови цього простору.</li>
+<li><b>Модель для детальних відповідей:</b> Opus 5.5 найточніший, Sonnet 5.5 удвічі дешевший.</li>
+<li><b>Поведінка:</b> заготовки, звертання на ім'я, «Тільки запис», Jira і Figma. Унизу — дублювати чи видалити простір; перед видаленням Zmist питає, чи прибрати й історію розмов.</li></ol>
+<p class="note">Пропоновані ліміти: до 50 файлів у просторі, до 100 МБ кожен; опис і «Про мене» — до 4&nbsp;000 символів, бо вони йдуть у кожен запит.</p></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Навчання<span>нова розмова</span></div><div class="pb">
+<div class="lab">Тема</div><div class="fl">Захист курсового: метеостанція на мікроконтролері</div>
+<div class="lab">Додати до цієї розмови</div>
+<div class="rw"><div>Презентація.pptx<small>12 слайдів · 9 тис. · лише ця розмова</small></div><span class="ok">✓</span></div>
+<div class="empty" style="padding:.6em">Перетягни файл або встав текст</div>
+<div class="rw" style="margin-top:.5em"><div>Тільки запис<small>Zmist мовчить, поки не натиснеш ⌘M</small></div><span class="tg"></span></div>
+<div class="rec" style="margin-top:.6em"><span><i></i>Почати запис</span><span>⌘R</span></div>
+<div class="rw" style="margin-top:.6em">Попередні розмови<span>12 ›</span></div>
+</div></div></div>
+<div><h3>Нова розмова</h3><ol>
+<li><b>Тема</b> — наприклад, від викладача.</li>
+<li><b>«Додати до цієї розмови»</b> — файли й текст лише для цієї розмови: сьогоднішня презентація, нова версія записки.</li>
+<li><b>Програму зустрічі обирати не треба.</b> Zmist слухає одразу звук браузерів, Zoom, Microsoft Teams і Slack — тож Meet, Zoom, Teams і Slack працюють без налаштувань.</li>
+<li><b>«Тільки запис»</b> — для коротких зустрічей: Zmist нічого не надсилає сам, але ⌘M працює.</li>
+<li><b>⌘R</b> — старт. Тихий запит прогріває кеш, тож перший ⌘M одразу швидкий.</li>
+<li><b>Попередні розмови</b> простору — внизу.</li></ol></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Захист курсової<span class="pillm" style="margin-left:auto"><i></i>18:05 · $0,27</span></div><div class="pb">
+<div class="chat">
+<div class="bub me">Живлення — від акумулятора, а між вимірюваннями мікроконтролер спить.</div>
+<div class="bub oth"><b>Викладач</b>А скільки він пропрацює без заряджання?</div>
+<div class="card"><div class="h">Швидка · Haiku 5.5 · 0,8 с</div>За розрахунком у записці — кілька місяців: STM32 прокидається лише на вимірювання.<div class="src">Пояснювальна записка.pdf, с. 15</div></div>
+<div class="bub oth typing"><b>Викладач</b>А як ви захищали плату від воло…</div>
+</div>
+<div class="inp" style="margin:.6em 0 0"><span>Написати Zmist…</span><span>Enter · ⌘Enter</span></div>
+</div></div></div>
+<div><h3>Під час дзвінка</h3><ol>
+<li><b>Чат як у месенджері:</b> ти справа, співрозмовник зліва, відповіді Zmist — окремими картками.</li>
+<li><b>Текст наживо:</b> поки людина говорить, її повідомлення «друкується», після паузи фіксується.</li>
+<li><b>Заготовка відповіді.</b> Щойно звучить питання, Zmist у фоні готує відповідь, тож ⌘M показує її майже миттєво.</li>
+<li><b>«Zmist, …»</b> — відповідає сам, без клавіші.</li>
+<li><b>Поле внизу:</b> Enter — швидка відповідь, ⌘Enter — детальна.</li>
+<li><b>Угорі</b> — час і вартість сесії. ⌃⌥F показує плаваючу панель з останньою відповіддю поверх усіх вікон.</li></ol></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Відповіді</div><div class="pb">
+<div class="chat">
+<div class="card"><div class="h">Швидка · Haiku 5.5 · 0,9 с</div>STM32 точніше міряє, довше працює від батареї й має всі потрібні інтерфейси.</div>
+<div class="card"><div class="h">Детальна · Sonnet 5.5 · 5,9 с</div>Вибір STM32 — через три вимоги проєкту:<ul><li>12-бітний АЦП замість 10-бітного — точніші вимірювання.</li><li>Режими низького споживання — довга робота від батареї.</li><li>Апаратні I²C і SPI для BME280 і ESP32.</li></ul><div class="src">Пояснювальна записка.pdf, с. 12, 15 · Презентація, слайд 4</div></div>
+<div class="card"><div class="h">На звертання «Zmist…»</div>Тема курсового — метеостанція на STM32 з передаванням даних через ESP32.</div>
+</div></div></div></div>
+<div><h3>Швидка і детальна відповідь</h3><ol>
+<li><b>⌘M або ⌃⌥A — Haiku 5.5:</b> 1–2 речення, щоб одразу сказати вголос, приблизно за секунду.</li>
+<li><b>⌘⇧J або ⌃⌥D — Opus 5.5 чи Sonnet 5.5</b>, як обрано в налаштуваннях простору: висновок і 3–5 тез з посиланнями на файл і сторінку, за 5–10 с.</li>
+<li><b>Без порожніх секунд:</b> у картці спершу з'являється швидка відповідь, а нижче дописується детальна.</li>
+<li><b>Без вигадок:</b> якщо відповіді в матеріалах немає, Zmist так і каже й позначає, що далі — загальні знання.</li>
+<li><b>⌃⌥E — підсумок:</b> головне, домовленості, відкриті питання. Esc зупиняє відповідь.</li></ol></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Знімок екрана<span>⌘⇧L · ⌃⌥S</span></div><div class="pb">
+<div class="ms"><div class="ms-m"><div></div><span>увійде в знімок</span></div><div class="ms-a"><span>панель вирізається</span></div></div>
+<div class="chat" style="margin-top:.6em">
+<div class="shot"><div class="mini"><div></div></div><small>Знімок · чекає на відповідь</small></div>
+<div class="shot"><div class="mini"><div style="width:50%"></div></div><small>Область · чекає на відповідь</small></div>
+</div>
+</div></div></div>
+<div><h3>Знімок екрана</h3><ol>
+<li><b>⌘⇧L або ⌃⌥S знімає весь екран</b> і автоматично вирізає панель Zmist: модель не читає власний чат, а ти не платиш за зайві пікселі.</li>
+<li><b>⌥⌘L або ⌃⌥X</b> — виділити область. ⌘V або перетягування — будь-яка картинка.</li>
+<li><b>Однаково в Meet, Zoom, Teams і Slack</b>, бо знімається екран, а не вікно конкретної програми.</li>
+<li><b>Знімок лише додається в чат</b> з позначкою «чекає на відповідь». Відповідь — окремою клавішею. Можна зробити кілька знімків поспіль.</li>
+<li><b>Стиснення:</b> до ~1 600 токенів на знімок, а детальна відповідь отримує оригінал.</li></ol></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Захист курсової<span class="pillm" style="margin-left:auto"><i></i>24:31 · $0,40</span></div><div class="pb">
+<div class="chat">
+<div class="bub oth"><b>Викладач</b>Я скинув вам у чат оновлені вимоги, гляньте.</div>
+<div class="fcard"><i></i><div>Вимоги 2026.pdf<small>6 стор. · 11 тис. токенів</small></div></div>
+<div class="sys">Додано до цієї розмови · рівень: оригінали</div>
+<div class="bub oth"><b>Викладач</b>Там новий пункт про розрахунок похибки.</div>
+</div>
+</div></div></div>
+<div><h3>Файл посеред дзвінка</h3><ol>
+<li><b>Перетягни файл у чат або встав ⌘V</b> — і він одразу в цій розмові. Zmist нічого не питає, щоб ти не відволікався від дзвінка.</li>
+<li><b>Обробка йде у фоні</b>, а в чаті видно вагу файлу й режим.</li>
+<li><b>Кеш не ламається:</b> новий файл додається після вже закешованої частини, тож записується лише він.</li>
+<li><b>Після дзвінка</b> файл можна однією кнопкою перенести в простір, щоб його бачили й наступні розмови.</li>
+<li><b>Картинка</b> за замовчуванням стає знімком до відповіді.</li></ol></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Плаваюча панель<span>⌃⌥F</span></div><div class="pb">
+<div class="fbar"><span style="color:#e8251a">●</span><div>18:05 · $0,27<small>Викладач: «А скільки він пропрацює без заряджання?»</small></div></div>
+<div class="fbar" style="align-items:flex-start"><div>За розрахунком у записці — кілька місяців: STM32 прокидається лише на вимірювання.<small>Швидка · 0,8 с · Записка, с. 15</small></div></div>
+<div class="fbar"><div class="k2" style="margin-left:0"><span>⌘M швидка</span><span>⌘⇧J детальна</span><span>⌘⇧L знімок</span></div></div>
+<div class="hint">Панель висить поверх повноекранної презентації; її можна перетягнути в будь-який кут.</div>
+</div></div></div>
+<div><h3>Плаваюча панель</h3><p>Для моменту, коли презентація на весь екран і вузької колонки поруч немає.</p><ol>
+<li>Три рядки: стан запису з останньою реплікою, остання відповідь, підказка клавіш.</li>
+<li>Вмикається ⌃⌥F або сама, коли вікно Zmist перекрите повноекранною програмою.</li>
+<li>Повний чат нікуди не зникає — панель лише показує його кінець.</li>
+<li><b>Чесно про показ екрана:</b> якщо ти ділишся <i>всім</i> екраном, панель і вікно Zmist видно всім. Сховати вікно від запису на нових macOS неможливо, тому ділися вікном або вкладкою, а не екраном.</li></ol></div>
+</div>
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Захист курсової<span><span class="pillm" style="border-color:#e0b400">⚠ 18:05</span></span></div><div class="pb">
+<div class="chat">
+<div class="bub oth"><b>Викладач</b>А скільки він пропрацює без заряджання?</div>
+<div class="warn"><b>Немає інтернету</b>Запис триває. Текст з'явиться, щойно зв'язок повернеться; відповіді поки недоступні.</div>
+<div class="warn"><b>Не чую співрозмовника вже 30 секунд</b>Зустріч іде в браузері, Zoom, Teams чи Slack? Перевір, чи не вимкнено звук.</div>
+<div class="warn"><b>На рахунку Claude закінчилися кошти</b>Розмова записується далі, відповідей не буде.<span class="lnk">Поповнити в консолі Anthropic →</span></div>
+<div class="sys">Відповідь зупинено · Esc</div>
+</div>
+</div></div></div>
+<div><h3>Коли щось пішло не так</h3><p>Правило одне: <b>запис розмови ніколи не зупиняється через помилку відповіді</b>. Плашка з'являється в чаті один раз, каже, що сталося і що робити, і зникає сама, коли проблема минула.</p><ol>
+<li><b>Зв'язок.</b> Звук до 60 секунд тримається в пам'яті й досилається після відновлення.</li>
+<li><b>Тиша.</b> Якщо з каналу співрозмовника 30 секунд нічого не чути, а мікрофон працює — підказка, де шукати причину.</li>
+<li><b>Ключі й гроші.</b> Недійсний ключ або порожній рахунок — пряме посилання туди, де це виправити.</li>
+<li><b>Перевантаження моделі.</b> Один автоматичний повтор; якщо детальна модель недоступна — кнопка «Відповісти Sonnet».</li></ol></div>
+</div>
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Захист курсової<span class="pillm" style="margin-left:auto"><i></i>41:12 · $5,02</span></div><div class="pb">
+<div class="chat">
+<div class="bub oth"><b>Викладач</b>Добре, і останнє питання щодо безпеки даних…</div>
+<div class="lim"><b>Денний ліміт $5 вичерпано</b><p>Якщо збільшити, ліміт на сьогодні стане $10. Якщо ні — запис і текст розмови працюють далі, але Zmist не відповідатиме до завтра.</p><div class="act" style="margin-top:0"><span class="b2 gh">Ні</span><span class="b2 red">Так, збільшити</span></div></div>
+</div>
+</div></div></div>
+<div><h3>Денний ліміт</h3><ol>
+<li><b>Плашка в чаті</b> з'являється один раз, коли витрати за день доходять до ліміту.</li>
+<li><b>«Так, збільшити»</b> — ліміт подвоюється до кінця дня; постійне значення змінюється в налаштуваннях.</li>
+<li><b>«Ні»</b> — Zmist перестає відповідати до завтра, але розмова й далі записується (розпізнавання коштує ≈ $0,12 за годину).</li>
+<li><b>Попередження на 80%</b> — лише лічильник угорі стає червоним, без плашки.</li>
+<li><b>Рахує сам Zmist</b> з usage кожної відповіді. Як запасний запобіжник можна поставити місячний ліміт і в кабінетах Anthropic та Soniox.</li></ol></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Сесія завершена<span>47 хв · $0,62</span></div><div class="pb">
+<div class="chat"><div class="card"><div class="h">Підсумок</div><ul><li>Захист пройшов: 6 питань, на всі є відповіді.</li><li>Викладач просив додати розрахунок похибки.</li><li>Відкрите питання: захист плати від вологи.</li></ul></div></div>
+<div style="margin-top:.6em"><span class="b2 wide">Копіювати розмову</span><span class="b2 gh wide">Копіювати з відповідями Zmist</span></div>
+<div class="lab">Файли цієї розмови</div>
+<div class="rw"><div>Вимоги 2026.pdf<small>6 стор.</small></div><span class="b2 gh">У простір</span></div>
+</div></div></div>
+<div><h3>Після дзвінка</h3><ol>
+<li><b>Підсумок</b> з'являється сам.</li>
+<li><b>Дві кнопки:</b> «Копіювати розмову» — лише ти й співрозмовник; «з відповідями Zmist» — ще й його картки та твої питання до нього. Копіюється JSON, готовий до вставки в інший чат.</li>
+<li><b>Файли цієї розмови</b> можна перенести в простір, щоб їх бачили наступні розмови.</li>
+<li><b>Деталі вартості</b> — по кліку на суму вгорі. Зберегти JSON у файл — ⌘E.</li></ol>
+<p class="note">Раніше тут був перемикач «Повний / Один на один». Тепер формат обирається один раз у налаштуваннях: «Простий» — хто сказав і текст; «Повний» — ще час кожної репліки, імена й модель відповіді.</p></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Навчання · розмови<span>⌘F</span></div><div class="pb">
+<div class="fl ph">Пошук у розмовах…</div>
+<div class="rw"><div>Захист курсової<small>30 лист. · 47 хв · 28 відповідей · $0,68</small></div><span>›</span></div>
+<div class="rw"><div>Консультація з керівником<small>24 лист. · 22 хв · 5 відповідей · $0,21</small></div><span>›</span></div>
+<div class="rw"><div>Лекція: АЦП і таймери<small>19 лист. · 1 год 31 хв · лише запис · $0,26</small></div><span>›</span></div>
+<div class="lab">Дії з розмовою</div>
+<div class="chp"><span>Продовжити</span><span>Копіювати</span><span>JSON</span><span>Видалити</span></div>
+</div></div></div>
+<div><h3>Історія розмов</h3><ol>
+<li>Усі розмови простору з датою, тривалістю й вартістю. Відкривається з екрана нової розмови.</li>
+<li><b>Пошук</b> шукає за словами в репліках і відповідях — локально, по тій самій базі, без запитів у хмару.</li>
+<li><b>Продовжити</b> — нова розмова з тим самим заголовком і матеріалами; стара не змінюється.</li>
+<li><b>Видалити</b> прибирає розмову разом з її знімками й файлами, які не перенесені в простір.</li></ol></div>
+</div>
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Витрати · ця розмова<span>$0,68</span></div><div class="pb">
+<div class="rw"><div>Розпізнавання мови<small>47 хв · два канали</small></div><span>$0,14</span></div>
+<div class="rw"><div>Швидкі відповіді<small>22 × Haiku 5.5</small></div><span>$0,03</span></div>
+<div class="rw"><div>Детальні відповіді<small>6 × Opus 5.5 · ≈8 центів кожна</small></div><span>$0,49</span></div>
+<div class="rw"><div>Підготовка файлів<small>описи слайдів і карти · один раз</small></div><span>$0,02</span></div>
+<div class="lab">Сьогодні</div>
+<div class="rw" style="border:0;padding:0 .1em"><span>$1,95 з $5,00</span><span>39%</span></div>
+<div class="mt"><div style="width:39%"></div></div>
+</div></div></div>
+<div><h3>Витрати</h3><p>Відкривається кліком на лічильник угорі чату.</p><ol>
+<li>Чотири рядки — чотири речі, за які ти платиш: розпізнавання, швидкі, детальні, підготовка файлів.</li>
+<li>Цифри не оцінюються, а беруться з фактичного usage, який Claude повертає в кінці кожної відповіді. Додаткових запитів для підрахунку немає.</li>
+<li>Клік на рядок розкриває його по відповідях: кожна зі своєю ціною й кнопкою «Як зібрано».</li>
+<li>Унизу — денна шкала; на 80% лічильник у чаті червоніє, на 100% з'являється плашка ліміту.</li></ol></div>
+</div>
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Рядок меню<span>● 18:05</span></div><div class="pb">
+<div class="menu">
+<div class="on">● Іде запис<span>18:05 · $0,27</span></div>
+<div>Зупинити запис<span>⌘R</span></div>
+<hr>
+<div>Показати Zmist<span></span></div>
+<div>Плаваюча панель<span>⌃⌥F</span></div>
+<div>Знімок екрана<span>⌘⇧L</span></div>
+<hr>
+<div>Налаштування…<span>⌘,</span></div>
+<div>Перевірити оновлення<span></span></div>
+<div>Вийти<span>⌘Q</span></div>
+</div>
+</div></div></div>
+<div><h3>Іконка в рядку меню</h3><ol>
+<li>Червона крапка в рядку меню — єдиний завжди видимий знак, що запис іде. Закрив вікно — запис триває, і тут його видно.</li>
+<li>Тут же найшвидший шлях зупинити запис, якщо вікно Zmist десь загубилося.</li>
+<li>Оновлення ніколи не перезапускає застосунок під час запису — лише після.</li></ol></div>
+</div>
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Налаштування</div><div class="pb">
+<div class="lab">Ключі API</div>
+<div class="rw">Claude API<span class="ok">✓ Працює</span></div>
+<div class="rw">Soniox API<span class="ok">✓ Працює</span></div>
+<div class="lab">Гарячі клавіші</div>
+<div class="sg"><span class="on">Обидві руки</span><span>Права</span><span>Ліва</span></div>
+<div class="rw" style="margin-top:.5em">Швидка відповідь<span class="kb">⌘M · ⌃⌥A</span></div>
+<div class="rw">Детальна відповідь<span class="kb">⌘⇧J · ⌃⌥D</span></div>
+<div class="rw">Знімок екрана<span class="kb">⌘⇧L · ⌃⌥S</span></div>
+<div class="lab">Витрати</div>
+<div class="rw">Денний ліміт<b>$5</b></div>
+<div class="lab">Експорт</div>
+<div class="rw">Формат JSON<span class="sg"><span class="on">Простий</span><span>Повний</span></span></div>
+<div class="lab">Приватність</div>
+<div class="rw">Зберігати історію розмов<span class="tg on"></span></div>
+</div></div></div>
+<div><h3>Загальні налаштування</h3><p>Тут лише те, що спільне для всіх просторів.</p><ol>
+<li><b>Ключі API:</b> два поля, Keychain, «Перевірити».</li>
+<li><b>Гарячі клавіші:</b> обидві руки, лише права чи лише ліва. Будь-яку клавішу можна змінити.</li>
+<li><b>Денний ліміт</b> — сума, після якої в розмові з'являється плашка.</li>
+<li><b>Формат JSON</b> для кнопок копіювання.</li>
+<li><b>Приватність:</b> зберігати історію чи ні, видалити все.</li></ol></div>
+</div>
+
+</div></section>
+
+<section class="band" id="cases"><div class="wrap">
+<h2>Усі випадки</h2>
+<p>Що бачить людина і що робить Zmist у кожній нетиповій ситуації.</p>
+<div class="scroll"><table class="stackt" id="caset"></table></div>
+</div></section>
+
+<section class="band alt" id="files"><div class="wrap">
+<h2>Ядро: файли від завантаження до відповіді</h2>
+<p class="lead">Це фундамент застосунку. Якщо зробити його неправильно, відповіді будуть або неточні, або дорогі. Нижче — кожне рішення, кожен екран і кожна кнопка, з поясненням, чому саме так і що ще я розглядав.</p>
+<nav class="toc" aria-label="Зміст розділу"><a href="#f-rules">Правила</a><a href="#f-made">Що робиться з файлу</a><a href="#f-path">Шлях файлу</a><a href="#f-ui">Екрани матеріалів</a><a href="#f-quick">Швидка відповідь</a><a href="#f-deep">Детальна відповідь</a><a href="#f-cache">Кеш і гроші</a><a href="#f-mid">Файл посеред дзвінка</a><a href="#f-scen">Сценарії</a><a href="#f-why">Рішення й альтернативи</a><a href="#f-others">Як роблять інші</a><a href="#f-impl">Для реалізації</a></nav>
+
+<h3 class="sub" id="f-rules">Чотири правила ядра</h3>
+<div class="bud four">
+<div><i>Правило 1</i><b>Відповідь — лише з оригіналу</b><span>Модель пише відповідь, дивлячись на справжній текст сторінки й справжню картинку. Усе похідне — карта, описи, вектори — існує тільки для того, щоб <em>знайти</em> потрібну сторінку. Конспекту, з якого відповідають, більше немає.</span></div>
+<div><i>Правило 2</i><b>Дешева модель читає багато, дорога — мало й точно</b><span>Haiku може тримати в голові весь файл за частки цента. Opus чи Sonnet отримує лише ті ≈8 оригінальних сторінок, де є відповідь.</span></div>
+<div><i>Правило 3</i><b>Кеш — тільки на Haiku</b><span>Запис у кеш Opus коштує $8 за мільйон токенів. Тому на дорогій моделі кешу немає взагалі: жодного запису, ніколи. На Haiku той самий запис коштує $0,20 за мільйон.</span></div>
+<div><i>Правило 4</i><b>Усе, що можна, — на Mac і один раз</b><span>Текст, пошук, вектори рахуються локально й безкоштовно. Платні кроки (опис схеми, карта) виконуються один раз на файл і зберігаються назавжди.</span></div>
+</div>
+
+<h3 class="sub" id="f-made">Що Zmist робить із кожного файлу</h3>
+<p>З одного файлу з'являється шість речей. Перші три — це сам оригінал у зручному вигляді. Останні три — покажчики, які ведуть до оригіналу.</p>
+<div class="scroll"><table class="stackt" id="madet"></table></div>
+
+<h3 class="sub">Одна сторінка — в усіх виглядах</h3>
+<p>Приклад: сторінка 13 пояснювальної записки, на якій є абзац тексту і структурна схема.</p>
+<div class="views">
+<div><i>Оригінал · бачиш ти і детальна модель</i><div class="pg"><p>2.3 Структурна схема</p><p>Датчик BME280 підключено до мікроконтролера шиною I²C на частоті 100 кГц…</p><div class="dia mini2"><div>BME280</div><i></i><div>STM32</div><i></i><div>ESP32</div></div></div></div>
+<div><i>Текст сторінки · читають обидві моделі</i><pre>⟦f1:13⟧
+2.3 Структурна схема
+Датчик BME280 підключено до
+мікроконтролера шиною I²C на
+частоті 100 кГц. Живлення 3,3 В…</pre></div>
+<div><i>Опис схеми · пише Haiku один раз</i><pre>Схема з трьох блоків зліва направо:
+BME280 → (I²C, 100 кГц) → STM32F103
+→ (UART, 115200) → ESP32 → Wi-Fi.
+Живлення всіх блоків 3,3 В від
+стабілізатора AMS1117.</pre></div>
+<div><i>Рядки карти · для навігації</i><pre>Розділ: с. 10–15 · Апаратна частина:
+вибір STM32, схема, живлення
+Сторінка: с. 13 · структурна схема
+BME280–STM32–ESP32, шини й напруги</pre></div>
+<div><i>Шматок для пошуку · лише покажчик</i><pre>[Записка.pdf · Апаратна частина · с. 13]
+Датчик BME280 підключено до
+мікроконтролера шиною I²C…
+→ вектор із 256 чисел
+→ веде на сторінку f1:13</pre></div>
+</div>
+<p class="note" style="margin-top:8px">Швидка модель замість картинки читає опис схеми — це єдиний виняток із правила 1, і він зроблений заради секунди. Детальна модель завжди бачить саму картинку.</p>
+
+<h3 class="sub" id="f-path">Шлях файлу: дев'ять кроків</h3>
+<div class="scroll"><table class="stackt" id="patht"></table></div>
+<p class="note" style="margin-top:8px">У хмару під час підготовки йдуть лише два види запитів до Haiku: описи візуальних сторінок і карта. Сам файл нікуди не завантажується на зберігання.</p>
+
+<h3 class="sub">Як Zmist вирішує, що сторінка «візуальна»</h3>
+<ul class="pl">
+<li><b>Тексту майже немає</b> (менше ≈200 символів) — це скан, фото або слайд із самою картинкою.</li>
+<li><b>Є «чорнило» поза текстом.</b> Zmist рендерить сторінку в маленьку картинку, закриває прямокутники, де PDFKit бачить текст, і міряє, скільки зафарбованого лишилося. Понад ≈3% площі — на сторінці схема, графік, фото або таблиця з лініями.</li>
+<li><b>Чому не простіше.</b> Варіант «усі сторінки картинками» — це ≈1 500 токенів на кожну сторінку даремно. Варіант «тільки текст» — модель не побачить схем і таблиць. Перевірка «чорнила» коштує мілісекунди й нічого не надсилає в хмару.</li>
+</ul>
+
+<h3 class="sub" id="f-ui">Екрани матеріалів: що бачить людина</h3>
+<p>Червоні цифри на екранах відповідають пунктам праворуч.</p>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Навчання · матеріали<span>⌘O</span></div><div class="pb">
+<div class="empty" style="padding:1.6em 1em"><b class="n">1</b> Перетягни сюди файли<br><small>або встав із буфера ⌘V</small></div>
+<div class="act" style="justify-content:flex-start"><span class="b2">Додати файли <b class="n">2</b></span><span class="b2 gh">Вставити текст <b class="n">3</b></span></div>
+<div class="hint" style="margin-top:.7em"><b class="n">4</b> PDF, PPTX, DOCX, TXT, MD, CSV, XLSX, JPG, PNG, HEIC · до 100 МБ</div>
+</div></div></div>
+<div><h3>1. Порожньо</h3><ol>
+<li><b>Зона перетягування.</b> Приймає файли з Finder, з браузера і з буфера. Кілька файлів одразу — обробляються паралельно.</li>
+<li><b>«Додати файли»</b> відкриває стандартне вікно вибору macOS. Потрібна тим, хто не перетягує.</li>
+<li><b>«Вставити текст»</b> відкриває вікно для нотаток, питань, листування — всього, що не файл.</li>
+<li><b>Рядок форматів.</b> Щоб не вгадувати. Непідтримуваний файл (відео, архів, Keynote) Zmist не бере і одразу каже чому.</li></ol>
+<p class="note">Чому тут немає вибору «як обробляти»: людина не мусить знати про режими. Zmist вирішує сам і показує рішення на наступних екранах.</p></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Навчання · матеріали<span>обробка</span></div><div class="pb">
+<div class="rw"><div>Записка.pdf<small><b class="n">1</b> рахую вагу</small><div class="mt"><div style="width:85%"></div></div></div><span>85%</span></div>
+<div class="rw"><div>Презентація.pdf<small>описую схеми · слайд 14 з 40</small><div class="mt"><div style="width:35%"></div></div></div><span class="gear" style="width:1.6em;height:1.6em">× </span><b class="n">2</b></div>
+<div class="rw"><div>Фото дошки.heic<small>читаю текст із фото</small><div class="mt"><div style="width:50%"></div></div></div><span>50%</span></div>
+<div class="hint"><b class="n">3</b> Підготовка цих файлів ≈ 1 цент · один раз</div>
+<div class="sys" style="display:block"><b class="n">4</b> Вікно можна закрити — обробка триває</div>
+</div></div></div>
+<div><h3>2. Обробка</h3><ol>
+<li><b>Назва кроку людською мовою:</b> «читаю текст», «описую схеми · слайд 14 з 40», «складаю карту», «рахую вагу», «будую пошук». Людина бачить, що відбувається, а не просто відсоток.</li>
+<li><b>× — скасувати.</b> Зупиняє обробку й прибирає все, що встигло створитися. Уже оплачені описи не повертаються, тому × є лише під час довгих кроків.</li>
+<li><b>Ціна підготовки наперед.</b> Рахується з кількості візуальних сторінок і ваги тексту до того, як піде перший запит. Якщо підготовка коштує понад 10 центів, Zmist спершу питає «Обробити за ≈$0,14?».</li>
+<li><b>Обробка у фоні.</b> Не блокує ні вікно, ні дзвінок. Файлом можна користуватися, щойно готовий текст — це секунди; описи й вектори доїжджають пізніше.</li></ol></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Навчання · матеріали<span>⌘O</span></div><div class="pb">
+<div class="lab">Читає повністю <b class="n">1</b></div>
+<div class="rw" style="border:0;padding:0 .1em"><span>46 000 з 70 000 токенів</span><span>66%</span></div>
+<div class="mt"><div style="width:66%"></div></div>
+<div class="rw"><div>Записка.pdf<small>38 стор. · 31 000 · <b class="n">2</b> читає повністю</small></div><span class="tg on"></span><b class="n">3</b></div>
+<div class="rw"><div>Презентація.pdf<small>40 слайдів · 12 000 · читає повністю</small></div><span class="tg on"></span></div>
+<div class="rw"><div>«Питання до захисту»<small>текст · 3 000 · читає повністю</small></div><span class="tg on"></span></div>
+<div class="rw"><div>Хоровіц, Гілл.pdf<small>612 стор. · 410 000 · шукає по ньому</small></div><span class="tg"></span></div>
+<div class="rw"><div>Звіт.pdf<small>захищений паролем — зніми пароль і додай ще раз</small></div><span class="err">Не відкрився <b class="n">4</b></span></div>
+<div class="hint"><b class="n">5</b> Швидка ≈ 0,1 цента · детальна ≈ 8 центів (Opus)</div>
+<div class="act" style="justify-content:flex-start"><span class="b2">Додати файли</span><span class="b2 gh">Вставити текст</span></div>
+</div></div></div>
+<div><h3>3. Готово</h3><ol>
+<li><b>Шкала «Читає повністю».</b> Скільки тексту швидка модель тримає в голові цілком. Межа — 70 000 токенів (чому саме стільки — у блоці про швидку відповідь).</li>
+<li><b>Режим файлу.</b> «Читає повністю» — весь текст файлу завжди перед швидкою моделлю. «Шукає по ньому» — Zmist знаходить потрібні сторінки пошуком. В обох режимах відповідь пишеться з оригінальних сторінок.</li>
+<li><b>Перемикач «Читати повністю».</b> Zmist вмикає його сам, поки є місце, у порядку додавання. Ти можеш вирішити інакше: вимкнути неважливий файл і ввімкнути важливий. Якщо місця не вистачає, перемикач не вмикається й каже, скільки треба звільнити.</li>
+<li><b>Помилка з порадою.</b> Причина й що зробити, без кодів. Решта файлів працює.</li>
+<li><b>Ціна одного питання</b> для цього набору матеріалів — рахується з ваги, моделі простору й тарифів. Оновлюється при кожній зміні.</li></ol>
+<p class="note">Клік на рядок файлу відкриває його зсередини (наступний екран). Правий клік — меню: «Перейменувати», «Оновити з диска», «Показати у Finder», «Видалити».</p></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Записка.pdf<span>38 стор.</span></div><div class="pb">
+<div class="sg" style="margin:.5em 0"><span class="on">Сторінки <b class="n">1</b></span><span>Карта</span></div>
+<div class="rw"><div>с. 12 · текст<small>710 токенів</small></div><span>›</span></div>
+<div class="rw" style="border-color:#111"><div><b class="n">2</b> с. 13 · текст і схема<small>480 + картинка 1 500</small></div><span>⌄</span></div>
+<div class="ms" style="aspect-ratio:16/7;grid-template-columns:1fr"><div class="ms-m" style="outline:0;background:#f3f4f6"><div style="height:70%;width:60%"></div></div></div>
+<div class="lab">Опис схеми <b class="n">3</b></div>
+<div class="ta" style="height:auto">Схема з трьох блоків: BME280 → (I²C, 100 кГц) → STM32F103 → (UART) → ESP32 → Wi-Fi. Живлення 3,3 В.</div>
+<div class="act" style="justify-content:flex-start;margin-top:.5em"><span class="b2 gh">Виправити <b class="n">4</b></span><span class="b2 gh">Описати заново <b class="n">5</b></span></div>
+<div class="rw" style="margin-top:.5em"><div>Використовувати сторінку <b class="n">6</b></div><span class="tg on"></span></div>
+<div class="rw"><div>с. 14 · текст<small>650 токенів</small></div><span>›</span></div>
+<div class="lnk" style="margin-top:.5em">Відкрити оригінал у Перегляді → <b class="n">7</b></div>
+</div></div></div>
+<div><h3>4. Файл зсередини: сторінки</h3><p>Тут видно рівно те, що бачать моделі. Якщо відповідь колись буде дивною, причину шукають на цьому екрані.</p><ol>
+<li><b>Вкладки «Сторінки» і «Карта».</b></li>
+<li><b>Рядок сторінки:</b> тип (текст, схема, скан, фото) і вага. Клік розгортає сторінку.</li>
+<li><b>Опис схеми</b> — текст, який Haiku написала про картинку. Його читає швидка модель і по ньому працює пошук.</li>
+<li><b>«Виправити»</b> — редагуєш опис руками, якщо Haiku помилилась у назві чи цифрі. Безкоштовно; пошук оновлюється одразу.</li>
+<li><b>«Описати заново»</b> — новий запит до Haiku для цієї сторінки, ≈0,02 цента.</li>
+<li><b>«Використовувати сторінку».</b> Вимикаєш титульну, зміст, список літератури — вони не потраплять ні в читання, ні в пошук і не займають місце в бюджеті.</li>
+<li><b>«Відкрити оригінал»</b> — копія файлу в стандартному Перегляді macOS, на цій сторінці.</li></ol></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Записка.pdf<span>38 стор.</span></div><div class="pb">
+<div class="sg" style="margin:.5em 0"><span>Сторінки</span><span class="on">Карта</span></div>
+<div class="ta mono" style="height:auto"><b class="n">1</b> Пояснювальна записка до курсової «Метеостанція на STM32», 38 стор.<br><br><b class="n">2</b> с. 1–3 · Вступ: мета, вимоги до точності ±0,5 °C і автономності<br>с. 4–9 · Огляд датчиків; чому BME280<br>с. 10–15 · Апаратна частина: вибір STM32 замість Arduino, схема, живлення, час роботи<br>с. 16–24 · Прошивка: режими сну, опитування, обмін з ESP32<br>с. 25–33 · Сервер і графіки<br>с. 34–38 · Тестування, похибки, висновки<br><br><b class="n">3</b> с. 12 · порівняльна таблиця STM32F103 і ATmega328: АЦП, споживання, ціна<br>с. 13 · структурна схема BME280–STM32–ESP32<br>с. 15 · розрахунок часу роботи від акумулятора 2000 мА·год…</div>
+<div class="act" style="justify-content:flex-start;margin-top:.5em"><span class="b2 gh">Оновити карту <b class="n">4</b></span><span class="b2 gh">Копіювати</span></div>
+</div></div></div>
+<div><h3>5. Файл зсередини: карта</h3><p>Карта — це зміст, який Zmist склав сам. Вона нічого не «переказує замість файлу»: у ній лише сказано, <em>де що лежить</em>.</p><ol>
+<li><b>Рядок про файл:</b> що це за документ. Потрапляє в запит, щоб модель розуміла, з чим працює.</li>
+<li><b>Карта розділів</b> — рядок на розділ. Її отримує детальна модель: вона бачить лише кілька сторінок, але знає, що є в решті файлу, і може попросити потрібну.</li>
+<li><b>Карта сторінок</b> — рядок на сторінку, ≈20 токенів. Її читає Haiku, коли обирає сторінки у великих файлах, які не вміщаються цілком.</li>
+<li><b>«Оновити карту»</b> — перескласти, якщо ти вимкнув чи виправив сторінки. Один запит до Haiku: для 38 сторінок менше половини цента.</li></ol>
+<p class="note">Чому карта, а не конспект. Конспект на 12 тисяч токенів переказує файл і спокушає відповідати з переказу — так губляться цифри й точні формулювання. Карта у 10–15 разів менша, і відповісти з неї неможливо: вона лише вказує сторінку.</p></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Вставити текст<span>Esc</span></div><div class="pb">
+<div class="lab">Назва <b class="n">1</b></div><div class="fl">Питання до захисту</div>
+<div class="lab">Текст</div>
+<div class="ta">1. Чому обрано STM32, а не Arduino? Через 12-бітний АЦП і режими низького споживання…<br>2. Як розраховано час роботи від акумулятора? Середній струм у режимі сну…</div>
+<div class="hint" style="margin-top:.4em"><b class="n">2</b> 20 314 символів ≈ 8 100 токенів · вміщається повністю</div>
+<div class="act"><span class="b2 gh">Скасувати</span><span class="b2">Додати <b class="n">3</b></span></div>
+</div></div></div>
+<div><h3>6. Вставити текст</h3><ol>
+<li><b>Назва.</b> Zmist пропонує її з перших слів. Під цією назвою текст з'явиться в джерелах відповіді: «Питання до захисту, ч. 2».</li>
+<li><b>Лічильник.</b> Символи й приблизна вага одразу під час вставляння; після «Додати» вага уточнюється підрахунком Claude. Тут же видно, чи вміститься текст у «читає повністю».</li>
+<li><b>«Додати».</b> Текст зберігається в базі як звичайний матеріал і ділиться на частини по ≈600 токенів — вони відіграють роль сторінок. Файлу на диску немає; описів і картинок теж, тож підготовка майже безкоштовна.</li></ol>
+<p class="note">Під час дзвінка цього вікна немає: вставив у поле чату понад 1 000 символів — текст сам згортається в картку-матеріал цієї розмови.</p></div>
+</div>
+
+<h3 class="sub" id="f-quick">Швидка відповідь: Haiku тримає файли в голові</h3>
+<p>Мета — перше слово менш ніж за секунду. Для цього все важке зроблено заздалегідь: текст файлів уже лежить у кеші Haiku, і в момент натискання ⌘M у запит додається лише розмова.</p>
+<div class="bud">
+<div><i>Чому Haiku може читати все</i><b>70 000 токенів з кешу — 0,07 цента</b><span>Читання з кешу Haiku коштує $0,01 за мільйон токенів. Тобто тримати перед моделлю цілу записку і презентацію на кожне питання майже нічого не коштує.</span></div>
+<div><i>Чому межа саме 70 000</i><b>Поріг Haiku — 100 000 на запит</b><span>Запит понад 100 тис. токенів Haiku тарифікує вп'ятеро дорожче, і в цю суму входить також прочитане з кешу. 70 тис. матеріалів + 30 тис. запасу на розмову, знайдені сторінки й знімок.</span></div>
+<div><i>Що, коли не вміщається</i><b>Режим «шукає» для зайвих файлів</b><span>Файли, що не вмістились, не читаються наперед. На кожне питання локальний пошук знаходить у них 4 найкращі сторінки, і їхній оригінальний текст додається в запит.</span></div>
+</div>
+<div class="scroll" style="margin-top:14px"><table class="stackt" id="quickt"></table></div>
+<h3 class="sub">Чому повне читання точніше за пошук</h3>
+<ul class="pl">
+<li><b>Модель бачить зв'язки.</b> Питання «а чому ви це взяли?» не містить слова «STM32». Пошук за ним нічого не знайде; модель, яка прочитала всю записку й розмову, розуміє, про що мова.</li>
+<li><b>Шматки губить контекст.</b> Шматок «він споживає 2 мкА у режимі сну» без сусідніх речень не каже, хто «він». Повний текст цієї проблеми не має.</li>
+<li><b>Так радить і сама Anthropic:</b> якщо база знань менша за ≈200 тис. токенів, простіше й точніше дати її моделі цілком із кешем, ніж будувати пошук. Ми беремо цю пораду, але застосовуємо її до дешевої моделі.</li>
+</ul>
+
+<h3 class="sub" id="f-deep">Детальна відповідь: відбір сторінок, потім оригінали</h3>
+<p>Тут головний компроміс усього застосунку. Дорога модель дає найкращу відповідь, але кожен токен на вході коштує в 40 разів більше, ніж у Haiku. Тому Haiku, яка вже прочитала все, каже, <em>які сторінки потрібні</em>, а Opus чи Sonnet отримує ці сторінки в оригіналі й пише відповідь.</p>
+<div class="scroll"><table class="stackt" id="deept"></table></div>
+
+<div class="sc" style="margin-top:20px">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Захист курсової<span class="pillm" style="margin-left:auto"><i></i>18:05 · $0,27</span></div><div class="pb">
+<div class="chat">
+<div class="bub oth"><b>Викладач</b>А скільки він пропрацює без заряджання?</div>
+<div class="card"><div class="h">Швидка · Haiku 5.5 · 0,8 с</div>За розрахунком у записці — близько чотирьох місяців: STM32 прокидається лише на вимірювання.<div class="chp" style="margin-top:.4em"><span>Записка, с. 15 <b class="n">1</b></span></div></div>
+<div class="card"><div class="h">Детальна · Opus 5.5 · 6,4 с</div>Близько 4 місяців від акумулятора 2000 мА·год:<ul><li>сон 2 мкА, вимірювання 12 мА протягом 1,5 с раз на 10 хв;</li><li>середній струм ≈0,6 мА з урахуванням ESP32;</li><li>у записці закладено запас 20% на саморозряд.</li></ul><div class="chp" style="margin-top:.4em"><span>Записка, с. 15</span><span>Записка, с. 16</span><span>Слайд 9</span></div>
+<div class="src"><b class="n">2</b> 6 сторінок · 7,5¢ · <span class="lnk">Як зібрано</span> <b class="n">3</b></div>
+<div class="act" style="justify-content:flex-start;margin-top:.4em"><span class="b2 gh">Ширше <b class="n">4</b></span><span class="b2 gh">Копіювати</span></div></div>
+</div>
+</div></div></div>
+<div><h3>7. Відповідь із джерелами</h3><ol>
+<li><b>Чип джерела.</b> Файл і сторінка, з якої взято твердження. Клік відкриває цю сторінку в оригіналі з підсвіченою цитатою. Так ти за дві секунди перевіряєш відповідь перед тим, як сказати її вголос.</li>
+<li><b>Рядок фактів:</b> скільки оригінальних сторінок прочитала модель і скільки коштувала відповідь.</li>
+<li><b>«Як зібрано»</b> — розклад відповіді по кроках (екран 9).</li>
+<li><b>«Ширше»</b> (або ⌘⇧J ще раз на те саме питання). Якщо відповідь неповна, Zmist повторює з подвійним набором сторінок — до 20. Коштує приблизно вдвічі більше, тому це окрема свідома дія.</li></ol>
+<p class="note">Якщо потрібного в матеріалах немає, детальна модель так і пише: «На прочитаних сторінках цього немає», а загальну відповідь позначає «із загальних знань». Сторінок і цитат вона не вигадує — цитата технічно може посилатися лише на текст, який їй справді надіслано.</p></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Записка.pdf · с. 15<span>Esc</span></div><div class="pb">
+<div class="pg" style="margin-top:.6em"><p>2.5 Розрахунок часу автономної роботи</p><p>У режимі Stop мікроконтролер споживає близько 2 мкА. <mark>Вимірювання триває 1,5 с при струмі 12 мА і повторюється кожні 10 хвилин.</mark> <b class="n">1</b></p><p>Середній струм із урахуванням передавання через ESP32 становить ≈0,6 мА…</p></div>
+<div class="act" style="justify-content:space-between;margin-top:.6em"><span class="b2 gh">‹ с. 14 <b class="n">2</b></span><span class="b2 gh">с. 16 ›</span></div>
+<div class="act" style="justify-content:flex-start;margin-top:.4em"><span class="b2 gh">Відкрити у Перегляді <b class="n">3</b></span><span class="b2 gh">Копіювати цитату <b class="n">4</b></span></div>
+</div></div></div>
+<div><h3>8. Перегляд джерела</h3><ol>
+<li><b>Підсвічена цитата</b> — саме те речення, на яке спирається твердження у відповіді. Сторінку Zmist малює локально з копії файлу; у хмару нічого не йде.</li>
+<li><b>Сусідні сторінки</b> — щоб глянути, що було до і після.</li>
+<li><b>«Відкрити у Перегляді»</b> — увесь файл у стандартній програмі macOS.</li>
+<li><b>«Копіювати цитату»</b> — речення з посиланням «Записка, с. 15».</li></ol>
+<p class="note">Для фото й слайдів підсвічування немає — показується сама картинка: API цитує лише текст, не області зображення.</p></div>
+</div>
+
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Як зібрано відповідь<span>6,4 с · 7,5¢</span></div><div class="pb">
+<div class="rw"><div><b class="n">1</b> Розмова<small>останні 10 хв + підсумок · 4 900 токенів</small></div><span>2 мс</span></div>
+<div class="rw"><div><b class="n">2</b> Відбір сторінок<small>Haiku · з кешу 48 000 · назвала 5 сторінок</small></div><span>0,7 с · 0,1¢</span></div>
+<div class="rw"><div><b class="n">3</b> Пошук-страховка<small>слова + зміст · додав с. 16</small></div><span>31 мс</span></div>
+<div class="rw"><div><b class="n">4</b> Сторінки<small>6 оригіналів · 2 з картинкою · 8 300 токенів</small></div><span>—</span></div>
+<div class="rw"><div><b class="n">5</b> Відповідь<small>Opus 5.5 · вхід 15 900 · вихід 540 · кеш 0</small></div><span>5,6 с · 7,4¢</span></div>
+<div class="act" style="justify-content:flex-start"><span class="b2 gh">Копіювати звіт <b class="n">6</b></span></div>
+</div></div></div>
+<div><h3>9. Як зібрано відповідь</h3><p>Маленьке вікно для тебе як розробника і для будь-кого, хто хоче знати, куди пішли гроші.</p><ol>
+<li><b>Розмова:</b> скільки реплік узято.</li>
+<li><b>Відбір:</b> які сторінки назвала Haiku і скільки це коштувало.</li>
+<li><b>Страховка:</b> що додав локальний пошук понад вибір Haiku.</li>
+<li><b>Сторінки:</b> скільки оригіналів пішло дорогій моделі й скільки з них картинками.</li>
+<li><b>Відповідь:</b> фактичні токени з usage. «Кеш 0» — підтвердження, що на дорогій моделі в кеш нічого не писалось.</li>
+<li><b>«Копіювати звіт»</b> — той самий розклад текстом, щоб вставити в issue чи надіслати мені.</li></ol>
+<p class="note">Дані беруться з таблиці usage_log, яка й так ведеться для лічильника, тож цей екран майже нічого не коштує в розробці.</p></div>
+</div>
+
+<h3 class="sub">Що, якщо відбір помилився</h3>
+<p>Це головний ризик схеми: потрібна сторінка не потрапила до дорогої моделі. Проти нього п'ять запобіжників.</p>
+<div class="dec">
+<div><b>1. Два незалежні відбори</b><span>Сторінки називає Haiku, яка читала весь файл, і окремо локальний пошук. У запит іде об'єднання. Щоб промахнутись, мають помилитися обидва.</span></div>
+<div><b>2. Карта розділів у запиті</b><span>Дорога модель бачить, що ще є у файлах, і може один раз попросити сторінку інструментом «відкрити сторінку».</span></div>
+<div><b>3. Сусідня сторінка</b><span>Якщо текст обраної сторінки обривається посеред речення чи таблиці, наступна додається автоматично.</span></div>
+<div><b>4. Чесне «не знайшла»</b><span>Модель не домислює, а каже, що на прочитаних сторінках цього немає. Одна дія — «Ширше» — подвоює набір сторінок.</span></div>
+<div><b>5. Вимірюємо, а не віримо</b><span>30 контрольних питань із відомою сторінкою-відповіддю. Вимога до релізу: потрібна сторінка серед відібраних щонайменше у 95% випадків.</span></div>
+</div>
+
+<h3 class="sub" id="f-cache">Кеш і гроші</h3>
+<p><b>Що таке кеш.</b> Якщо початок запиту (скажімо, текст файлів) щоразу однаковий, Claude може запам'ятати його на своєму боці. Перший раз за це береться плата за запис — дорожча за звичайний вхід. Наступні запити з тим самим початком читають його з кешу за малу частку ціни. Кеш живе 5 хвилин або годину — як замовиш — і кожне читання подовжує життя.</p>
+<div class="scroll"><table class="stackt" id="pricet"></table></div>
+<p class="note" style="margin-top:8px">Ціни за мільйон токенів. Ти правий щодо $8: саме стільки коштує годинний запис у кеш Opus. На Haiku той самий запис — $0,20, у 40 разів дешевше.</p>
+
+<h3 class="sub">П'ять способів дати файли детальній моделі</h3>
+<p>Приклад: захист курсової. Записка на 38 сторінок і презентація на 40 слайдів, шість детальних відповідей за дзвінок.</p>
+<div class="scroll"><table class="stackt" id="vart"></table></div>
+<p id="breakeven" class="note" style="margin-top:8px"></p>
+<ul class="pl" style="margin-top:10px">
+<li><b>Чому кеш на дорогій моделі програє.</b> Запис коштує вдвічі дорожче за звичайний вхід і платиться одразу за весь обсяг — навіть якщо за дзвінок буде одна детальна відповідь або жодної. Відбір сторінок платить лише за те, що справді прочитано.</li>
+<li><b>Де кеш виграв би.</b> Малий файл і багато детальних відповідей поспіль: тоді кеш заощадив би близько 10 центів за дзвінок. Заради цього я не вводжу другий режим: правило «на дорогій моделі кешу немає» лишається без винятків, і рахунок завжди передбачуваний.</li>
+<li><b>Кеш Haiku</b> на той самий дзвінок: прогрів ≈1 цент, 22 швидкі відповіді ≈2 центи.</li>
+</ul>
+
+<h3 class="sub" id="f-mid">Файл посеред дзвінка</h3>
+<div class="sc">
+<div class="pane"><div class="pn"><div class="tb"><i></i><i></i><i></i>Захист курсової<span class="pillm" style="margin-left:auto"><i></i>21:40 · $0,34</span></div><div class="pb">
+<div class="chat">
+<div class="bub oth"><b>Викладач</b>Я надіслав вам оновлені вимоги, гляньте пункт про похибку.</div>
+<div class="empty" style="border-color:var(--red);color:#111"><b class="n">1</b> Відпусти — файл додасться до цієї розмови</div>
+<div class="fcard"><i></i><div>Вимоги 2026.pdf<small><b class="n">2</b> 6 стор. · читаю текст…</small></div><span class="gear" style="width:1.6em;height:1.6em">×</span><b class="n">3</b></div>
+<div class="sys"><b class="n">4</b> Вимоги 2026.pdf · готово за 2 с · читає повністю</div>
+</div>
+<div class="inp" style="margin:.6em 0 0"><span>Написати Zmist…</span><span>Enter · ⌘Enter</span></div>
+</div></div></div>
+<div><h3>10. Перетягнув у чат</h3><ol>
+<li><b>Зона скидання</b> — увесь чат. Працює і ⌘V з файлом чи картинкою в буфері. Жодного діалогу: під час розмови не до питань.</li>
+<li><b>Картка файлу зі станом.</b> Текст дістається локально за секунди, і вже наступна відповідь його бачить. Описи схем і вектори доїжджають у фоні.</li>
+<li><b>×</b> прибирає файл із розмови, якщо кинув не те.</li>
+<li><b>Системний рядок</b> каже, в якому режимі файл: «читає повністю», якщо вмістився в залишок бюджету, або «шукає по ньому».</li></ol>
+<p><b>Що під капотом.</b> Файл розмови лягає в окремий шар кешу Haiku — після матеріалів простору. Тому матеріали простору не перезаписуються; дописується лише новий шар, для 6 сторінок це соті частки цента. Після дзвінка поруч із файлом буде кнопка «У простір».</p></div>
+</div>
+
+<h3 class="sub" id="f-scen">Сценарії: обери, що завантажуєш</h3>
+<p>Ціни рахуються тут же з тарифів Claude; токени й час — приблизні, для прикладу.</p>
+<div class="pick"><div class="chips" id="scn" role="group" aria-label="Сценарій"></div></div>
+<div class="pick"><span>Детальна модель:</span><div class="seg" id="mdl" role="group" aria-label="Детальна модель"><button type="button" data-m="o" aria-pressed="true">Opus 5.5</button><button type="button" data-m="s" aria-pressed="false">Sonnet 5.5</button></div></div>
+<div class="scen" id="scen" aria-live="polite"></div>
+
+<h3 class="sub">Формати</h3>
+<div class="scroll"><table class="stackt" id="fmtt"></table></div>
+<p class="note" style="margin-top:8px">Обмеження: файл до 100 МБ, до 50 файлів у просторі, опис простору й «Про мене» — до 4 000 символів кожне. Не підтримуються відео, аудіо, архіви, файли Keynote і Pages (експортуй у PDF) та PDF з паролем.</p>
+
+<h3 class="sub" id="f-why">Кожне рішення і що я розглядав замість нього</h3>
+<div class="scroll"><table class="stackt" id="whyt"></table></div>
+
+<h3 class="sub" id="f-others">Як це роблять інші</h3>
+<div class="scroll"><table class="stackt" id="otht"></table></div>
+
+<h3 class="sub" id="f-impl">Для реалізації: з чого складається кожен запит</h3>
+<div class="two">
+<div><p><b>Швидка відповідь і відбір сторінок (Haiku).</b> Початок в обох запитах однаковий до байта — інакше кеш не спрацює. Тому завдання («відповідай» або «назви сторінки») стоїть у самому кінці.</p>
+<pre class="code">system
+  [1] спільна інструкція (без завдання)
+  [2] простір: опис · «Про мене»
+  [3] карти всіх файлів (рядок на сторінку)
+  [4] файли «читає повністю»:
+      текст сторінок з мітками ⟦f1:12⟧
+      ── межа кешу 1 · 1 год ──
+  [5] матеріали цієї розмови
+      ── межа кешу 2 · 1 год ──
+messages
+  [6] підсумок ранішої розмови
+  [7] репліки останніх 5 хв
+  [8] сторінки, знайдені пошуком
+  [9] знімок екрана, якщо чекає
+  [10] завдання:
+       швидка → 1–2 речення + мітки
+       відбір → до 8 міток сторінок
+max_tokens: 120 (швидка) · 30 (відбір)</pre></div>
+<div><p><b>Детальна відповідь (Opus або Sonnet).</b> Жодного cache_control. Сторінки йдуть як блоки search_result — так API повертає точну цитату й назву джерела до кожного твердження.</p>
+<pre class="code">system
+  інструкція детальної відповіді
+  простір: опис · «Про мене»
+messages
+  карта розділів задіяних файлів
+  підсумок + репліки останніх 10 хв
+  search_result × N   (цитати ввімкнено)
+    title:  «Записка, с. 15»
+    source: zmist://f1/15
+    content: оригінальний текст сторінки
+  image × M  картинки візуальних сторінок
+  знімок екрана в повній якості
+  питання
+tools: open_pages · search  (1 раунд)
+max_tokens: 600 · cache_control: немає</pre></div>
+</div>
+
+<div class="two" style="margin-top:30px">
+<div><h3>Таблиці в базі (SQLite через GRDB)</h3>
+<div class="scroll"><table class="stackt" id="dbt"></table></div></div>
+<div><h3>Де що лежить</h3>
+<ul class="pl">
+<li><b>~/Library/Application Support/Zmist/</b> — папка застосунку.</li>
+<li><b>zmist.sqlite</b> — одна база на все: простори, розмови, сторінки, карти, індекси.</li>
+<li><b>files/</b> — копії оригіналів; <b>pages/</b> — картинки візуальних сторінок (JPEG, 1280 px); <b>shots/</b> — знімки екрана.</li>
+<li><b>Keychain</b> — ключі API й токени Jira та Figma.</li>
+<li><b>В Anthropic</b> файли на зберігання не завантажуються: текст і картинки йдуть лише всередині запитів, а кеш Haiku живе до години.</li>
+<li><b>Файли розмови</b> видаляються разом із розмовою, якщо їх не перенести в простір.</li>
+</ul></div>
+</div>
+</div></section>
+
+
+<section class="band" id="tokens"><div class="wrap">
+<h2>Як Zmist не палить токени</h2>
+<p>Чотирнадцять правил, зашитих у ядро. Найдорожче в дзвінку — детальні відповіді; усе інше разом коштує центи.</p>
+<div class="dec" id="tokl"></div>
+</div></section>
+
+<section class="band alt" id="market"><div class="wrap">
+<h2>Ринок</h2>
+<p>Схожих застосунків багато, і більшість — клони Cluely для співбесід. Ніша Zmist інша: відповіді саме з твоїх файлів, з точністю до сторінки, і прозора ціна кожної розмови.</p>
+<div class="scroll"><table class="stackt" id="mktt"></table></div>
+<div class="two" style="margin-top:24px">
+<div><h3>Що беремо в інших</h3><ul class="pl">
+<li><b>Джерело на кожній відповіді</b> — файл і сторінка під карткою, як значок джерела в Natively.</li>
+<li><b>Час відповіді в заголовку картки</b> — видно, що «швидка» справді швидка.</li>
+<li><b>Підсумок після дзвінка</b>, як у Granola, — один запит до Haiku.</li>
+<li><b>Без бота в дзвінку</b> — звук береться з Mac, як у Granola й Meetily.</li>
+</ul></div>
+<div><h3>Чого в них немає</h3><ul class="pl">
+<li><b>Простори</b> з окремими матеріалами, моделлю й описом для навчання та роботи.</li>
+<li><b>Відповідь лише з оригінальних сторінок</b>: дешева модель читає все й обирає сторінки, дорога пише відповідь за ними — з цитатою й переглядом джерела.</li>
+<li><b>Ціна наперед і по факту</b>: скільки коштуватиме відповідь і скільки коштувала розмова.</li>
+<li><b>Українська</b> з англійськими термінами посеред речення.</li>
+</ul></div>
+</div>
+</div></section>
+
+<section class="band" id="tech"><div class="wrap">
+<h2>Технології: що обрано і що ще розглянув</h2>
+<div class="scroll"><table class="stackt" id="techt"></table></div>
+<h3 class="sub">Розпізнавання мови наживо: порівняння</h3>
+<div class="scroll"><table class="stackt" id="sttt"></table></div>
+<p class="note" style="margin-top:8px">Точність у таблиці — з англомовного тесту, який публікує сама AssemblyAI, тож це орієнтир, а не вирок. Для нас вирішує українська: її перевіримо на прототипі власним записом. Розпізнавання сховане за протоколом, тому сервіс можна замінити без переписування застосунку.</p>
+</div></section>
+
+<section class="band" id="backend" style="border-top:1px solid var(--line)"><div class="wrap">
+<h2>Бекенд на Swift: ядро ZmistCore всередині застосунку</h2>
+<p>Окремого сервера немає. Уся логіка, яку ми спершу планували в NestJS, — це Swift-пакет ZmistCore у тому самому .app. Інтерфейс на SwiftUI лише показує стан і викликає ядро, тому ядро можна тестувати без інтерфейсу.</p>
+<div class="scroll"><table class="stackt" id="coret"></table></div>
+<div class="two" style="margin-top:24px">
+<div><h3>Як це влаштовано</h3><ul class="pl">
+<li><b>async/await і actors</b> зі суворою перевіркою потоків у Swift 6: кожен сервіс зі станом — actor, тож гонок даних немає.</li>
+<li><b>Події ядра в інтерфейс</b> ідуть через AsyncStream і @Observable: нова репліка, шматок відповіді, оновлення лічильника.</li>
+<li><b>Кожен зовнішній сервіс — за протоколом</b>, тож у тестах Soniox і Claude підміняються фейками.</li>
+<li><b>Одна база SQLite</b> через GRDB з міграціями: історія, простори, файли, індекс.</li></ul></div>
+<div><h3>Якщо порівнювати з NestJS</h3><ul class="pl">
+<li>Модуль NestJS → модуль ZmistCore: папка і протокол.</li>
+<li>Provider і DI → протокол і реалізація, які передаються в конструктор.</li>
+<li>Gateway і WebSocket-події → AsyncStream усередині процесу.</li>
+<li>Prisma → GRDB з міграціями.</li>
+<li>.env → Keychain.</li></ul></div>
+</div>
+</div></section>
+
+
+
+<section class="band" id="keys"><div class="wrap">
+<h2>Гарячі клавіші для обох рук</h2>
+<p>Обидва набори діють одночасно. Права рука — правий ⌘ і клавіші біля M; ліва — ⌃ і ⌥ мізинцем і безіменним, літера — вказівним. Жодна клавіша не збігається з керуванням дзвінком: у Teams ⌘⇧M вмикає й вимикає мікрофон, у Zoom — ⌘⇧A, тому їх ми прибрали. Zmist не дасть призначити клавішу, зайняту програмою зустрічі.</p>
+<div class="two"><div><h3>Глобальні — працюють поверх будь-якої програми</h3><div class="scroll"><table class="stackt" id="keyt"></table></div></div>
+<div><h3>У вікні Zmist</h3><div class="scroll"><table class="stackt" id="keya"></table></div></div></div>
+</div></section>
+
+
+
+<section class="band alt" id="safe"><div class="wrap two">
+<div><h2>Дані й безпека</h2>
+<ul class="pl">
+<li>Звук не зберігається — лише текст.</li>
+<li>Історія, файли, знімки й індекс лежать тільки на твоєму Mac.</li>
+<li>Звук іде в Soniox; текст, картинки сторінок і знімки — в Anthropic, лише всередині запитів. На зберігання файли туди не завантажуються.</li>
+<li>Немає окремого сервера, тож немає й відкритого порту.</li>
+<li>Jira, Confluence й Figma підключаються лише на читання.</li>
+<li>Перед записом варто попередити співрозмовників, що розмова транскрибується.</li>
+</ul></div>
+<div><h3>Відкритий код</h3>
+<ul class="pl">
+<li>Ключі Claude і Soniox кожен вставляє свої, у Keychain.</li>
+<li>У репозиторії немає сертифіката Developer ID, даних нотаризації та ключа Sparkle — вони лише в секретах CI.</li>
+<li>gitleaks і GitHub push protection не пропускають випадкові ключі.</li>
+<li>Записи, база, знімки й навчальні файли закриті через .gitignore.</li>
+<li>Офіційні збірки — лише з GitHub Releases і твого сайту, з твоїм підписом.</li>
+</ul></div>
+</div></section>
+
+<section class="band" id="road"><div class="wrap">
+<h2>Етапи до релізу 1.0</h2>
+<p>Будуємо по черзі, випускаємо все разом. У кожного етапу є перевірка «готово, коли» — за нею Opus і ти розумієте, що можна йти далі.</p>
+<div class="scroll"><table class="stackt" id="roadt"></table></div>
+<h3 class="sub">Правила для реалізації</h3>
+<ul class="pl">
+<li><b>Усі числа в одному місці.</b> Ціни моделей — у Pricing.swift; бюджет 70 тис., стеля 10 тис. для детальної, довжини відповідей і розмір картинок — у Budgets.swift. У коді немає «магічних» цифр.</li>
+<li><b>Перевірка в тестах: запис у кеш на Opus і Sonnet завжди нуль.</b> Тест падає, якщо в usage детальної відповіді є хоч один токен запису в кеш.</li>
+<li><b>Кожен зовнішній сервіс — за протоколом:</b> SpeechProvider, AnswerProvider, Embedder. У тестах вони підміняються фейками, тож тести не витрачають гроші.</li>
+<li><b>Файли-зразки</b> зі сценаріїв вище лежать у тестах; тест перевіряє, що кожен отримує правильну вагу й рівень.</li>
+<li><b>30 питань з відомою сторінкою-відповіддю</b> по зразках: рахуємо, як часто потрібна сторінка потрапляє у відбір, і частку правильних відповідей окремо для швидкої й детальної. Без цього ядро не міняємо.</li>
+<li><b>Репліки пишуться в базу одразу</b>, а не в кінці дзвінка, — аварійне завершення нічого не губить.</li>
+<li><b>Жодного ключа, запису чи навчального файлу</b> в репозиторії.</li>
+</ul>
+</div></section>
+
+<section class="band alt" id="open"><div class="wrap two">
+<div><h2>Ще вирішити тобі</h2>
+<ul class="pl">
+<li><b>Ліцензія:</b> MIT, якщо безкоштовно й для портфоліо, чи FSL, якщо колись продавати.</li>
+<li><b>Модель за замовчуванням:</b> Opus 5.5 (точніше) чи Sonnet 5.5 (вдвічі дешевше).</li>
+<li><b>Назва «Простір»</b> — чи подобається, чи краще «Проєкт».</li>
+<li><b>Дата здачі викладачу</b> — під неї розкладемо етапи.</li>
+<li><b>Найстаріша macOS:</b> пропоную 14.4, бо з неї працюють Core Audio taps.</li>
+</ul>
+<h3 class="sub">Перевірити на прототипі</h3>
+<ul class="pl">
+<li>Чи ловить tap звук Chrome, Safari й Arc (у браузерів звук іде з допоміжних процесів).</li>
+<li>Скільки насправді коштують два потоки Soniox, якщо не надсилати тишу.</li>
+<li>Луна: без навушників голос співрозмовника потрапляє в мікрофон — чи вистачає вбудованого придушення.</li>
+<li>Чи вкладається відбір сторінок в одну секунду і як часто він влучає.</li>
+<li>Пошук за словами з триграмами на українських відмінках.</li>
+<li>Скільки додає завантаження 5–6 картинок у запиті детальної відповіді.</li>
+<li>Якість EmbeddingGemma 2 на українських питаннях; українська в Apple Vision.</li>
+<li>Чи не зайняті ⌃⌥-клавіші менеджером вікон.</li>
+</ul></div>
+<div><h3>Пов'язані сторінки</h3>
+<ul class="pl">
+<li><a href="https://claude.ai/artifact/JLPdkyp9kMSPbxCo4VMHTz">Калькулятор вартості й словник термінів</a></li>
+<li><a href="https://claude.ai/artifact/Vt2nGVXQ83UaykmqeXostM">Раніші дослідження: мова, файли й пошук</a></li>
+<li><a href="https://claude.ai/artifact/GKnTpvTwgoAqBGMUDsgSm3">Опис функціоналу й інструкція з ключами</a></li>
+</ul>
+<h3 class="sub">Джерела дослідження</h3>
+<ul class="pl src">
+<li><a href="https://platform.claude.com/docs/en/about-claude/pricing">Claude: ціни й кеш</a></li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Claude: як працює кеш</a></li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/search-results">Claude: блоки search_result і цитати</a></li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/pdf-support">Claude: як рахується PDF</a></li>
+<li><a href="https://www.anthropic.com/engineering/contextual-retrieval">Anthropic: Contextual Retrieval</a></li>
+<li><a href="https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects">Claude Projects: перехід на пошук</a></li>
+<li><a href="https://github.com/yazinsai/openoats">OpenOats: база знань</a></li>
+<li><a href="https://github.com/Natively-AI-assistant/natively-cluely-ai-assistant">Natively: файли й пошук</a></li>
+<li><a href="https://simonwillison.net/2024/Oct/4/hybrid-full-text-search-and-vector-search-with-sqlite/">Гібридний пошук у SQLite</a></li>
+<li><a href="https://vercel.com/blog/build-knowledge-agents-without-embeddings">Vercel: агент без векторів</a></li>
+<li><a href="https://soniox.com/compare/stt/pricing">Soniox: порівняння цін розпізнавання</a></li>
+<li><a href="https://soniox.com/docs/stt/api-reference/websocket-api">Soniox: WebSocket API, контекст і мовні підказки</a></li>
+<li><a href="https://www.assemblyai.com/blog/best-api-models-for-real-time-speech-recognition-and-transcription">AssemblyAI: порівняння сервісів наживо</a></li>
+<li><a href="https://blog.addpipe.com/apple-speechanalyzer-api/">Apple SpeechAnalyzer: мови на старті</a></li>
+<li><a href="https://developer.apple.com/forums/thread/756428">Apple: для звуку без відео — Core Audio taps</a></li>
+<li><a href="https://developer.apple.com/forums/thread/771864">Apple: дозвіл лише на системний звук</a></li>
+<li><a href="https://developer.apple.com/forums/thread/792152">Apple: сховати вікно від запису екрана не можна</a></li>
+<li><a href="https://developers.google.com/edge/litert-lm/embedding_models">Google: EmbeddingGemma 2 на пристрої</a></li>
+<li><a href="https://huggingface.co/fluidinference/embeddinggemma-2-coreml">EmbeddingGemma 2 для Core ML</a></li>
+<li><a href="https://github.com/topics/cluely-alternative">GitHub: відкриті альтернативи Cluely</a></li>
+<li><a href="https://github.com/topics/ai-meeting-assistant">GitHub: Meetily та інші нотатники</a></li>
+</ul></div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const tbl=(id,h,rows,k=0)=>{$(id).innerHTML='<thead><tr>'+h.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,j)=>`<td data-l="${h[j]}"${j===k?' class="k"':''}>${c}</td>`).join('')+'</tr>').join('')+'</tbody>'};
+
+tbl('caset',['Ситуація','Що бачить людина','Що робить Zmist'],[
+["Інтернет зник посеред дзвінка","Жовта плашка «Немає інтернету»","Тримає до 60 с звуку в пам'яті й досилає; відповіді вимкнені, запис триває"],
+["Soniox обірвав з'єднання","Нічого або коротка плашка","Перепідключається сам; незавершена репліка дописується"],
+["Ключ недійсний або рахунок порожній","Плашка з посиланням, де виправити","Запис триває, відповіді вимкнені до виправлення"],
+["Модель перевантажена","«Спробувати ще» і «Відповісти Sonnet»","Один автоматичний повтор, далі вибір за тобою"],
+["Співрозмовника не чути 30 с","Підказка перевірити звук і програму","Перевіряє, чи є звук у Meet, Zoom, Teams, Slack"],
+["Ти без навушників","Порада вдягнути навушники, якщо репліки двояться","Вмикає придушення луни на мікрофоні"],
+["У сусідній вкладці грає відео","Чужий текст у каналі співрозмовника","Нічого: звук браузера один. Порада в довідці — вимкнути вкладку"],
+["⌘M, а питання не було","Відповідь на останню репліку співрозмовника","Якщо реплік ще немає — «Не бачу питання, напиши його»"],
+["⌘M двічі поспіль","Одна картка, що оновилась","Нове натискання скасовує незавершену відповідь"],
+["Детальна, поки тече швидка","Обидві в одній картці","Швидка дописується, детальна з'являється під нею"],
+["Питання, а файл ще обробляється","Позначка «файл ще готується»","Відповідає за сирим текстом файлу, він готовий за секунди"],
+["Відповіді немає в матеріалах","«У матеріалах цього немає» + відповідь із позначкою «загальні знання»","Не вигадує сторінок і цитат"],
+["Той самий файл удруге","«Цей файл уже є в просторі»","Нічого не обробляє повторно"],
+["Файл не відкрився","Причина й порада біля файлу","Решта файлів обробляється далі"],
+["Ділишся всім екраном","Zmist видно глядачам","Нагадує один раз: ділися вікном або вкладкою"],
+["Дзвінок довший за 5 годин","Нічого","Непомітно відкриває новий потік Soniox (ліміт 300 хв на потік)"],
+["Закрив вікно під час запису","Червона крапка в рядку меню","Запис триває"],
+["Mac заснув або закрито кришку","Розмова збережена до цієї миті","Зупиняє запис і закриває потоки"],
+["Застосунок аварійно закрився","При запуску: «Відновити розмову?»","Репліки вже в базі — губиться максимум остання секунда"],
+["Денний ліміт вичерпано","Плашка «Збільшити вдвічі?»","«Ні» — мовчить до завтра, запис триває"],
+["Вийшло оновлення","Значок у меню після дзвінка","Ніколи не перезапускається під час запису"]]);
+
+
+
+
+$('tokl').innerHTML=[
+["Без клавіші — нуль токенів","Zmist лише слухає. Передгенерація відповідей вимкнена за замовчуванням."],
+["Кеш — тільки на Haiku","Читання з кешу Haiku — $0,01 за мільйон токенів. На Opus і Sonnet у кеш не пишеться нічого."],
+["Дорога модель читає ≈8 сторінок","Не весь файл, а відібрані оригінальні сторінки: ≈8 центів за детальну відповідь на Opus замість ≈46."],
+["Відбір робить дешева модель","Які сторінки потрібні, вирішує Haiku за ≈0,1 цента, а не Opus."],
+["Швидка модель не бачить картинок","Тільки текст і описи. Виняток — свіжий знімок екрана."],
+["Картинка лише для візуальної сторінки","Сторінка суцільного тексту ніколи не йде зображенням."],
+["Опис і карта — один раз на файл","Прив'язані до відбитка файлу, а не до розмови; повторно не генеруються."],
+["Haiku завжди до 100 тис. токенів","Вище цієї межі запит коштує вп'ятеро дорожче, тому «читає повністю» обмежено 70 тис."],
+["З довгої розмови — останні хвилини","5 хвилин для швидкої, 10 для детальної; раніше йде стислим підсумком, який Haiku оновлює у фоні."],
+["Короткі відповіді","Швидка — до ~120 токенів, детальна — до ~600. Вихід коштує вп'ятеро дорожче за вхід."],
+["Знімок — в одну відповідь","Стиснений до 1280 px (≈1 500 токенів). У наступних відповідях лишається лише згадка про нього."],
+["Тиша не надсилається","У Soniox іде тільки мова; у паузах — лише сигнал «я на зв'язку»."],
+["Усе локальне — безкоштовне","Текст, пошук за словами, вектори й перегляд сторінок рахує Mac."],
+["Рахунок без запитів","Вага — безкоштовним count_tokens, ціна — з usage у кінці кожної відповіді."]
+].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+
+tbl('mktt',['Продукт','Що це','Чим Zmist інший'],[
+["Sufler.ai","хмарний асистент для B2B-продажів: слухає дзвінок і підказує з документів компанії; $59 за користувача на місяць, 100 сторінок на стартовому тарифі","свої ключі без підписки, обсяг файлів без тарифних меж, файли лишаються на Mac, перегляд оригінальної сторінки з цитатою"],
+["Cluely","закритий платний оверлей із підказками наживо","відкритий код, свої ключі, відповіді з твоїх файлів"],
+["Granola","нотатки зустрічі без бота, підсумок після дзвінка","відповідає під час розмови, а не після"],
+["Natively","клон Cluely з відкритим кодом: свої ключі, локальний пошук, «невидимий режим»","простори, рівні точності, чесно без невидимості"],
+["OpenOats","відкритий застосунок для macOS: розпізнавання на Mac, шукає в папці нотаток","PDF, слайди, фото й скани, а не лише текстові нотатки; українська"],
+["Meetily","відкритий нотатник (MIT, понад 33 тис. зірок), локальний Whisper","підказки наживо й робота з файлами"],
+["Final Round AI, Interview Coder","підказки на співбесідах","для навчання й роботи, з матеріалами і ціною розмови"]]);
+
+tbl('techt',['Шар','Обрано','Що ще розглянув','Чому так'],[
+["Застосунок","Swift 6, SwiftUI + AppKit","Electron, Tauri (на них більшість клонів)","нативний доступ до звуку й екрана, миттєвий старт, один .app"],
+["macOS","14.4 і новіші","13, 15","з 14.4 працюють Core Audio taps"],
+["Звук зустрічі","Core Audio process taps: браузери, Zoom, Teams, Slack","ScreenCaptureKit, віртуальний аудіодрайвер","Apple радить taps для звуку без відео; простіший дозвіл; нічого не встановлюється"],
+["Мікрофон","AVAudioEngine з придушенням луни","запис мікрофона через ScreenCaptureKit","окремий канал «ти»; луна прибирається системою"],
+["Розпізнавання","Soniox stt-rt-v6, WebSocket, контекст із термінів простору","AssemblyAI, ElevenLabs Scribe, Deepgram, Apple SpeechAnalyzer","найнижча ціна, українська, мішана мова; Apple безкоштовний, але на старті без української"],
+["Відповіді","Claude API напряму: Haiku 5.5 читає й відбирає, Opus 5.5 або Sonnet 5.5 пише детальну","одна модель на все; моделі через OpenRouter","дешева модель робить об'ємну роботу, дорога — лише фінальну відповідь; кеш Haiku, цитати"],
+["Текст із файлів","PDFKit, розбір XML (ZIPFoundation)","перетворення в PDF через Office чи LibreOffice","працює на будь-якому Mac без сторонніх програм"],
+["Схеми, скани, фото","опис від Haiku + Apple Vision для пошуку","лише OCR","OCR губить схеми й таблиці; опис коштує ≈1 цент за 40 сторінок"],
+["Пошук","FTS5 з триграмами + sqlite-vec, злиття рангів; вектори EmbeddingGemma 2 через Core ML","вектори в хмарі (Voyage, OpenAI); вбудовані вектори Apple; MLX","усе на Mac і в одній базі; триграми розуміють українські відмінки"],
+["Дані","SQLite через GRDB","SwiftData, Core Data","одна база з повнотекстовим і векторним індексами поруч"],
+["Знімки","ScreenCaptureKit (SCScreenshotManager)","старий CGWindowList","можна вирізати власне вікно зі знімка"],
+["Ключі","Keychain","файл налаштувань","ключі не лежать на диску відкрито"],
+["Клавіші","KeyboardShortcuts + перевірка конфліктів","власний обробник Carbon","готовий запис клавіш у налаштуваннях"],
+["Робочі сервіси","MCP connector у Claude API","власні інтеграції з Jira й Figma","один механізм на всі сервіси, лише читання"],
+["Оновлення й реліз","Sparkle 2, Developer ID, нотаризація, .dmg","Mac App Store","без обмежень пісочниці й очікування рецензії; оновлення виходять одразу"],
+["Збірка й тести","GitHub Actions, gitleaks, Swift Testing","—","підпис і нотаризація автоматично; фейки замість платних сервісів"]]);
+
+tbl('sttt',['Сервіс','Ціна за годину наживо','Помилки (англ. тест)','Коментар'],[
+["Soniox v6","$0,12","6,0%","обрано: найдешевший, українська, контекст із термінів"],
+["ElevenLabs Scribe v3 Live","$0,22","7,4%","запасний варіант"],
+["AssemblyAI 3.7 Realtime","$0,30–0,45","4,5%","найточніший у власному тесті; українську перевіряти"],
+["Deepgram Nova-3","≈$0,55 (багатомовний)","8,6%","дорого для нашої задачі"],
+["Apple SpeechAnalyzer","безкоштовно, на Mac","—","на старті без української; згодом — режим «англійська офлайн»"]]);
+
+tbl('coret',['Модуль','Що робить','На чому'],[
+["AudioCapture","мікрофон і звук програм зустрічі — два канали по 16 кГц, тиша відсікається","AVAudioEngine, Core Audio taps"],
+["SonioxClient","звук → текст наживо, контекст із термінів, перепідключення без втрати тексту","URLSessionWebSocketTask, actor"],
+["TranscriptStore","репліки, злиття сусідніх, стислий підсумок ранішого, історія й пошук","GRDB, FTS5"],
+["SpaceStore","простори, розмови, «Про мене», матеріали простору й розмови","GRDB"],
+["FileIngestion","текст сторінок, візуальні сторінки, описи, вага, карта, режим файлу","PDFKit, ZIPFoundation, Vision, count_tokens"],
+["SearchIndex","шматки, вектори, пошук за словами й змістом","EmbeddingGemma 2 (Core ML), sqlite-vec"],
+["ClaudeClient","запити, потік, шари кешу Haiku, цитати, інструменти, MCP","URLSession + SSE"],
+["AnswerEngine","швидка відповідь; відбір сторінок і детальна відповідь; «Ширше»; скасування й повтор","actor"],
+["ScreenCapture","знімки без панелі Zmist, область, стиснення","ScreenCaptureKit"],
+["CostMeter","usage → долари, денний ліміт, заощаджене кешем","actor, usage_log"],
+["Exporter","копіювання, JSON простий і повний, підсумок","Codable"],
+["KeyVault","ключі й токени","Keychain"],
+["HotkeyRouter","глобальні клавіші для обох рук, перевірка конфліктів","KeyboardShortcuts"]]);
+
+tbl('keyt',['Дія','Права рука','Ліва рука'],[["Швидка відповідь","⌘M","⌃⌥A"],["Детальна відповідь","⌘⇧J","⌃⌥D"],["Знімок усього екрана","⌘⇧L","⌃⌥S"],["Знімок області","⌥⌘L","⌃⌥X"],["Плаваюча панель","—","⌃⌥F"],["Підсумок розмови","—","⌃⌥E"]]);
+tbl('keya',['Клавіша','Дія'],[["⌘R","почати чи зупинити запис"],["⌘K","перемкнути простір"],["⌘N","нова розмова"],["⌘L","поле повідомлення"],["Enter / ⌘Enter","текстове питання: швидко / детально"],["⌘V","вставити картинку, файл чи текст"],["Esc","зупинити відповідь"],["⌘O","додати файли"],["⌘F","пошук у розмовах"],["⌘E","експорт JSON"],["⌘,","налаштування"]]);
+
+tbl('roadt',['Етап','Що робимо','Готово, коли'],[
+["1. Каркас","Проєкт Xcode, пакет ZmistCore, підпис і нотаризація в CI, Keychain, майстер першого запуску","підписаний .dmg відкривається на чистому Mac без попереджень"],
+["2. Звук і текст","Core Audio taps, мікрофон, Soniox, чат наживо, перепідключення","20 хв дзвінка в Meet і Zoom: обидва канали в чаті, обрив мережі не губить текст"],
+["3. Відповіді","Швидка й детальна за розмовою й знімком, потік, клавіші для обох рук, лічильник і ліміт","швидка починає текти до 1,5 с; usage збігається з консоллю Anthropic"],
+["4. Ядро файлів","Простори, розбір файлів, візуальні сторінки, описи, карта, «читає повністю», кеш Haiku, відбір сторінок, джерела з переглядом","30 контрольних питань: потрібна сторінка серед відібраних у 95% випадків; на дорогій моделі запис у кеш = 0"],
+["5. Знімки","Увесь екран без панелі, область, вставка, плаваюча панель","знімок слайда дає правильну відповідь про схему"],
+["6. Пошук","Індекс слів і вектори, режим «шукає по ньому», страховка відбору, «Ширше», файл посеред дзвінка","ті самі 30 питань по 1 200 сторінках: не гірше, ніж для малого файлу"],
+["7. Робочі зустрічі","Jira, Confluence, Figma через MCP, лише читання","питання про задачу повертає її статус із посиланням"],
+["8. Шліфування","Усі випадки з таблиці, історія з пошуком, витрати, JSON, Sparkle","кожен рядок таблиці «Усі випадки» відтворено руками"],
+["Реліз 1.0","Годинний справжній дзвінок, README з інструкцією про ключі","викладач ставить застосунок сам за 5 хвилин"]]);
+
+tbl('madet',['Що','Що це','Хто користується','Ціна','Чому потрібне'],[
+["1. Копія оригіналу","файл як є, у папці Zmist","ти — у перегляді джерела; Zmist — якщо треба обробити заново","—","твій файл можна перемістити чи видалити — Zmist не зламається"],
+["2. Текст сторінок","справжній текст кожної сторінки з міткою «файл:сторінка»","швидка модель, детальна модель, пошук","— (локально)","це і є оригінал у вигляді, який модель читає найдешевше"],
+["3. Картинки візуальних сторінок","JPEG 1280 px лише для сторінок зі схемою, графіком, таблицею, сканом, фото","детальна модель; ти — у перегляді","— (локально)","схему й таблицю неможливо передати текстом без втрат"],
+["4. Описи картинок","2–5 речень від Haiku: що намальовано, підписи, цифри; для сканів — дослівний текст","швидка модель і пошук","≈0,02 цента за сторінку, один раз","без опису схема невидима для пошуку й для швидкої моделі"],
+["5. Карта","зміст: рядок на розділ і рядок на сторінку","Haiku під час відбору; детальна модель — для орієнтації","менше цента за 100 сторінок, один раз","модель, яка бачить 8 сторінок, має знати, що є в решті файлу"],
+["6. Пошуковий індекс","шматки тексту по ≈400 токенів: індекс слів і вектори змісту","локальний пошук","— (локально)","знаходить сторінки у файлах, які не читаються повністю, і страхує відбір"]]);
+
+tbl('patht',['Крок','Що відбувається','Чим','Де й скільки','Чому так, а не інакше'],[
+["1. Копія й відбиток","Файл копіюється, рахується SHA-256. Якщо такий відбиток уже є — показується наявний файл, нічого не обробляється.","FileManager, CryptoKit","Mac · миттєво","відбиток гарантує, що за той самий файл не платять двічі, навіть якщо його перейменували"],
+["2. Запис у базу","Рядок у files: назва, тип, розмір, відбиток, власник (простір чи розмова), статус.","GRDB","Mac · миттєво","статус у базі переживає закриття застосунку: обробка продовжиться з місця зупинки"],
+["3. Текст сторінок","PDF — текст кожної сторінки. PPTX, DOCX, XLSX — розбір XML усередині файлу. TXT, MD — як є. Текст без сторінок ділиться на частини по ≈600 токенів.","PDFKit, ZIPFoundation, XMLParser","Mac · секунди","локально, безкоштовно і приватно; після цього кроку файл уже можна використовувати"],
+["4. Пошук за словами","Текст одразу потрапляє в індекс слів.","SQLite FTS5 з триграмами","Mac · миттєво","триграми знаходять слово в будь-якому відмінку; у SQLite немає українського стемера"],
+["5. Візуальні сторінки","Перевірка «чорнила поза текстом»; такі сторінки зберігаються картинками 1280 px.","PDFKit, Core Graphics","Mac · ≈50 мс на сторінку","картинка коштує ≈1 500 токенів, тож робимо її лише там, де вона щось несе"],
+["6. Описи","Кожну візуальну сторінку описує Haiku; запити йдуть паралельно по 8.","Claude Haiku 5.5","хмара · ≈0,02 цента за сторінку","дешевша модель справляється; опис робить схему видимою для пошуку"],
+["7. Вага","Точний підрахунок токенів тексту разом з описами.","count_tokens (безкоштовно)","хмара · частки секунди","оцінка «на око» для української помиляється на десятки відсотків, а від ваги залежить режим"],
+["8. Карта","Haiku читає текст частинами до 90 тис. токенів і пише рядок на сторінку й рядок на розділ.","Claude Haiku 5.5","хмара · менше цента за 100 сторінок","частини до 90 тис. — щоб не перейти поріг дорожчого тарифу Haiku"],
+["9. Вектори","Текст ріжеться на шматки по ≈400 токенів у межах сторінки, з підписом «файл · розділ · сторінка»; кожен стає вектором.","EmbeddingGemma 2 через Core ML, sqlite-vec","Mac · ≈1 хв на 1 000 сторінок, у фоні","модель працює на Mac: безкоштовно, без третього ключа, файли не йдуть ще одній компанії"]]);
+
+tbl('quickt',['Крок','Що відбувається','Де','Час (ціль)','Ціна'],[
+["Старт запису","Прогрів кешу: інструкція, простір, «Про мене», карти й повний текст файлів «читає повністю» записуються в кеш на годину","Haiku","2–4 с у фоні","≈1 цент за 50 тис. токенів, раз на дзвінок"],
+["⌘M","Беруться репліки останніх 5 хвилин і стислий підсумок ранішої розмови","Mac","до 5 мс","—"],
+["Пошук","Лише якщо є файли «шукає»: слова + зміст → 4 найкращі сторінки, їхній оригінальний текст","Mac","20–50 мс","—"],
+["Запит","Кеш + розмова + знайдені сторінки + знімок екрана, якщо він чекає","Haiku","перше слово за 0,5–0,8 с","≈0,1 цента"],
+["Відповідь","1–2 речення потоком; у кінці мітки сторінок, з яких вони взяті → чипи джерел","Haiku","ще ≈0,5 с","входить у ціну запиту"],
+["Облік","usage із кінця потоку → usage_log → лічильник","Mac","—","—"]]);
+
+tbl('deept',['Крок','Що відбувається','Де','Час (ціль)','Ціна'],[
+["⌘⇧J","Беруться репліки останніх 10 хвилин і підсумок ранішого","Mac","до 5 мс","—"],
+["1. Відбір","Haiku з тим самим кешем, що й для швидкої, називає до 8 сторінок, де є відповідь. Якщо є файли «шукає», вона додатково бачить 30 уривків, знайдених пошуком. Крок пропускається, якщо на це питання щойно була швидка відповідь: беруться її джерела.","Haiku","0,6–0,9 с","≈0,1 цента"],
+["2. Страховка","Локальний пошук незалежно додає 3 свої найкращі сторінки","Mac","20–50 мс","—"],
+["3. Складання","Оригінальний текст обраних сторінок; для візуальних — ще й картинка; сусідня сторінка, якщо думка обривається. Стеля — ≈10 тис. токенів","Mac","до 10 мс","—"],
+["4. Запит","Інструкція, простір, «Про мене», карта розділів, розмова, сторінки, знімок екрана. Без кешу","Opus або Sonnet","перше слово за ≈2 с","≈7 центів на Opus, ≈3,5 на Sonnet"],
+["5. Відповідь","Тези потоком; до кожного твердження API повертає цитату й сторінку → чипи джерел","Opus або Sonnet","4–6 с","≈1 цент на Opus"],
+["6. Рідко","Модель просить ще сторінки інструментом. Дозволено один раз","Opus або Sonnet","+3–5 с","ще ≈7 центів"]]);
+
+tbl('pricet',['Модель','Звичайний вхід','Запис у кеш на 5 хв','Запис у кеш на 1 год','Читання з кешу','Вихід'],[
+["Haiku 5.5 (запит до 100 тис.)","$0,10","$0,125","$0,20","$0,01","$0,50"],
+["Haiku 5.5 (запит понад 100 тис.)","$0,50","$0,625","$1,00","$0,05","$2,50"],
+["Sonnet 5.5","$2","$2,50","$4","$0,10","$10"],
+["Opus 5.5","$4","$5","$8","$0,20","$20"]]);
+
+const P={h:{i:.10,o:.50,r:.01,w:.20},o:{i:4,o:20,r:.20,w:8,w5:5,n:'Opus 5.5'},s:{i:2,o:10,r:.10,w:4,w5:2.5,n:'Sonnet 5.5'}};
+const M=1e6,usd=x=>x<0.0005?'$0':x<0.01?'≈'+(x*100).toFixed(1).replace('.',',')+' цента':'$'+x.toFixed(2).replace('.',',');
+{
+const text=46000,img=40*1500,all=text+img,pdf=text+78*1500,fix=6500,out=600,n=6,pages=10000,sys=2500;
+const v=m=>{const o=out*m.o/M;return[
+ n*((pdf+fix)*m.i/M+o),
+ n*((all+fix)*m.i/M+o),
+ n*(all*m.w5/M+fix*m.i/M+o),
+ all*m.w/M+n*(all*m.r/M+fix*m.i/M+o),
+ n*((sys+5000+pages)*m.i/M+o+0.001)]};
+const O=v(P.o),S=v(P.s);
+const names=[["Надіслати PDF як є","Claude сам розбирає PDF: кожна сторінка йде і текстом, і картинкою"],["Увесь текст і всі слайди в кожну відповідь","без кешу"],["Усе в кеші на 5 хв","між детальними питаннями зазвичай більше 5 хв, тож кеш щоразу перезаписується"],["Усе в кеші на 1 год","так було в попередній версії плану"],["Відбір сторінок, без кешу","наш варіант"]];
+tbl('vart',['Спосіб','Пояснення','6 відповідей на Opus','6 відповідей на Sonnet'],names.map((r,i)=>[i===4?'<b>'+r[0]+'</b>':r[0],r[1],i===4?'<b>'+usd(O[i])+'</b>':usd(O[i]),i===4?'<b>'+usd(S[i])+'</b>':usd(S[i])]));
+const per=(sys+5000+pages)*P.o.i/M+out*P.o.o/M+0.001,perC=all*P.o.r/M+fix*P.o.i/M+out*P.o.o/M;
+$('breakeven').textContent='Кеш на годину починає вигравати у відбору сторінок лише після '+Math.ceil(all*P.o.w/M/(per-perC))+' детальних відповідей за один дзвінок: запис коштує '+usd(all*P.o.w/M)+' одразу, а економить близько '+((per-perC)*100).toFixed(1).replace('.',',')+' цента на кожній відповіді. Якість при цьому однакова: в обох випадках модель читає оригінальні сторінки.';
+}
+
+tbl('whyt',['Рішення','Чому','Що розглядав замість','Чому ні'],[
+["Відповідь лише з оригінальних сторінок","переказ губить цифри й точні формулювання","відповідати з конспекту","неточно — саме те, що тебе насторожило"],
+["Карта замість конспекту","потрібна лише навігація; ≈20 токенів на сторінку","конспект на 12 тис. токенів","дублює файл, дорожчий і спокушає відповідати з переказу"],
+["Haiku читає все до 70 тис. токенів","з кешу це 0,07 цента за відповідь; модель бачить документ цілком","завжди шукати шматки, як OpenOats","шматок без сусідів губить зміст; для малих баз повний текст точніший"],
+["Межа 70 тис., а не більше","понад 100 тис. на запит Haiku вп'ятеро дорожча; 30 тис. — запас","90 тис.; 200 тис.","ризик перетнути поріг посеред дзвінка"],
+["Режим на файл, а не на простір","мала записка читається повністю поруч із великим підручником","один режим на все, як у Claude Projects","один великий файл зіпсував би точність для всіх інших"],
+["Дорога модель читає ≈8 відібраних сторінок","≈8 центів за відповідь і жодного запису в кеш","увесь файл у кеші Opus","$0,85 за запис на кожен дзвінок, навіть якщо детальних відповідей не буде"],
+["Сторінки обирає Haiku, а не лише вектори","розуміє «а чому ви це взяли?» з розмови; вона читала весь файл","лише векторний пошук","вектори плутаються на займенниках і коротких питаннях"],
+["Не агент на дорогій моделі","один запит замість кількох","Opus сам шукає інструментами по файлах","кожен раунд — знову повна ціна входу і ще 3–5 секунд"],
+["Пошук страхує відбір","друга незалежна думка безкоштовно й за 30 мс","довіряти одному відбору","дві різні помилки рідко збігаються"],
+["Моделі дається ціла сторінка, шматок — лише покажчик","сторінка зберігає таблицю й думку цілими","давати моделі 3–5 шматків","шматок обриває таблицю посередині"],
+["Картинка лише для візуальних сторінок","нативний PDF — це текст і картинка кожної сторінки","надіслати PDF як є","78 сторінок ≈ 163 тис. токенів на кожну відповідь"],
+["Опис схеми від Haiku, один раз","≈0,02 цента; схема стає видимою для пошуку й швидкої моделі","лише OCR; або давати Haiku картинки щоразу","OCR бачить підписи, але не зв'язки; картинки сповільнюють швидку відповідь"],
+["Слова (триграми) + вектори, злиття рангів","слова ловлять назви й числа, вектори — синоніми й переклад","лише вектори","«STM32F103» чи «п. 4.2» вектором шукається погано"],
+["Вектори рахує Mac (EmbeddingGemma 2)","безкоштовно, приватно, понад 100 мов","Voyage чи OpenAI, як в інших","третій ключ, гроші й ще одна компанія з твоїми файлами"],
+["Картинки йдуть усередині запиту","в Anthropic нічого не лежить; видалення просте","Files API","файли зберігалися б на їхньому боці; повернемось до цього, якщо завантаження картинок додасть понад секунду"],
+["Кеш Haiku на годину, не на 5 хв","паузи між питаннями довші за 5 хв; різниця — частки цента","5 хв","кеш перезаписувався б по кілька разів за дзвінок"],
+["Індекси будуються для всіх файлів","перемикання режиму миттєве; страховка працює завжди","лише для великих","локальний індекс нічого не коштує"]]);
+
+tbl('otht',['Хто','Як вони роблять','Що беремо','Що робимо інакше'],[
+["Anthropic, «Contextual Retrieval»","Радить: базу до ≈200 тис. токенів давати моделі цілком із кешем. Для більших — шматки з дописаним контекстом, слова + вектори, потім реранкінг: на 49% менше промахів, з реранкінгом — на 67%","повний текст для малого обсягу; пошук за словами й змістом; підпис на шматку; реранкінг — у нас це відбір Haiku","повний текст отримує дешева модель, а не дорога"],
+["Claude Projects","Поки знання вміщаються у вікно — усе в контексті; далі автоматично вмикається пошук інструментом; може повернутись назад","автоматичний перехід без налаштувань","режим окремо на кожен файл, і видно, який файл у якому режимі"],
+["OpenOats","Лише .md і .txt. Шматки по 80–500 слів за заголовками, з «хлібними крихтами». Вектори Voyage або Ollama, реранк до 10 кандидатів. У модель ідуть 3–5 шматків","підпис-крихти на шматку; локальні вектори","PDF, слайди, фото; модель отримує цілі сторінки; пошук лише за клавішею, а не кожні 90 секунд"],
+["Natively","PDF, DOCX, TXT; SQLite + sqlite-vec; вектори на вибір. Файл, що вміщається, читається цілком. Окремий прохід прибирає твердження, яких немає в документах","sqlite-vec; «вміщається — читай цілком»","джерело й ціна на кожній відповіді; перевірка джерел — через цитати API, без окремого проходу"],
+["Claude, вбудована підтримка PDF","Кожна сторінка йде і текстом (1 500–3 000 токенів), і картинкою","ідею «текст і картинка разом»","лише для візуальних сторінок і лише для відібраних"],
+["Vercel, агент без векторів","Агент шукає по файлах командами grep, find, cat; векторної бази немає","інструменти «знайти» й «відкрити сторінку» як запасний хід","агент — це кілька дорогих раундів; у нас один запит"]]);
+
+tbl('fmtt',['Формат','Що таке «сторінка»','Що дістає Zmist','Картинки','Примітка'],[
+["PDF з текстом","сторінка PDF","текст кожної сторінки","лише сторінки з графікою чи таблицями","найкращий формат для слайдів"],
+["PDF-скан","сторінка PDF","текст дослівно переписує Haiku","усі сторінки","Apple Vision додатково розпізнає текст для пошуку за словами"],
+["PPTX","слайд","текст слайда й нотатки доповідача","картинки, вбудовані в слайд","макет слайда не відтворюється; потрібен точний вигляд — експортуй у PDF"],
+["DOCX","частина ≈600 токенів у межах розділу","текст, заголовки, таблиці","вбудовані картинки","джерело показується як «розділ … , ч. 3»"],
+["TXT, MD, код","частина ≈600 токенів","як є","немає","найдешевше: з хмари потрібна лише карта"],
+["CSV, XLSX","аркуш або 200 рядків","таблиця як текст, до 2 000 рядків","немає","якщо рядків більше — попередження й перші 2 000"],
+["JPG, PNG, HEIC","одне фото","переписаний текст і опис від Haiku","саме фото, зменшене до 1280 px","оригінал лишається в папці Zmist"],
+["Вставлений текст","частина ≈600 токенів","як є","немає","у чаті понад 1 000 символів згортається в картку"]]);
+
+tbl('dbt',['Таблиця','Що в ній'],[
+["spaces","назва, іконка, опис, «Про мене», модель, перемикачі"],
+["conversations","простір, тема, початок і кінець, вартість, стислий підсумок"],
+["messages","репліки й відповіді: хто, текст, час, модель, джерела"],
+["files","власник (простір чи розмова), відбиток, вага, режим (повністю чи пошук), статус"],
+["pages","номер, оригінальний текст, чи візуальна, шлях до картинки, опис, чи ввімкнена"],
+["maps","карта розділів і карта сторінок кожного файлу"],
+["chunks","шматок, сторінка, підпис + індекс слів (FTS5) і вектори (sqlite-vec)"],
+["attachments","знімки екрана й картинки розмови"],
+["usage_log","кожен запит: крок, модель, токени входу, кешу, виходу, час, ціна"]]);
+
+const SC=[
+{n:"Малий PDF",t:"PDF, 10 сторінок тексту",ex:"Наприклад, методичка або вимоги до роботи.",md:"читає повністю",q:9300,dp:7000,pi:7000,po:300,tm:"2–3 секунди",qs:"весь текст файлу",ds:"усі 10 сторінок — файл малий, відбір не потрібен",st:[
+"Копія в папку Zmist й відбиток SHA-256.",
+"PDFKit дістає текст кожної сторінки. «Чорнила поза текстом» немає, тож жодна сторінка не стає картинкою й описів не треба.",
+"Підрахунок токенів: ≈7 000. Місце в бюджеті є → режим «читає повністю».",
+"Haiku складає карту — один запит, частки цента.",
+"Індекс слів готовий одразу, вектори — за кілька секунд.",
+"⌘M: Haiku відповідає, маючи перед собою весь текст.",
+"⌘⇧J: файл цілком менший за стелю в 10 тис. токенів, тому дорога модель отримує всі 10 сторінок в оригіналі. Відбір пропускається."]},
+{n:"Презентація",t:"Презентація, 40 слайдів (PDF)",ex:"На кожному слайді — схема, графік або фото.",md:"читає повністю",q:15000,dp:8500,pi:72000,po:6600,tm:"≈20–30 секунд",qs:"текст слайдів і описи схем",ds:"≈5 відібраних слайдів: текст і картинка кожного",st:[
+"Копія й відбиток.",
+"PDFKit дістає текст слайдів — ≈6 000 токенів. На кожному слайді є графіка, тому всі 40 зберігаються картинками 1280 px.",
+"Haiku один раз описує кожен слайд: що на схемі, які підписи, які цифри — ≈150 токенів на слайд. Запити йдуть паралельно.",
+"Вага тексту з описами ≈12 000 → «читає повністю».",
+"Карта: рядок на слайд.",
+"⌘M: Haiku читає текст і описи всіх слайдів. Картинок вона не бачить — це й тримає відповідь у межах секунди.",
+"⌘⇧J: Haiku називає потрібні слайди; дорога модель отримує їх картинками, тобто бачить справжню схему, а не опис.",
+"Якщо це PPTX, а не PDF: текст, нотатки доповідача й вбудовані картинки дістаються так само, але вигляд слайда цілком не відтворюється."]},
+{n:"Конспект лекцій",t:"Конспект лекцій, 150 сторінок",ex:"Багато тексту, з десяток сторінок зі схемами.",md:"шукає по ньому",search:1,q:5500,qf:3000,dp:8000,pi:115000,po:5000,tm:"≈1–2 хвилини",qs:"карту файлу і 4 знайдені сторінки в оригіналі",ds:"≈8 відібраних сторінок: оригінальний текст, схеми — картинками",st:[
+"Копія, відбиток, текст сторінок. Десять сторінок зі схемами стають картинками й отримують описи.",
+"Вага тексту ≈100 000 — більше за 70 тис. → режим «шукає по ньому». Перемикач «Читати повністю» для цього файлу недоступний.",
+"Haiku складає карту двома частинами по ≈50 тис. токенів: ≈3 500 токенів на всі 150 сторінок.",
+"Текст ріжеться на ≈250 шматків; вектори рахуються на Mac за кілька секунд.",
+"У кеші Haiku лежить лише карта, а не файл.",
+"⌘M: локальний пошук за останніми репліками знаходить 4 сторінки; їхній оригінальний текст іде в запит разом із картою.",
+"⌘⇧J: пошук дає 30 уривків, Haiku за ними й за картою називає до 8 сторінок, дорога модель читає їх в оригіналі.",
+"Відповідь в обох випадках пишеться з тексту сторінок — карта лише допомагає їх знайти."]},
+{n:"Три підручники",t:"Три підручники, 1 200 сторінок",ex:"Матеріалів у десять разів більше, ніж модель читає за раз.",md:"шукає по ньому",search:1,q:28000,qf:3000,dp:10000,pi:950000,po:41000,tm:"≈5–10 хвилин у фоні",qs:"карту всіх файлів і 4 знайдені сторінки в оригіналі",ds:"≈8 відібраних сторінок в оригіналі",st:[
+"Копія, текст, візуальні сторінки з описами — як завжди. Підготовка коштує понад 10 центів, тому Zmist спершу показує суму й питає.",
+"Вага ≈800 000 токенів → «шукає по ньому».",
+"Карта: ≈26 000 токенів на 1 200 сторінок. Вона вміщається в кеш Haiku, тож модель знає, що де лежить у всіх трьох книгах.",
+"≈2 000 шматків; вектори рахуються на Mac близько хвилини. Пошук за словами працює вже через секунди.",
+"⌘M: пошук → 4 сторінки → Haiku відповідає за їхнім оригінальним текстом.",
+"⌘⇧J: пошук → 30 уривків → Haiku обирає до 8 сторінок → дорога модель читає оригінали.",
+"Якщо цього мало, дорога модель один раз просить ще сторінки сама — за картою розділів."]},
+{n:"Лише фото",t:"5 фото дошки чи зошита",ex:"HEIC з телефона, JPG або PNG.",md:"читає повністю",q:4200,dp:9500,pi:9500,po:2150,tm:"≈5 секунд",qs:"переписаний текст і описи малюнків",ds:"усі 5 фото і переписаний текст",st:[
+"Кожне фото зменшується до 1280 px по довшій стороні — ≈1 500 токенів. Оригінал лишається в папці Zmist.",
+"Тексту у файлі немає, тому кожне фото — візуальна сторінка.",
+"Haiku переписує текст із фото й описує малюнки, схеми та формули.",
+"Apple Vision паралельно розпізнає текст локально — для пошуку за словами.",
+"Вага тексту ≈2 000 → «читає повністю».",
+"⌘M: Haiku читає переписаний текст. ⌘⇧J: усі п'ять фото вміщаються в стелю, тож дорога модель бачить їх усі.",
+"Застереження: нерозбірливий почерк Haiku може переписати з помилкою. Для важливого тисни ⌘⇧J — там модель дивиться на саме фото."]},
+{n:"Скан",t:"Скан, 30 сторінок без текстового шару",ex:"PDF, зроблений сканером або застосунком на телефоні.",md:"читає повністю",q:17600,dp:10000,pi:60000,po:15600,tm:"≈30–40 секунд",qs:"дослівно переписаний текст",ds:"≈5 відібраних сторінок: картинка скана і переписаний текст",st:[
+"PDFKit повертає порожній текст — так Zmist розуміє, що це скан.",
+"Кожна сторінка стає картинкою; Haiku переписує її текст дослівно. Для української й таблиць це надійніше за звичайне розпізнавання.",
+"Apple Vision локально розпізнає текст для пошуку за словами.",
+"Вага тексту ≈15 000 → «читає повністю».",
+"⌘⇧J: дорога модель отримує картинки відібраних сторінок, тож помилка переписування їй не страшна — вона читає сам скан."]},
+{n:"Лише текст",t:"Три текстові файли: .md, .txt, .docx",ex:"Нотатки, чернетка доповіді, відповіді на питання.",md:"читає повністю",q:22700,dp:6000,pi:20000,po:700,tm:"1–2 секунди",qs:"весь текст",ds:"≈8 відібраних частин тексту",st:[
+".txt і .md читаються як є; з .docx Zmist дістає текст, заголовки й таблиці.",
+"Сторінок у таких файлах немає, тому текст ділиться на частини по ≈600 токенів у межах розділів.",
+"Картинок немає — отже, жодного опису. З хмари потрібна лише карта.",
+"Вага ≈20 000 → «читає повністю».",
+"Це найдешевший вид матеріалів."]},
+{n:"Вставлений текст",t:"Вставлений текст, 20 000 символів",ex:"Скопіював багато тексту з чату, сайту чи документа.",md:"читає повністю",q:10300,dp:8000,pi:8000,po:300,tm:"миттєво",qs:"весь текст",ds:"весь текст — він менший за стелю",st:[
+"У матеріалах простору — кнопка «Вставити текст». У розмові — просто ⌘V у поле чату.",
+"У чаті текст, довший за 1 000 символів, згортається в картку-матеріал цієї розмови, а не стає повідомленням.",
+"Зберігається в базі з назвою; файлу на диску немає. Ділиться на частини по ≈600 токенів.",
+"20 000 символів українською — приблизно 8 000 токенів; точну цифру дає підрахунок Claude.",
+"⌘⇧J: 8 000 токенів менше за стелю, тому дорога модель читає текст цілком."]},
+{n:"Посеред дзвінка",t:"Файл посеред дзвінка: PDF, 20 сторінок",ex:"Співрозмовник щойно надіслав документ, і про нього питають.",md:"читає повністю, якщо є місце",q:16500,dp:7000,pi:14000,po:500,tm:"2–3 секунди",qs:"матеріали простору і цей файл",ds:"≈8 відібраних сторінок з усіх матеріалів",mid:1,st:[
+"Перетягнув у чат — картка файлу й рядок «додано до цієї розмови». Жодних питань.",
+"Текст дістається локально за секунди, і вже наступна відповідь його бачить.",
+"Файл лягає в окремий шар кешу Haiku — після матеріалів простору. Простір не перезаписується; дописується лише новий шар.",
+"Якщо в бюджеті 70 тис. лишилося місце — «читає повністю». Якщо ні — «шукає по ньому»; уже готові матеріали посеред дзвінка не чіпаються.",
+"Карта й вектори доїжджають у фоні; до того працюють повний текст і пошук за словами.",
+"Після дзвінка — кнопка «У простір». Тоді бюджет простору перераховується у фоні."]}];
+const kt=x=>x>=1e6?(x/1e6).toFixed(1).replace('.',',')+' млн':(x>=10000?Math.round(x/1000):(x/1000).toFixed(1).replace('.',','))+' тис.';
+let si=1,mi='o';
+$('scn').innerHTML=SC.map((s,n)=>`<button type="button" data-i="${n}" aria-pressed="false">${s.n}</button>`).join('');
+const scen=()=>{const s=SC[si],m=P[mi];
+const prep=(s.pi*P.h.i+s.po*P.h.o)/M;
+const quick=(s.q*P.h.r+(3000+(s.qf||0))*P.h.i+120*P.h.o)/M;
+const sel=(s.q*P.h.r+(3000+(s.search?6000:0))*P.h.i+30*P.h.o)/M;
+const din=2500+5000+s.dp;
+const det=(din*m.i+600*m.o)/M+sel;
+const warm=s.q*P.h.w/M;
+for(const b of $('scn').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.i===si?'true':'false');
+for(const b of $('mdl').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.m===mi?'true':'false');
+$('scen').innerHTML=`<span class="badge">Режим: ${s.md}</span><h3>${s.t}</h3><p>${s.ex}</p>
+<div class="facts">
+<div><b>Підготовка, один раз</b><span>${s.tm}</span><small>${usd(prep)} — ${s.pi>30000?'описи й карта':'карта'} від Haiku</small></div>
+<div><b>Швидка відповідь читає</b><span>${s.qs}</span><small>${usd(quick)} за відповідь · у кеші ≈${kt(s.q)}</small></div>
+<div><b>Детальна відповідь бачить</b><span>${s.ds}</span><small>≈${kt(din)} токенів входу · ${m.n}</small></div>
+<div><b>Ціна детальної</b><span>${usd(det)} кожна</span><small>однаково перша й десята: кешу на ${m.n} немає</small></div>
+</div>
+<ol>${s.st.map(x=>`<li>${x}</li>`).join('')}</ol>
+<p class="note" style="margin-top:10px">${s.mid?'Цифри — лише за цей файл, без матеріалів простору. ':''}Прогрів кешу Haiku при старті запису: ${usd(warm)}. У ціну відповіді входить і розмова: ≈3 тис. токенів для швидкої, ≈5 тис. для детальної.</p>`};
+$('scn').addEventListener('click',e=>{const b=e.target.closest('button');if(b){si=+b.dataset.i;scen()}});
+$('mdl').addEventListener('click',e=>{const b=e.target.closest('button');if(b){mi=b.dataset.m;scen()}});
+scen();
+
+const me=t=>`<div class="bub me">${t}</div>`;
+const oth=(t,ty)=>`<div class="bub oth${ty?' typing':''}"><b>Викладач</b>${t}</div>`;
+const shot=w=>`<div class="shot"><div class="mini"><div></div></div><small>Знімок · слайд 4${w?' · чекає на відповідь':''}</small></div>`;
+const quick=`<div class="card"><div class="h">Швидка · Haiku 5.5 · 0,9 с</div>STM32 точніше міряє, довше працює від батареї й має всі потрібні інтерфейси.</div>`;
+const deep=`<div class="card"><div class="h">Детальна · Opus 5.5 · 6,8 с</div>Вибір STM32 — через три вимоги проєкту:<ul><li>12-бітний АЦП — точніші вимірювання.</li><li>Режими низького споживання — довго від батареї.</li><li>Апаратні I²C і SPI для BME280 і ESP32.</li></ul><div class="src">Записка, с. 12, 15 · Презентація, слайд 4</div></div>`;
+const S=[
+["Ти показуєш презентацію","Zmist слухає мікрофон і звук програми зустрічі та пише розмову як чат: ти справа, співрозмовник зліва.",()=>me('На четвертому слайді — апаратна частина.')+me('Дані з датчика йдуть через STM32 на ESP32, а звідти на сервер.')+oth('Чому ви взяли…',1)],
+["Викладач ставить питання","Текст з'являється наживо, із затримкою менше секунди. Zmist нічого не генерує, поки ти не натиснеш клавішу, — токени не витрачаються даремно.",()=>me('Дані з датчика йдуть через STM32 на ESP32, а звідти на сервер.')+oth('Чому ви взяли STM32, а не звичайну Arduino?')],
+["⌘⇧L або ⌃⌥S — знімок","Zmist знімає екран, вирізає свою панель і кладе мініатюру в чат з позначкою «чекає на відповідь». Сама відповідь — окремою клавішею.",()=>me('Дані з датчика йдуть через STM32 на ESP32, а звідти на сервер.')+oth('Чому ви взяли STM32, а не звичайну Arduino?')+shot(1)],
+["⌘M або ⌃⌥A — швидка","Haiku 5.5 за ~1 секунду: одне-два речення, які можна одразу сказати вголос. Він врахував і питання, і знімок слайда.",()=>oth('Чому ви взяли STM32, а не звичайну Arduino?')+shot(0)+quick],
+["⌘⇧J або ⌃⌥D — детальна","Opus 5.5 або Sonnet 5.5 за 5–10 секунд: тези з фактами й посиланнями на сторінку записки та слайд. Швидка відповідь лишається вгорі картки.",()=>shot(0)+quick+deep]];
+let i=0;
+$('chips').innerHTML=S.map((s,n)=>`<button type="button" data-i="${n}" aria-pressed="false">${n+1}. ${s[0].replace(' — ',' · ')}</button>`).join('');
+const show=(n,anim)=>{i=Math.max(0,Math.min(S.length-1,n));$('chat').innerHTML=S[i][2]();$('capt').textContent=S[i][0];$('capd').textContent=S[i][1];for(const b of $('chips').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.i===i?'true':'false');$('crop').classList.toggle('on',i===2);const f=$('flash');f.classList.remove('go');if(i===2&&anim){void f.offsetWidth;f.classList.add('go')}$('prev').disabled=i===0;$('next').textContent=i===S.length-1?'Спочатку':'Далі'};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i,true)});
+$('prev').addEventListener('click',()=>show(i-1,true));
+$('next').addEventListener('click',()=>show(i===S.length-1?0:i+1,true));
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')show(i+1,true);if(e.key==='ArrowLeft')show(i-1,true)});
+show(1,false);
+}
+</script>
+</body>
+</html>

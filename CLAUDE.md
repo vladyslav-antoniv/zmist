@@ -16,6 +16,10 @@ code, comments, docs, commit messages, PR text — is in English.
   - `2026-12-01-zmist-1.0/` — the 1.0 design. Open `index.md` first. Read §3
     «File core» and §4 «Answers» before touching anything that reads files or
     builds a request; §9 «Roadmap» before starting a stage.
+- `docs/design/` — **what it looks like.** A mockup of every screen in
+  `screens/` and the full design document `plan-uk.html` (Ukrainian). Look at
+  the mockup before building a screen. The spec decides behavior; where the
+  two differ the spec wins, and the difference is a finding.
 - **A spec is a folder**: `index.md` plus one file per top-level section, named
   by its number (`3-file-core.md` is §3). `index.md` stays short: why, the
   decisions in a few lines, a table of sections.
