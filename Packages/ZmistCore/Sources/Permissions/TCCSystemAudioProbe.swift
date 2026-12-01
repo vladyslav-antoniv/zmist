@@ -6,7 +6,8 @@ import Foundation
 /// first recording shows the system prompt instead.
 public struct TCCSystemAudioProbe: SystemAudioPermissionProbe {
     private typealias Preflight = @convention(c) (CFString, CFDictionary?) -> Int
-    private typealias Request = @convention(c) (CFString, CFDictionary?, @convention(block) (Bool) -> Void) -> Void
+    // TCC calls the block after the user answers the dialog, so it must be @escaping.
+    private typealias Request = @convention(c) (CFString, CFDictionary?, @escaping @convention(block) (Bool) -> Void) -> Void
 
     private static let service = "kTCCServiceAudioCapture"
     private static let frameworkPath = "/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC"
