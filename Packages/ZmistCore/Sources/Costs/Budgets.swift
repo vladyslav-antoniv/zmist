@@ -22,6 +22,8 @@ public enum Budgets {
     /// Utterances sent verbatim with a detailed answer.
     public static let detailedConversationWindow: Duration = .seconds(10 * 60)
     public static let rollingSummaryInterval: Duration = .seconds(10 * 60)
+    /// How often the recording asks whether the summary is due.
+    public static let summaryCheckInterval: Duration = .seconds(60)
     /// Pages local search adds to a quick answer when some files are «searched».
     public static let quickSearchPages = 4
     /// Snippets that travel with page selection when some files are «searched».

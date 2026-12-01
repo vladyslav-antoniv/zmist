@@ -11,10 +11,23 @@ public final class RecordingController {
 
     private let conversations: any ConversationStore
     private let makeDependencies: @MainActor () -> RecordingSession.Dependencies
+    private let answers: AnswerEnvironment?
+    private var background: [Task<Void, Never>] = []
 
-    public init(conversations: any ConversationStore, makeDependencies: @escaping @MainActor () -> RecordingSession.Dependencies) {
+    public init(
+        conversations: any ConversationStore, answers: AnswerEnvironment? = nil,
+        makeDependencies: @escaping @MainActor () -> RecordingSession.Dependencies
+    ) {
         self.conversations = conversations
+        self.answers = answers
         self.makeDependencies = makeDependencies
+    }
+
+    /// Answers for any conversation, recording or not: typed questions work
+    /// without a call (1.0 spec §1.1).
+    public func makeAnswerCoordinator(for conversation: Conversation, space: Space) -> AnswerCoordinator? {
+        guard let answers, let conversationId = conversation.id else { return nil }
+        return AnswerCoordinator(conversation: conversation, dependencies: answers.dependencies(space: space, conversationId: conversationId))
     }
 
     public var isRecording: Bool { active?.isRecording == true }
@@ -36,8 +49,10 @@ public final class RecordingController {
                 context: SpeechContext(terms: terms, topic: topic, description: space.description)
             )
             model.attach(session, channels: dependencies.sources.count)
+            model.answers = makeAnswerCoordinator(for: conversation, space: space)
             try await session.start()
             startError = nil
+            if !recordOnly { startBackgroundWork(model: model, space: space, conversationId: conversationId, start: start) }
             return model
         } catch {
             startError = String(describing: error)
@@ -49,7 +64,40 @@ public final class RecordingController {
 
     public func stopRecording() async {
         guard let model = active else { return }
+        background.forEach { $0.cancel() }
+        background.removeAll()
+        model.answers?.stopAll()
         await model.stopRecording()
+    }
+
+    /// The two automatic requests the spec allows, both skipped in «Record
+    /// only»: warming the Haiku cache and refreshing the rolling summary.
+    private func startBackgroundWork(model: ConversationModel, space: Space, conversationId: Int64, start: Date) {
+        guard let answers else { return }
+        background.append(Task { [weak model] in
+            do {
+                let context = try await answers.context(space, conversationId)
+                try await CacheWarmer(provider: answers.provider, usage: answers.usage).warm(context: context, conversationId: conversationId)
+            } catch {
+                model?.report(.backgroundRequest(String(describing: error)))
+            }
+        })
+        let summarizer = RollingSummarizer(
+            writer: HaikuSummaryWriter(provider: answers.provider, usage: answers.usage, conversationId: conversationId),
+            database: answers.database, conversationId: conversationId, recordingStart: start
+        )
+        background.append(Task { [weak model] in
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: Budgets.summaryCheckInterval)
+                    try await summarizer.refreshIfDue(now: Date())
+                } catch is CancellationError {
+                    return
+                } catch {
+                    model?.report(.backgroundRequest(String(describing: error)))
+                }
+            }
+        })
     }
 
     /// Leaves the finished conversation's screen.

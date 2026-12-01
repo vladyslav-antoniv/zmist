@@ -14,6 +14,8 @@ public final class ConversationModel {
     public private(set) var isRecording = false
     public private(set) var loadError: String?
     public var draft = ""
+    /// Quick and detailed answers for this conversation.
+    public var answers: AnswerCoordinator?
 
     private let store: any ConversationStore
     private var session: RecordingSession?
@@ -77,6 +79,10 @@ public final class ConversationModel {
                 problems.append(.storage(String(describing: error)))
             }
         }
+    }
+
+    func report(_ problem: RecordingProblem) {
+        if !problems.contains(problem) { problems.append(problem) }
     }
 
     func apply(_ update: RecordingUpdate) {
