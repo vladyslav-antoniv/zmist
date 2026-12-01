@@ -66,7 +66,7 @@ struct ScenarioTests {
         let folder = try FixtureFactory.folder()
         _ = try await pipeline.add(.file(try FixtureFactory.pdf((1...150).map { .init(text: FixtureFactory.prose($0, paragraphs: 6)) }, in: folder)), owner: .space(spaceId))
         let spaceBefore = try await MaterialRepository(database: database).materials(of: .space(spaceId))
-        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: spaceId, topic: "", at: Date())
+        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: spaceId, topic: "", at: Date(), recordOnly: false)
         let slides = try FixtureFactory.pdf((1...60).map { .init(text: FixtureFactory.prose($0, paragraphs: 8)) }, in: folder, name: "mid-call.pdf")
         _ = try await pipeline.add(.file(slides), owner: .conversation(conversation.id!))
         let midCall = try #require(try await MaterialRepository(database: database).materials(of: .conversation(conversation.id!)).first)

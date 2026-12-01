@@ -9,7 +9,7 @@ public struct ConversationSummary: Sendable, Hashable, Identifiable {
 }
 
 public protocol ConversationStore: Sendable {
-    func startConversation(spaceId: Int64, topic: String, at start: Date) async throws -> Conversation
+    func startConversation(spaceId: Int64, topic: String, at start: Date, recordOnly: Bool) async throws -> Conversation
     func endConversation(id: Int64, at end: Date) async throws
     func pastConversations(spaceId: Int64) async throws -> [ConversationSummary]
     func messages(conversationId: Int64) async throws -> [StoredMessage]
@@ -33,9 +33,9 @@ public struct DatabaseConversationStore: ConversationStore {
         self.database = database
     }
 
-    public func startConversation(spaceId: Int64, topic: String, at start: Date) async throws -> Conversation {
+    public func startConversation(spaceId: Int64, topic: String, at start: Date, recordOnly: Bool) async throws -> Conversation {
         try await database.writer.write { db in
-            var conversation = Conversation(spaceId: spaceId, topic: topic, startedAt: start)
+            var conversation = Conversation(spaceId: spaceId, topic: topic, startedAt: start, recordOnly: recordOnly)
             try conversation.insert(db)
             return conversation
         }

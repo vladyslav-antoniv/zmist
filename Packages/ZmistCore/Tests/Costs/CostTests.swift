@@ -41,7 +41,7 @@ struct CostLedgerTests {
         let database = try AppDatabase.inMemory()
         let space = try await DatabaseSpaceStore(database: database).insertSpace(Space(name: "s", icon: .book))
         let start = Date(timeIntervalSince1970: 1_800_000_000)
-        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "", at: start)
+        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "", at: start, recordOnly: false)
         let recorder = DatabaseUsageRecorder(database: database)
         let rows: [(UsageStep, Money)] = [(.transcription, .dollars(0.14)), (.quickAnswer, .dollars(0.001)), (.cacheWarm, .dollars(0.01)),
                                          (.pageSelection, .dollars(0.001)), (.detailedAnswer, .dollars(0.08)), (.pageDescription, .dollars(0.0002))]

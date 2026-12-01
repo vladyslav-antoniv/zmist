@@ -44,7 +44,7 @@ public final class RecordingController {
         guard active == nil, let spaceId = space.id else { return active }
         let start = Date()
         do {
-            let conversation = try await conversations.startConversation(spaceId: spaceId, topic: topic, at: start)
+            let conversation = try await conversations.startConversation(spaceId: spaceId, topic: topic, at: start, recordOnly: recordOnly)
             guard let conversationId = conversation.id else { return nil }
             let model = ConversationModel(conversation: conversation, store: conversations, recordOnly: recordOnly, otherSideLabel: space.otherSideLabel)
             active = model

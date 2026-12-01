@@ -13,6 +13,10 @@ enum Schema {
         migrator.registerMigration("v3-other-side-name") { db in
             try db.execute(sql: "ALTER TABLE spaces ADD COLUMN other_side_name TEXT NOT NULL DEFAULT ''")
         }
+        migrator.registerMigration("v4-conversation-record-only-and-summary") { db in
+            try db.execute(sql: "ALTER TABLE conversations ADD COLUMN record_only BOOLEAN NOT NULL DEFAULT 0")
+            try db.execute(sql: "ALTER TABLE conversations ADD COLUMN after_call_summary TEXT")
+        }
     }
 
     private static let v1 = """

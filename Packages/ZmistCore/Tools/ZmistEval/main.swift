@@ -30,7 +30,7 @@ for name in set.files {
     case .added(let id), .alreadyPresent(let id): fileIds[name] = id
     }
 }
-let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "evaluation", at: Date())
+let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "evaluation", at: Date(), recordOnly: false)
 let materials = MaterialAnswers(database: database, folders: folders, embedder: HashingEmbedder(), provider: client)
 let result = try await EvaluationRunner(materials: materials, space: space, conversationId: conversation.id!, fileIds: fileIds).run(set)
 for row in result.rows {

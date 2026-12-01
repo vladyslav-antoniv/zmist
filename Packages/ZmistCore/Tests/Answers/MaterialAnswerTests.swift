@@ -14,7 +14,7 @@ struct MaterialAnswerTests {
         for source in sources {
             if case .added(let id) = try await pipeline.add(source, owner: .space(space.id!)) { ids.append(id) }
         }
-        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "", at: Date())
+        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "", at: Date(), recordOnly: false)
         let answers = MaterialAnswers(database: database, folders: folders, embedder: HashingEmbedder(), provider: provider)
         return (answers, space, conversation.id!, database, ids)
     }
@@ -101,7 +101,7 @@ struct DetailedAnswerFlowTests {
         guard case .added(let fileId) = try await pipeline.add(.pastedText(name: "Записка", text: FixtureFactory.prose(1, paragraphs: 4)), owner: .space(space.id!)) else {
             throw IngestionError.empty
         }
-        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "", at: Date())
+        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "", at: Date(), recordOnly: false)
         let materials = MaterialAnswers(database: database, folders: folders, embedder: HashingEmbedder(), provider: provider)
         let coordinator = AnswerCoordinator(conversation: conversation, dependencies: AnswerDependencies(
             provider: provider, conversations: DatabaseConversationStore(database: database), usage: DatabaseUsageRecorder(database: database),

@@ -16,7 +16,7 @@ struct EvaluationTests {
         let (pipeline, database, _, folders) = try PipelineHarness.make()
         let space = try await DatabaseSpaceStore(database: database).insertSpace(Space(name: "e", icon: .star))
         guard case .added(let fileId) = try await pipeline.add(.pastedText(name: "book", text: textbook), owner: .space(space.id!)) else { return }
-        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "", at: Date())
+        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "", at: Date(), recordOnly: false)
         let provider = FakeAnswerProvider([.answer("f\(fileId):7", TokenUsage(inputTokens: 100)), .answer("f\(fileId):9", TokenUsage(inputTokens: 100))])
         let materials = MaterialAnswers(database: database, folders: folders, embedder: HashingEmbedder(), provider: provider)
         let set = EvaluationSet(files: ["book"], questions: [

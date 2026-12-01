@@ -14,6 +14,10 @@ public struct Conversation: Sendable, Hashable, Identifiable, TableRecord, Snake
     public var rollingSummary: String
     /// The last utterance time the rolling summary covers.
     public var summaryCoversUntil: Date?
+    /// Recorded in «Record only» (screen 14 says so).
+    public var recordOnly: Bool
+    /// Written only on ⌃⌥E or the button on screen 13; `nil` until then.
+    public var afterCallSummary: String?
 
     public init(
         id: Int64? = nil,
@@ -22,7 +26,9 @@ public struct Conversation: Sendable, Hashable, Identifiable, TableRecord, Snake
         startedAt: Date = Date(),
         endedAt: Date? = nil,
         rollingSummary: String = "",
-        summaryCoversUntil: Date? = nil
+        summaryCoversUntil: Date? = nil,
+        recordOnly: Bool = false,
+        afterCallSummary: String? = nil
     ) {
         self.id = id
         self.spaceId = spaceId
@@ -31,5 +37,7 @@ public struct Conversation: Sendable, Hashable, Identifiable, TableRecord, Snake
         self.endedAt = endedAt
         self.rollingSummary = rollingSummary
         self.summaryCoversUntil = summaryCoversUntil
+        self.recordOnly = recordOnly
+        self.afterCallSummary = afterCallSummary
     }
 }
