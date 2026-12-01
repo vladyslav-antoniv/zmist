@@ -17,6 +17,9 @@ public protocol ConversationStore: Sendable {
     func insertMessage(_ message: StoredMessage) async throws -> Int64
     /// Throws `ConversationStoreError.notFound` when the row is gone.
     func conversation(id: Int64) async throws -> Conversation
+    func insertAttachment(_ attachment: Attachment) async throws -> Int64
+    /// The one answer a screenshot went into (1.0 spec §4.7).
+    func markAttachment(_ id: Int64, usedBy messageId: Int64) async throws
 }
 
 public enum ConversationStoreError: Error, Equatable, Sendable {
@@ -61,6 +64,21 @@ public struct DatabaseConversationStore: ConversationStore {
             try row.insert(db)
             guard let id = row.id else { throw ConversationStoreError.notFound(-1) }
             return id
+        }
+    }
+
+    public func insertAttachment(_ attachment: Attachment) async throws -> Int64 {
+        try await database.writer.write { db in
+            var row = attachment
+            try row.insert(db)
+            guard let id = row.id else { throw ConversationStoreError.notFound(-1) }
+            return id
+        }
+    }
+
+    public func markAttachment(_ id: Int64, usedBy messageId: Int64) async throws {
+        try await database.writer.write { db in
+            try db.execute(sql: "UPDATE attachments SET used_by_message_id = ? WHERE id = ?", arguments: [messageId, id])
         }
     }
 

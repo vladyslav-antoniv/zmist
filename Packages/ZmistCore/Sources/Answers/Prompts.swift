@@ -46,6 +46,9 @@ enum Prompts {
         "Question: \(question)"
     }
 
+    /// Later requests carry only a mention of a screenshot (1.0 spec §4.7).
+    static let earlierScreenshot = "Earlier in the call the user shared a screenshot; it is not shown again."
+
     static let summaryInstruction = """
     You keep a running summary of a live call for an assistant that will only \
     see this summary plus the last minutes. Keep names, numbers, decisions and \

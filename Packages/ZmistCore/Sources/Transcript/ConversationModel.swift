@@ -16,6 +16,8 @@ public final class ConversationModel {
     public var draft = ""
     /// Quick and detailed answers for this conversation.
     public var answers: AnswerCoordinator?
+    /// A screenshot or pasted image waiting for the next answer (screen 8).
+    public private(set) var pendingImage: PendingImage?
 
     private let store: any ConversationStore
     private var session: RecordingSession?
@@ -89,12 +91,47 @@ public final class ConversationModel {
         draft = ""
         let press = KeyPress(kind: kind, origin: .typed(text))
         messages.append(StoredMessage(conversationId: id, kind: .typedQuestion, text: text, startedAt: press.pressedAt, endedAt: press.pressedAt))
-        await answers.handle(press)
+        await answers.handle(press, screenshot: takePendingImage())
     }
 
     /// The hotkeys: answer the other side's last utterance.
     public func askFromHotkey(_ kind: AnswerKind) async {
-        await answers?.handle(KeyPress(kind: kind, origin: .hotkey))
+        await answers?.handle(KeyPress(kind: kind, origin: .hotkey), screenshot: takePendingImage())
+    }
+
+    /// A screenshot only attaches itself; the answer is a separate key (§1.1).
+    /// The image is saved under `shots/` and recorded as an attachment.
+    public func attachImage(_ image: PendingImage, kind: AttachmentKind, saveTo folders: MaterialFolders) async {
+        guard let id = conversation.id else { return }
+        let path = "shots/\(id)-\(UUID().uuidString).jpg"
+        do {
+            try folders.write(image.original.jpeg, to: path)
+            let attachmentId = try await store.insertAttachment(Attachment(
+                conversationId: id, kind: kind, path: path, pixelWidth: image.original.pixelWidth, pixelHeight: image.original.pixelHeight
+            ))
+            var saved = image
+            saved.attachmentId = attachmentId
+            pendingImage = saved
+        } catch {
+            report(.storage(String(describing: error)))
+        }
+    }
+
+    public func discardPendingImage() {
+        pendingImage = nil
+    }
+
+    private func takePendingImage() -> PendingImage? {
+        defer { pendingImage = nil }
+        return pendingImage
+    }
+
+    /// The floating panel's three lines (screen 10): the question, the
+    /// latest answer, and what Zmist is doing.
+    public var floatingLines: (question: String?, answer: String?) {
+        let question = messages.last { $0.kind == .utterance && $0.speaker == .them }?.text
+        let answer = answers?.cards.last.map { $0.text.isEmpty ? nil : $0.text } ?? nil
+        return (question, answer)
     }
 
     /// Money spent in this conversation: everything logged, plus the

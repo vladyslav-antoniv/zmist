@@ -53,6 +53,8 @@ public final class AnswerCoordinator {
     private var lastQuick: (question: String, tags: [PageTag])?
     /// The last finished detailed question: asking it again is "Wider" (§4.3).
     private var lastDetailedQuestion: String?
+    /// A screenshot went into an earlier answer; later ones get a mention.
+    private var screenshotShared = false
 
     public init(conversation: Conversation, dependencies: AnswerDependencies) {
         self.conversation = conversation
@@ -93,11 +95,13 @@ public final class AnswerCoordinator {
             let card = AnswerCard(id: UUID(), createdAt: press.pressedAt, kind: press.kind, model: model,
                                   question: question, text: "", sources: [], citations: [], state: .streaming)
             append(card)
+            let mention = screenshot == nil && screenshotShared
+            if screenshot != nil { screenshotShared = true }
             let task = Task { [weak self] in
                 guard let self else { return }
                 do {
                     let plan = try await self.makePlan(press.kind, question: question, messages: messages, context: context,
-                                                       screenshot: screenshot, wider: wider)
+                                                       screenshot: screenshot, mention: mention, wider: wider)
                     await self.run(plan, cardId: card.id, questionId: questionId, startedAt: press.pressedAt)
                 } catch let refusal as ClaudeRequestRefusal {
                     self.update(card.id) { $0.state = .failed(.refused(refusal)) }
@@ -169,10 +173,12 @@ public final class AnswerCoordinator {
         let space: Space
         let selectionUsage: TokenUsage?
         let preparedTags: [PageTag]
+        let attachmentId: Int64?
     }
 
     private func makePlan(_ kind: AnswerKind, question: String, messages: [StoredMessage], context: AnswerContext,
-                          screenshot: PendingImage?, wider: Bool) async throws -> Plan {
+                          screenshot: PendingImage?, mention: Bool, wider: Bool) async throws -> Plan {
+        let mentionBlocks: [ContentBlock] = mention ? [.text(Prompts.earlierScreenshot)] : []
         let now = dependencies.now()
         let conversationId = conversation.id ?? 0
         switch kind {
@@ -180,8 +186,8 @@ public final class AnswerCoordinator {
             let window = ConversationWindow.select(conversation: conversation, messages: messages, window: Budgets.quickConversationWindow, now: now)
             let found = try await dependencies.materials?.quickPages(question: question, space: context.space, conversationId: conversationId) ?? []
             let request = HaikuPromptLayout.request(purpose: .quickAnswer, context: context, window: window, callStart: conversation.startedAt,
-                                                    foundPages: found, screenshot: screenshot?.reduced, task: Prompts.quickTask(question: question))
-            return Plan(request: request, space: context.space, selectionUsage: nil, preparedTags: [])
+                                                    foundPages: found + mentionBlocks, screenshot: screenshot?.reduced, task: Prompts.quickTask(question: question))
+            return Plan(request: request, space: context.space, selectionUsage: nil, preparedTags: [], attachmentId: screenshot?.attachmentId)
         case .detailed:
             let window = ConversationWindow.select(conversation: conversation, messages: messages, window: Budgets.detailedConversationWindow, now: now)
             let reused = lastQuick?.question == question ? lastQuick?.tags : nil
@@ -191,10 +197,11 @@ public final class AnswerCoordinator {
             )
             let request = DetailedPromptLayout.request(
                 model: context.space.detailedModel, context: context, window: window, callStart: conversation.startedAt,
-                pages: pages?.blocks ?? [], pageImages: pages?.images ?? [], screenshot: screenshot?.original, question: question,
+                pages: (pages?.blocks ?? []) + mentionBlocks, pageImages: pages?.images ?? [], screenshot: screenshot?.original, question: question,
                 tools: dependencies.materials == nil ? [] : AnswerTools.all
             )
-            return Plan(request: request, space: context.space, selectionUsage: pages?.selectionUsage, preparedTags: pages?.tags ?? [])
+            return Plan(request: request, space: context.space, selectionUsage: pages?.selectionUsage, preparedTags: pages?.tags ?? [],
+                        attachmentId: screenshot?.attachmentId)
         }
     }
 
@@ -268,6 +275,9 @@ public final class AnswerCoordinator {
                 conversationId: conversationId, kind: kind, text: split.text, startedAt: startedAt, endedAt: dependencies.now(),
                 model: request.model, sources: sources, questionMessageId: questionId
             ))
+            if let attachmentId = plan.attachmentId {
+                try await dependencies.conversations.markAttachment(attachmentId, usedBy: answerId)
+            }
             if let selection = plan.selectionUsage, let selectionPrice {
                 try await dependencies.usage.recordUsage(UsageEntry(
                     conversationId: conversationId, messageId: answerId, step: .pageSelection, model: ClaudeModel.haiku.rawValue,

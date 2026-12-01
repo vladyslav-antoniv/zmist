@@ -30,10 +30,13 @@ public struct KeyPress: Sendable, Equatable {
 public struct PendingImage: Sendable, Equatable {
     public let original: EncodedImage
     public let reduced: EncodedImage
+    /// The `attachments` row, once saved.
+    public var attachmentId: Int64?
 
-    public init(original: EncodedImage, reduced: EncodedImage) {
+    public init(original: EncodedImage, reduced: EncodedImage, attachmentId: Int64? = nil) {
         self.original = original
         self.reduced = reduced
+        self.attachmentId = attachmentId
     }
 }
 
