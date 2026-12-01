@@ -5,7 +5,7 @@
 | Table           | Holds                                                                        |
 |-----------------|------------------------------------------------------------------------------|
 | `spaces`        | name, icon, description, "about me", detailed model, other side's name, switches |
-| `conversations` | space, topic, start and end, cost, rolling summary                           |
+| `conversations` | space, topic, start and end, record only, rolling summary, after-call summary |
 | `messages`      | utterances and answers: who, text, time, model, sources                      |
 | `files`         | owner (space or conversation), hash, weight, mode, status, rows of a table   |
 | `pages`         | number, original text, is-visual, image path, description, enabled           |

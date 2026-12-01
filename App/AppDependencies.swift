@@ -111,6 +111,10 @@ struct ReadyDependencies {
         SettingsModel(store: settings, vault: vault, keyChecker: keyChecker)
     }
 
+    func makeHistory() -> ConversationHistory {
+        ConversationHistory(database: database, folders: folders, materials: materials.pipeline)
+    }
+
     func makeSpacesListModel() -> SpacesListModel {
         SpacesListModel(store: spaceStore)
     }

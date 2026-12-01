@@ -19,8 +19,8 @@ designed for that width. UI strings: English base, Ukrainian localization.
 | 10 | Floating panel            | Three lines over a full-screen presentation                             |
 | 11 | Something went wrong      | One banner in the chat per problem; recording continues                 |
 | 12 | Daily limit               | "Double it?" banner with consequences                                   |
-| 13 | After the call            | Summary; "Copy conversation", "Copy with Zmist's answers"              |
-| 14 | History                   | Conversations of the space with search                                  |
+| 13 | After the call            | Summary on request (`⌃⌥E` or the button); "Copy conversation", "Copy with Zmist's answers", JSON; the conversation's files with "Into the space" |
+| 14 | History                   | Conversations of the space with search; open, JSON, delete              |
 | 15 | Costs                     | Four rows: transcription, quick, detailed, file preparation             |
 | 16 | Menu bar                  | Recording state, stop, screenshot, settings                             |
 | 17 | Settings                  | Keys, hotkey hands, daily limit, JSON format, screenshots, privacy      |

@@ -11,7 +11,7 @@ struct NewConversationView: View {
     @State private var space: Space?
     @State private var topic = ""
     @State private var recordOnly = false
-    @State private var past: LoadState<[ConversationSummary]> = .loading
+    @State private var past: LoadState<Int> = .loading
     @State private var isStarting = false
     @State private var pending = PendingMaterials()
     @State private var spaceMaterials: MaterialsModel?
@@ -75,25 +75,19 @@ struct NewConversationView: View {
                 Text(reason).font(.caption)
                 Button("Try again") { Task { await load() } }
             }
-        case .loaded(let rows):
-            if !rows.isEmpty {
-                SectionHeader(title: "Past conversations")
-                ForEach(rows) { row in
-                    Button { if let id = row.conversation.id { onOpen(.conversation(id)) } } label: {
-                        Card {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(row.conversation.topic.isEmpty ? String(localized: "No topic") : row.conversation.topic)
-                                    Text(row.conversation.startedAt.formatted(date: .abbreviated, time: .shortened))
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right").foregroundStyle(.secondary)
-                            }
+        case .loaded(let count):
+            if count > 0 {
+                Button { onOpen(.history(spaceId)) } label: {
+                    Card {
+                        HStack {
+                            Text("Past conversations")
+                            Spacer()
+                            Text("\(count)").foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right").foregroundStyle(.secondary)
                         }
                     }
-                    .buttonStyle(.plain)
                 }
+                .buttonStyle(.plain)
             }
         }
     }
@@ -110,7 +104,7 @@ struct NewConversationView: View {
             let materials = dependencies.materials.model(owner: .space(spaceId), spaceId: spaceId)
             spaceMaterials = materials
             await materials.reload()
-            past = .loaded(try await dependencies.conversationStore.pastConversations(spaceId: spaceId))
+            past = .loaded(try await dependencies.makeHistory().rows(spaceId: spaceId).count)
         } catch {
             past = .failed(String(describing: error))
         }

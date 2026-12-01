@@ -2550,6 +2550,246 @@
           }
         }
       }
+    },
+    "Copy conversation": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати розмову"
+          }
+        }
+      }
+    },
+    "Copy with Zmist's answers": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копіювати з відповідями Zmist"
+          }
+        }
+      }
+    },
+    "Copied": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопійовано"
+          }
+        }
+      }
+    },
+    "Files of this conversation": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файли цієї розмови"
+          }
+        }
+      }
+    },
+    "Into the space": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У простір"
+          }
+        }
+      }
+    },
+    "Summary": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підсумок"
+          }
+        }
+      }
+    },
+    "Write summary · ⌃⌥E": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написати підсумок · ⌃⌥E"
+          }
+        }
+      }
+    },
+    "Haiku writes it only when you ask; it is billed like an answer.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haiku пише його лише на твій запит; оплачується як відповідь."
+          }
+        }
+      }
+    },
+    "Nothing was said in this conversation.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цій розмові нічого не сказано."
+          }
+        }
+      }
+    },
+    "The daily limit is reached. Raise it in Settings to write the summary.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Денний ліміт вичерпано. Підніми його в налаштуваннях, щоб написати підсумок."
+          }
+        }
+      }
+    },
+    "Search in conversations…": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пошук у розмовах…"
+          }
+        }
+      }
+    },
+    "Something went wrong": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щось пішло не так"
+          }
+        }
+      }
+    },
+    "No conversations yet": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмов ще немає"
+          }
+        }
+      }
+    },
+    "Nothing found": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нічого не знайдено"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити"
+          }
+        }
+      }
+    },
+    "JSON": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JSON"
+          }
+        }
+      }
+    },
+    "%lld lines": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld репл."
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld хв"
+          }
+        }
+      }
+    },
+    "record only": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "лише запис"
+          }
+        }
+      }
+    },
+    "Conversations": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмови"
+          }
+        }
+      }
+    },
+    "%lld × %@": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld × %@"
+          }
+        }
+      }
+    },
+    "≈%@ each": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "≈%@ кожна"
+          }
+        }
+      }
+    },
+    "Me": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я"
+          }
+        }
+      }
+    },
+    "Typed question": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Питання"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

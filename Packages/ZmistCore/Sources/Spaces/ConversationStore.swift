@@ -1,17 +1,9 @@
 import Foundation
 import GRDB
 
-/// A past conversation as the list under "New conversation" shows it.
-public struct ConversationSummary: Sendable, Hashable, Identifiable {
-    public let conversation: Conversation
-    public let utteranceCount: Int
-    public var id: Int64? { conversation.id }
-}
-
 public protocol ConversationStore: Sendable {
     func startConversation(spaceId: Int64, topic: String, at start: Date, recordOnly: Bool) async throws -> Conversation
     func endConversation(id: Int64, at end: Date) async throws
-    func pastConversations(spaceId: Int64) async throws -> [ConversationSummary]
     func messages(conversationId: Int64) async throws -> [StoredMessage]
     /// Inserts a typed question or an answer; returns its id.
     func insertMessage(_ message: StoredMessage) async throws -> Int64
@@ -44,17 +36,6 @@ public struct DatabaseConversationStore: ConversationStore {
     public func endConversation(id: Int64, at end: Date) async throws {
         try await database.writer.write { db in
             try db.execute(sql: "UPDATE conversations SET ended_at = ? WHERE id = ?", arguments: [end, id])
-        }
-    }
-
-    public func pastConversations(spaceId: Int64) async throws -> [ConversationSummary] {
-        try await database.writer.read { db in
-            let rows = try Row.fetchAll(db, sql: """
-                SELECT conversations.*,
-                       (SELECT count(*) FROM messages WHERE messages.conversation_id = conversations.id AND kind = 'utterance') AS utterance_count
-                FROM conversations WHERE space_id = ? ORDER BY started_at DESC
-                """, arguments: [spaceId])
-            return try rows.map { ConversationSummary(conversation: try Conversation(row: $0), utteranceCount: $0["utterance_count"]) }
         }
     }
 

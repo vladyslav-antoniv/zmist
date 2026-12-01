@@ -89,10 +89,18 @@ struct MainNavigationView: View {
                     }
                 case .conversation(let conversationId):
                     PastConversationView(conversationId: conversationId, dependencies: dependencies)
+                case .history(let spaceId):
+                    HistoryView(model: HistoryModel(spaceId: spaceId, history: dependencies.makeHistory()), dependencies: dependencies) { id in
+                        path.append(.conversation(id))
+                    }
+                    .navigationTitle("Conversations")
                 }
             }
         }
         .environment(\.materialServices, dependencies.materials)
+        .environment(\.exportConversation) { [dependencies] id, topic in
+            await ConversationExporter.export(conversationId: id, topic: topic, database: dependencies.database, settings: dependencies.settings)
+        }
         .task {
             if spaces == nil { spaces = dependencies.makeSpacesListModel() }
             if !dependencies.hotkeys.isApplied {
@@ -107,6 +115,7 @@ enum SpaceRoute: Hashable {
     case newConversation(Int64)
     case activeRecording
     case conversation(Int64)
+    case history(Int64)
 }
 
 /// A finished conversation, read back from the database.
@@ -138,6 +147,7 @@ struct PastConversationView: View {
             if let space {
                 loaded.answers = dependencies.recording.makeAnswerCoordinator(for: conversation, space: space)
             }
+            loaded.afterCall = dependencies.recording.makeAfterCallModel(for: conversation, otherSideLabel: loaded.otherSideLabel)
             model = loaded
         } catch {
             problem = String(describing: error)

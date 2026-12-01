@@ -4,8 +4,7 @@ import KeyboardShortcuts
 import ZmistCore
 
 /// Registers the global keys of 1.0 spec §6.2 with KeyboardShortcuts and
-/// routes them. The summary key arrives with its stage; until then it is
-/// not taken.
+/// routes them. The summary key works on a conversation that has ended.
 @MainActor
 final class HotkeyRegistrar {
     private let recording: RecordingController
@@ -27,7 +26,7 @@ final class HotkeyRegistrar {
         let assignments = HotkeyConflicts.defaults(hands: hands)
         conflicts = HotkeyConflicts.find(in: assignments)
         guard conflicts.isEmpty else { return }
-        for action in [HotkeyAction.quickAnswer, .detailedAnswer, .fullScreenshot, .regionScreenshot, .floatingPanel] {
+        for action in [HotkeyAction.quickAnswer, .detailedAnswer, .fullScreenshot, .regionScreenshot, .floatingPanel, .summary] {
             for (index, combo) in (assignments[action] ?? []).enumerated() {
                 guard let shortcut = Self.shortcut(for: combo) else { continue }
                 let name = KeyboardShortcuts.Name("\(action.rawValue)-\(index)", default: shortcut)
@@ -50,7 +49,9 @@ final class HotkeyRegistrar {
         case .fullScreenshot: screenshots.captureFullScreen()
         case .regionScreenshot: screenshots.captureRegion()
         case .floatingPanel: screenshots.toggleFloatingPanel()
-        case .summary: break
+        case .summary:
+            guard let afterCall = recording.active?.afterCall, recording.active?.isRecording == false else { return }
+            Task { await afterCall.writeSummary() }
         }
     }
 

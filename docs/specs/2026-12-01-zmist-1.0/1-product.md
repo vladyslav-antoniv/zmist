@@ -15,8 +15,8 @@
 - **Knows the user's materials.** Spaces hold files and text; a file can be
   dropped into the chat mid-call.
 - **Counts money.** A meter in the chat, a cost breakdown, a daily limit.
-- **Keeps.** Conversation history with search, a summary after the call, copy
-  and JSON export.
+- **Keeps.** Conversation history with search, a summary after the call when
+  the user asks for it, copy and JSON export.
 - **Reads work tools.** Jira, Confluence and Figma through MCP, read-only,
   switched on per space.
 

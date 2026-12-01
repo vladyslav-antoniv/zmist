@@ -17,7 +17,7 @@ struct CostsView: View {
                     row("Speech recognition", detail: transcriptionDetail(breakdown, now: context.date),
                         money: breakdown.row(.transcription).total + model.transcriptionCost(at: context.date))
                     row("Quick answers", detail: String(localized: "\(breakdown.row(.quickAnswers).count) × Haiku 5.5"), money: breakdown.row(.quickAnswers).total)
-                    row("Detailed answers", detail: String(localized: "\(breakdown.row(.detailedAnswers).count) answers"), money: breakdown.row(.detailedAnswers).total)
+                    row("Detailed answers", detail: detailedDetail(breakdown.row(.detailedAnswers)), money: breakdown.row(.detailedAnswers).total)
                     row("File preparation", detail: String(localized: "slide descriptions and maps · once"), money: breakdown.row(.filePreparation).total)
                 } else if let error = model.answers?.costError {
                     Text("Costs could not be read: \(error)").foregroundStyle(Color.zmistAccent)
@@ -42,6 +42,14 @@ struct CostsView: View {
     private func transcriptionDetail(_ breakdown: CostBreakdown, now: Date) -> String {
         let minutes = Int(model.elapsed(at: now).seconds / 60)
         return String(localized: "\(minutes) min · two channels")
+    }
+
+    /// "6 × Sonnet 5.5 · ≈4 cents each".
+    private func detailedDetail(_ row: CostBreakdown.Row) -> String {
+        let models = row.models.compactMap(ClaudeModel.init(rawValue:)).filter { $0 != .haiku }.map(ModelName.text).sorted().joined(separator: ", ")
+        var parts = [String(localized: "\(row.count) × \(models)")]
+        if let average = row.averagePerAnswer { parts.append(String(localized: "≈\(average.formatted) each")) }
+        return parts.joined(separator: " · ")
     }
 
     private func row(_ title: LocalizedStringKey, detail: String, money: Money) -> some View {

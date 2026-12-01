@@ -9,7 +9,14 @@ struct ConversationView: View {
     @State private var stoppedNotice = false
     @State private var droppedFiles: MaterialsModel?
     @State private var dropTargeted = false
+    @State private var exportProblem: String?
+    @Environment(\.exportConversation) private var exportConversation
     @Environment(\.materialServices) private var services
+
+    private func export() {
+        guard let exportConversation, let id = model.conversation.id else { return }
+        Task { exportProblem = await exportConversation(id, model.conversation.topic) }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -22,6 +29,10 @@ struct ConversationView: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: Layout.spacing) {
+                        if let afterCall = model.afterCall, !model.isRecording {
+                            AfterCallView(model: afterCall, onExport: export)
+                            if let exportProblem { Text(exportProblem).font(.caption).foregroundStyle(Color.zmistAccent) }
+                        }
                         ForEach(timeline) { item in
                             switch item.content {
                             case .message(let message) where message.kind == .quickAnswer || message.kind == .detailedAnswer:
