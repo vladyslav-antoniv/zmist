@@ -206,16 +206,83 @@ files join a conversation by dropping them into the chat.
 
 ## Decisions made on your behalf
 
-<!-- links to docs/decisions/ -->
+Veto any of them; each file lists the options and what changing it costs.
+
+- [Bundle identifier](../decisions/2026-12-01-bundle-identifier.md) — `io.github.vladyslav-antoniv.zmist`
+- [Package layout](../decisions/2026-12-01-package-layout.md) — one target, folders as modules
+- [sqlite-vec](../decisions/2026-12-01-sqlite-vec.md) — vendored amalgamation 0.1.9
+- [Database schema](../decisions/2026-12-01-database-schema.md) — integer ids, money in nanodollars, cost derived from `usage_log`
+- [System-audio permission](../decisions/2026-12-01-system-audio-permission.md) — private TCC calls via `dlsym`
+- [Soniox reconnect](../decisions/2026-12-01-soniox-reconnect.md) — Soniox's own reconnect + ping, new-stream fallback
+- [Thinking and effort](../decisions/2026-12-01-thinking-and-effort.md) — Haiku thinking off, Opus effort `low`, Sonnet `between_tools`
+- [Embeddings](../decisions/2026-12-01-embeddings.md) — `HashingEmbedder` until EmbeddingGemma ships
+- [File core details](../decisions/2026-12-01-file-core-details.md) — page weights, splitting, DOCX pictures, XLSX, approval
+
+Smaller choices, named in commit messages: utterance merge gap 1.5 s; ping
+every 5 s; rollover at 290 min (forced at 298); conversation text estimated
+at one token per character for the 100k guard; rolling-summary length 800
+tokens; KeyboardShortcuts 2.4.0 (3.x needs a newer Swift than the CI image);
+ZIPFoundation 0.9.20; «Record only» = no automatic paid requests (no cache
+warm-up, no rolling summary).
 
 ## What needs you
 
-<!-- keys, permission dialogs, signing, anything blocked -->
+- **Pushing.** Nothing is on GitHub: the first `git push` was refused by the
+  Claude Code permission classifier. Run `git push -u origin main`, then push
+  `stage-1-skeleton` … `stage-4-file-core` (each branches from the previous).
+- **Keys.** Claude and Soniox, pasted on first launch (they go to the Keychain).
+- **Permission dialogs.** Microphone and "Screen & System Audio Recording";
+  nothing that needs them was exercised tonight.
+- **Assumptions to check with keys:** Soniox `GET /v1/models` as the key check;
+  Soniox's 2026 reconnect protocol as documented; `citations_delta` carrying
+  `search_result_location`; Haiku 5.5 accepting `thinking: disabled`; Opus
+  5.5 answers fitting `max_tokens` 600 at effort `low`.
+- **Signing and notarization, Sparkle** — stage 1's "done when" and stage 8;
+  CI only builds unsigned.
+- **The evaluation** — 30 questions over real fixture files, then `zmist-eval`.
+- **EmbeddingGemma** — model file and tokenizer (decision above).
+- **CI runner** — `macos-15` is assumed to have a Swift 6.1 Xcode; not run tonight.
 
 ## Plan vs spec
 
-<!-- differences found between plan-uk.html / mockups and the spec -->
+- **Soniox bills the whole time a stream is open**, not only speech (their
+  docs: "charged for the full stream duration"). §2.3's "silence is not
+  sent" saves bandwidth, not money; §7.1's $0.12/h is per open stream, so a
+  call costs 2 × its length. The meter counts it that way. If that matters,
+  closing a stream during long silence is the lever — a spec change.
+- **Wake word.** The mockups (screens 4, 7) and the plan have «Відповідати на
+  "Zmist…"» — answering without a key. The spec's guardrail forbids it; it is
+  not built and has no column.
+- **Pre-generation.** Screen 4 shows "Prepare answers in advance" switched
+  on; the guardrail says off by default. Stored, default off, not used.
+- **Speaker label.** The mockups say "Викладач" (a per-space name for the
+  other side); the spec has no such setting. The chat says "Them".
+- **«Record only».** The plan: "Zmist sends nothing by itself, but ⌘M works".
+  With the guardrail, the only things it can switch off are the cache
+  warm-up and the rolling summary — that is what it does.
+- **§2.3 keepalive** vs Soniox's current advice (ping every 5 s; reconnect
+  API) — see the Soniox decision; the spec should name them.
+- **§3.4's 3 % ink rule** misses thin line drawings (decision file above).
+- **Screen 5's "add to this conversation"** appears before a conversation
+  exists; files join by being dropped into the chat instead.
 
 ## Run the app tomorrow
 
-<!-- exact steps -->
+```
+cd zmist
+brew install xcodegen          # if missing
+xcodegen generate
+open Zmist.xcodeproj           # Run (⌘R) with your team set in Signing, or:
+xcodebuild -scheme Zmist -configuration Debug -derivedDataPath .build/xcode build
+open .build/xcode/Build/Products/Debug/Zmist.app
+```
+
+1. First launch, step 1: allow the microphone and "Screen & System Audio
+   Recording" (the yellow box opens the right System Settings pane), then
+   "Check again" → "Next".
+2. Step 2: paste the Claude key (console.anthropic.com → API keys) and the
+   Soniox key (console.soniox.com), press "Check" on each → "Next".
+3. Step 3: pick a template; open the space's gear to add files.
+4. To try the chat without audio: quit, then run
+   `open .build/xcode/Build/Products/Debug/Zmist.app --args -ZmistDemoSpeech YES`
+   — the mockup's conversation plays; ⌘M asks Haiku for real (costs ~$0.001).
