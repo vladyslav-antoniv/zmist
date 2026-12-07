@@ -23,6 +23,8 @@ public enum AudioCaptureError: Error, Equatable, Sendable {
     /// A Core Audio or AVAudioEngine call failed; `status` is its `OSStatus`.
     case systemCallFailed(operation: String, status: Int32)
     case formatNotSupported
+    /// An AVFoundation call raised an Objective-C exception instead of failing.
+    case raised(operation: String, reason: String)
 }
 
 /// One channel of sound: the microphone ("me") or the call apps ("them").

@@ -16,6 +16,10 @@ public enum CallApps {
         "com.microsoft.teams",
         "com.microsoft.teams2",
         "com.tinyspeck.slackmacgap",
+        "ru.keepcoder.Telegram",
+        "org.telegram.desktop",
+        "com.hnc.Discord",
+        "net.whatsapp.WhatsApp",
     ]
 
     public static func isCallApp(bundleID: String) -> Bool {

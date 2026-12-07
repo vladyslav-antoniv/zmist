@@ -11,6 +11,7 @@ enum AppDependencies {
     static let bundleIdentifier = Bundle.main.bundleIdentifier ?? "io.github.vladyslav-antoniv.zmist"
 
     static func live() -> AppDependencies {
+        DebugLog.trimAtLaunch()
         do {
             let support = try FileManager.default.url(
                 for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
@@ -79,9 +80,11 @@ enum AppDependencies {
             }
             let clock = RecordingClock()
             return RecordingSession.Dependencies(
-                sources: [CallAudioSource(clock: clock), MicrophoneSource(clock: clock)],
+                // The microphone first: if voice processing is ever on again, it
+                // rearranges the audio devices, and the tap must be built after that.
+                sources: [MicrophoneSource(clock: clock), CallAudioSource(clock: clock)],
                 speech: SonioxSpeechProvider(vault: vault, connector: URLSessionWebSocketConnector()),
-                utterances: utterances, usage: usage
+                utterances: utterances, usage: usage, suppressesEcho: AudioOutput.isLoudspeaker
             )
         }
     }

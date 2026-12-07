@@ -186,6 +186,7 @@ Packages/ZmistCore/     everything else, as one Swift package, one target
     Evaluation/          question set and runner of 1.0 spec §4.8
     WorkTools/           Jira, Confluence, Figma as MCP servers, read-only
   Vendor/CSQLiteVec/     sqlite-vec amalgamation, as released
+  Bridges/CObjCException/ catches Objective-C exceptions some AVFoundation calls raise
   Tools/ZmistEval/       `zmist-eval`, the §4.8 evaluation with real keys
   Evaluation/            question format and how to run the evaluation
   Tests/                 Fixtures/ builds every upload scenario in code

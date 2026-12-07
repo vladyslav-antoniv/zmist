@@ -14,6 +14,9 @@ public final class RecordingController {
     private let answers: AnswerEnvironment?
     private let materials: (any MaterialAdding)?
     private var background: [Task<Void, Never>] = []
+    private var isStarting = false
+    /// «Stop» pressed while starting: it waits for the start, then stops.
+    private var stopWaiters: [CheckedContinuation<Void, Never>] = []
 
     public init(
         conversations: any ConversationStore, answers: AnswerEnvironment? = nil, materials: (any MaterialAdding)? = nil,
@@ -46,7 +49,20 @@ public final class RecordingController {
     public func startRecording(
         space: Space, topic: String, recordOnly: Bool, terms: [String] = [], materials picked: [MaterialSource] = []
     ) async -> ConversationModel? {
-        guard active == nil, let spaceId = space.id else { return active }
+        // A conversation that has ended stays on screen until the next one
+        // starts; it must not block that start.
+        if let current = active {
+            guard !current.isRecording else { return current }
+            active = nil
+        }
+        guard !isStarting, let spaceId = space.id else { return nil }
+        isStarting = true
+        defer {
+            isStarting = false
+            let waiters = stopWaiters
+            stopWaiters.removeAll()
+            waiters.forEach { $0.resume() }
+        }
         let start = Date()
         do {
             let conversation = try await conversations.startConversation(spaceId: spaceId, topic: topic, at: start, recordOnly: recordOnly)
@@ -63,6 +79,8 @@ public final class RecordingController {
             try await session.start()
             startError = nil
             attach(picked, to: conversationId, model: model)
+            // A «Stop» is waiting: nothing to start only to cancel at once.
+            guard stopWaiters.isEmpty else { return model }
             remindToShareAWindow(model)
             watchTheOtherSide(model)
             if !recordOnly { startBackgroundWork(model: model, space: space, conversationId: conversationId, start: start) }
@@ -76,11 +94,15 @@ public final class RecordingController {
     }
 
     public func stopRecording() async {
+        if isStarting { await withCheckedContinuation { stopWaiters.append($0) } }
         guard let model = active else { return }
         background.forEach { $0.cancel() }
         background.removeAll()
         model.answers?.stopAll()
         await model.stopRecording()
+        // The streams' cost moved from the live estimate into the log when they
+        // closed: read the log again, or the meter drops to the answers alone.
+        await model.answers?.refreshLimit()
         model.afterCall = makeAfterCallModel(for: model.conversation, otherSideLabel: model.otherSideLabel)
     }
 

@@ -10,6 +10,7 @@ final class FakeWebSocketConnection: WebSocketConnection, @unchecked Sendable {
     private var queue: [WebSocketMessage] = []
     private var waiter: CheckedContinuation<WebSocketMessage, Error>?
     private var isClosed = false
+    private var sendsFail = false
     private var sentMessages: [WebSocketMessage] = []
     var onSend: (@Sendable (WebSocketMessage, FakeWebSocketConnection) -> Void)?
 
@@ -29,7 +30,7 @@ final class FakeWebSocketConnection: WebSocketConnection, @unchecked Sendable {
 
     func send(_ message: WebSocketMessage) async throws {
         let handler: (@Sendable (WebSocketMessage, FakeWebSocketConnection) -> Void)? = try lock.withLock {
-            guard !isClosed else { throw WebSocketError.closed(code: 1006) }
+            guard !isClosed, !sendsFail else { throw WebSocketError.closed(code: 1006) }
             sentMessages.append(message)
             return onSend
         }
@@ -77,6 +78,11 @@ final class FakeWebSocketConnection: WebSocketConnection, @unchecked Sendable {
     }
 
     func abandon() { drop() }
+
+    /// The connection died and nothing has noticed yet: the next send fails, a receive still waits.
+    func failSends() {
+        lock.withLock { sendsFail = true }
+    }
 }
 
 final class FakeWebSocketConnector: WebSocketConnector, @unchecked Sendable {
@@ -85,10 +91,13 @@ final class FakeWebSocketConnector: WebSocketConnector, @unchecked Sendable {
     /// Runs on every new connection before it is returned, to script the server.
     var configure: (@Sendable (FakeWebSocketConnection, Int) -> Void)?
     var failingConnects = 0
+    /// Awaited before a connection is made: a slow network the test controls.
+    var beforeConnect: (@Sendable () async -> Void)?
 
     var connections: [FakeWebSocketConnection] { lock.withLock { opened } }
 
     func connect(to url: URL, headers: [String: String]) async throws -> any WebSocketConnection {
+        await beforeConnect?()
         let connection = FakeWebSocketConnection(url: url, headers: headers)
         let index: Int = try lock.withLock {
             if failingConnects > 0 {

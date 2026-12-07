@@ -1,8 +1,8 @@
 @preconcurrency import AVFoundation
 import CoreAudio
 
-/// The "them" channel: Core Audio process taps on every running call app,
-/// mixed to one stream (1.0 spec §2.1 «Capture»). Needs macOS 14.4 and the
+/// The "them" channel: one Core Audio tap on the call apps, mixed to one
+/// stream (1.0 spec §2.1 «Capture»). Needs macOS 14.4 and the
 /// "Screen & System Audio Recording" permission; a denied tap delivers
 /// silence, not an error.
 public final class CallAudioSource: AudioSource, @unchecked Sendable {
@@ -20,8 +20,24 @@ public final class CallAudioSource: AudioSource, @unchecked Sendable {
     }
 
     public func start() async throws -> AsyncStream<AudioChunk> {
-        let processes = try CoreAudioProcesses.callAppObjectIDs()
-        let description = CATapDescription(stereoMixdownOfProcesses: processes)
+        // A tap on the call apps running now misses a call that opens after
+        // «Start»: a browser's audio process appears with its first sound. So
+        // the tap takes all system audio except what runs now and is not a
+        // call app; a process that starts later is heard.
+        // Without the system-audio permission a tap delivers silence and no
+        // error. A rebuilt app loses it without a word, so ask and check
+        // before building the tap.
+        let probe = TCCSystemAudioProbe()
+        var permission = await probe.currentState()
+        if permission == .notAsked { permission = await probe.requestAccess() }
+        DebugLog.write("call audio: system audio permission \(permission)")
+        guard permission != .denied else { throw AudioCaptureError.permissionMissing(.systemAudio) }
+
+        let others = try CoreAudioProcesses.otherProcessObjectIDs()
+        let known = CoreAudioProcesses.knownBundleIDs()
+        DebugLog.write("call audio: heard now: \(known.filter { CallApps.isCallApp(bundleID: $0) }.joined(separator: ", "))")
+        DebugLog.write("call audio: left out: \(known.filter { !CallApps.isCallApp(bundleID: $0) }.joined(separator: ", "))")
+        let description = CATapDescription(stereoGlobalTapButExcludeProcesses: others)
         description.uuid = UUID()
         description.muteBehavior = .unmuted
         description.isPrivate = true
@@ -47,6 +63,7 @@ public final class CallAudioSource: AudioSource, @unchecked Sendable {
 
         var streamDescription = try CoreAudioProcesses.tapFormat(tap)
         guard let format = AVAudioFormat(streamDescription: &streamDescription) else { throw AudioCaptureError.formatNotSupported }
+        DebugLog.write("call audio: tap format \(format), \(others.count) processes excluded")
         let converter = try PCMConverter(from: format)
         let (stream, continuation) = AsyncStream<AudioChunk>.makeStream(bufferingPolicy: .bufferingNewest(500))
         lock.withLock { self.continuation = continuation }
@@ -62,6 +79,7 @@ public final class CallAudioSource: AudioSource, @unchecked Sendable {
         }, "AudioDeviceCreateIOProcIDWithBlock")
         lock.withLock { procID = proc }
         try check(AudioDeviceStart(aggregate, proc), "AudioDeviceStart")
+        DebugLog.write("call audio: started")
         return stream
     }
 
@@ -95,6 +113,48 @@ enum CoreAudioProcesses {
             guard let bundleID = try? readString(process, kAudioProcessPropertyBundleID) else { return false }
             return CallApps.isCallApp(bundleID: bundleID)
         }
+    }
+
+    /// Every process Core Audio knows now that is not a call app.
+    static func otherProcessObjectIDs() throws -> [AudioObjectID] {
+        let all: [AudioObjectID] = try readArray(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyProcessObjectList)
+        return all.filter { process in
+            guard let bundleID = try? readString(process, kAudioProcessPropertyBundleID) else { return true }
+            return !CallApps.isCallApp(bundleID: bundleID)
+        }
+    }
+
+    /// Bundle ids of every process Core Audio knows now, for the debug log.
+    static func knownBundleIDs() -> [String] {
+        guard let all: [AudioObjectID] = try? readArray(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyProcessObjectList) else {
+            return []
+        }
+        return all.compactMap { try? readString($0, kAudioProcessPropertyBundleID) }
+    }
+
+    /// The Mac's own speakers or a display's: the microphone hears them.
+    /// Anything else (wired or Bluetooth headphones, a USB headset) is taken
+    /// for headphones.
+    static func outputIsLoudspeaker() -> Bool {
+        // `try?` on the generic `readValue` lets the compiler read the value as
+        // an optional of the wrong size; a typed `let` and `try` do not.
+        let device: AudioObjectID
+        do {
+            device = try readValue(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDefaultOutputDevice)
+        } catch {
+            DebugLog.write("audio output: the default device cannot be read: \(error)")
+            return false
+        }
+        let uid = (try? readString(device, kAudioDevicePropertyDeviceUID)) ?? ""
+        var transport: UInt32 = 0
+        do {
+            transport = try readValue(device, kAudioDevicePropertyTransportType)
+        } catch {
+            DebugLog.write("audio output: the transport of \(uid) cannot be read: \(error)")
+        }
+        let loud = uid == "BuiltInSpeakerDevice" || transport == kAudioDeviceTransportTypeHDMI || transport == kAudioDeviceTransportTypeDisplayPort
+        DebugLog.write("audio output: \(uid), loudspeaker \(loud)")
+        return loud
     }
 
     static func defaultOutputDeviceUID() throws -> String {
@@ -144,4 +204,10 @@ enum CoreAudioProcesses {
         }
         return string as String
     }
+}
+
+/// Where the Mac plays sound. Loudspeakers send the other side's voice back
+/// into the microphone; headphones do not.
+public enum AudioOutput {
+    public static var isLoudspeaker: Bool { CoreAudioProcesses.outputIsLoudspeaker() }
 }

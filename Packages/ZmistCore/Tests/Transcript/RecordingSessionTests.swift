@@ -31,6 +31,14 @@ final class ScriptedAudioSource: AudioSource, @unchecked Sendable {
             continuation = nil
         }
     }
+
+    /// The device went away and could not be restarted: the stream ends before «Stop».
+    func giveUp() {
+        lock.withLock {
+            continuation?.finish()
+            continuation = nil
+        }
+    }
 }
 
 @MainActor
@@ -118,6 +126,28 @@ struct RecordingSessionTests {
         let model = try #require(await recording.startRecording(space: space, topic: "", recordOnly: true))
         #expect(model.otherSideLabel == "Викладач")
         await recording.stopRecording()
+    }
+
+    @Test func aMicrophoneThatGivesUpDuringTheCallIsShownAndTheRecordingGoesOn() async throws {
+        let (database, space) = try await makeDatabase()
+        let microphone = ScriptedAudioSource(channel: .me)
+        let recording = controller(database, sources: [SilentAudioSource(channel: .them), microphone],
+                                   speech: ScriptedSpeechProvider(lines: [], time: ManualTimeSource()))
+        let model = try #require(await recording.startRecording(space: space, topic: "", recordOnly: true))
+        microphone.giveUp()
+        await waitUntilOnMain { model.problems.contains(.microphoneStopped) }
+        #expect(model.problems.contains(.microphoneStopped))
+        #expect(model.isRecording)
+        await recording.stopRecording()
+    }
+
+    @Test func stoppingIsNotTakenForTheMicrophoneGivingUp() async throws {
+        let (database, space) = try await makeDatabase()
+        let recording = controller(database, sources: [ScriptedAudioSource(channel: .me)],
+                                   speech: ScriptedSpeechProvider(lines: [], time: ManualTimeSource()))
+        let model = try #require(await recording.startRecording(space: space, topic: "", recordOnly: true))
+        await recording.stopRecording()
+        #expect(!model.problems.contains(.microphoneStopped))
     }
 
     @Test func aClosedSonioxStreamIsBilledForItsWholeDuration() async throws {

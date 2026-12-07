@@ -46,6 +46,12 @@ actor SonioxSession {
     private var streamOpenedAt: Duration = .zero
     private var finishWaiters: [CheckedContinuation<Void, Never>] = []
     private var pingTask: Task<Void, Never>?
+    private var loggedFirstTokens = false
+    /// A connection being opened during recovery, not adopted yet. A close
+    /// in the meantime must shut it, or it would outlive «Stop».
+    private var candidate: (any WebSocketConnection)?
+    /// When a new stream's start request went through: Soniox bills from here.
+    private var candidateOpenedAt: Duration?
 
     init(configuration: Configuration, emit: @escaping @Sendable (SpeechEvent) -> Void) {
         self.configuration = configuration
@@ -85,14 +91,33 @@ actor SonioxSession {
             phase = .closed
             return
         case .streaming, .recovering:
-            if !isFinishing {
-                isFinishing = true
-                _ = buffer.appendControl("")
-                await flushIfStreaming()
-            }
+            break
         }
-        guard phase != .closed else { return }
+        // No network or a lost stream: Soniox never answers, and «Stop» would
+        // wait forever. After the timeout the stream is closed from our side.
+        let time = configuration.time
+        let giveUp = Task { [weak self] in
+            do {
+                try await time.sleep(for: Budgets.sonioxFinishTimeout)
+            } catch {
+                return
+            }
+            guard let self else { return }
+            await self.cancel()
+        }
+        if !isFinishing {
+            isFinishing = true
+            _ = buffer.appendControl("")
+            // A send that finds the connection gone recovers in place; on its
+            // own task, that recovery cannot hold «Stop» past the timeout.
+            Task { await self.flushIfStreaming() }
+        }
+        guard phase != .closed else {
+            giveUp.cancel()
+            return
+        }
         await withCheckedContinuation { finishWaiters.append($0) }
+        giveUp.cancel()
     }
 
     /// Stops without waiting for the last words.
@@ -108,10 +133,39 @@ actor SonioxSession {
     }
 
     private func openNewStream() async throws {
+        adoptNewStream(try await connectNewStream())
+    }
+
+    /// Connects and sends the start request; the caller adopts the connection.
+    private func connectNewStream() async throws -> any WebSocketConnection {
         let newConnection = try await configuration.connector.connect(to: configuration.endpoint, headers: headers())
-        try await newConnection.send(.text(configuration.startRequest))
-        streamOpenedAt = configuration.time.now()
+        candidate = newConnection
+        do {
+            try await newConnection.send(.text(configuration.startRequest))
+        } catch {
+            dropCandidate()
+            throw error
+        }
+        candidateOpenedAt = configuration.time.now()
+        return newConnection
+    }
+
+    private func adoptNewStream(_ newConnection: any WebSocketConnection) {
+        streamOpenedAt = candidateOpenedAt ?? configuration.time.now()
+        candidate = nil
+        candidateOpenedAt = nil
         adopt(newConnection, transmittedUpTo: 0)
+        DebugLog.write("soniox: stream opened")
+    }
+
+    /// Shuts a connection that was not adopted; a stream it opened is billed.
+    private func dropCandidate() {
+        candidate?.abandon()
+        if let opened = candidateOpenedAt {
+            emit(.streamClosed(billedDuration: configuration.time.now() - opened))
+        }
+        candidate = nil
+        candidateOpenedAt = nil
     }
 
     private func adopt(_ newConnection: any WebSocketConnection, transmittedUpTo number: Int) {
@@ -165,6 +219,7 @@ actor SonioxSession {
         do {
             message = try SonioxMessageParser.parse(text)
         } catch {
+            DebugLog.write("soniox: unreadable message: \(error)")
             emit(.failed(.rejected("Unreadable message from Soniox: \(error)")))
             return
         }
@@ -183,9 +238,14 @@ actor SonioxSession {
                 lastSeq = seq
             }
             buffer.markFinal(upTo: .milliseconds(finalAudioMs))
+            if !tokens.isEmpty, !loggedFirstTokens {
+                loggedFirstTokens = true
+                DebugLog.write("soniox: first words arrived (\(tokens.count) tokens)")
+            }
             publish(tokens)
             if finished { close() }
         case .error(let code, let type, let detail):
+            DebugLog.write("soniox: error \(code) \(type): \(detail)")
             await handleError(code: code, type: type, detail: detail)
         }
     }
@@ -238,6 +298,7 @@ actor SonioxSession {
         guard phase != .closed else { return }
         phase = .closed
         pingTask?.cancel()
+        dropCandidate()
         emit(.streamClosed(billedDuration: configuration.time.now() - streamOpenedAt))
         let waiters = finishWaiters
         finishWaiters.removeAll()
@@ -287,6 +348,7 @@ actor SonioxSession {
         phase = .recovering
         connection?.abandon()
         connection = nil
+        DebugLog.write("soniox: connection lost, recovering")
         emit(.reconnecting)
         await recover()
     }
@@ -313,6 +375,7 @@ actor SonioxSession {
     }
 
     private func resume() async {
+        guard phase == .recovering else { return }
         phase = .streaming
         emit(.reconnected)
         await flush()
@@ -321,26 +384,32 @@ actor SonioxSession {
     /// Soniox's own reconnect: the same stream, missed responses replayed.
     private func attemptReconnect() async -> Bool {
         guard let token = reconnectToken, let url = reconnectURL else { return false }
-        let candidate: any WebSocketConnection
+        let connection: any WebSocketConnection
         do {
-            candidate = try await configuration.connector.connect(to: url, headers: headers())
-            try await candidate.send(.text(try SonioxControl.reconnect(token: token, lastSeq: lastSeq).encoded()))
+            connection = try await configuration.connector.connect(to: url, headers: headers())
+            candidate = connection
+            try await connection.send(.text(try SonioxControl.reconnect(token: token, lastSeq: lastSeq).encoded()))
         } catch {
+            dropCandidate()
             return false
         }
-        switch await firstMessage(from: candidate) {
+        let reply = await firstMessage(from: connection)
+        // Closed while waiting: `close()` has shut the connection already.
+        guard phase == .recovering else { return false }
+        candidate = nil
+        switch reply {
         case .reconnected(let newToken, let lastRequest)?:
             reconnectToken = newToken
             buffer.confirm(upTo: lastRequest)
             reportDroppedAudio()
-            adopt(candidate, transmittedUpTo: lastRequest)
+            adopt(connection, transmittedUpTo: lastRequest)
             return true
         case .error(_, "reconnect_failed", _)?:
             reconnectToken = nil
-            candidate.abandon()
+            connection.abandon()
             return false
         default:
-            candidate.abandon()
+            connection.abandon()
             return false
         }
     }
@@ -349,11 +418,19 @@ actor SonioxSession {
     private func attemptNewStream() async -> Bool {
         let unfinished = buffer.unfinalizedAudio()
         let oldOpenedAt = streamOpenedAt
+        let connection: any WebSocketConnection
         do {
-            try await openNewStream()
+            connection = try await connectNewStream()
         } catch {
             return false
         }
+        // Closed while connecting: `close()` shut and billed it, unless the
+        // start request went through only after that.
+        guard phase == .recovering else {
+            dropCandidate()
+            return false
+        }
+        adoptNewStream(connection)
         emit(.streamClosed(billedDuration: streamOpenedAt - oldOpenedAt))
         reportDroppedAudio()
         reconnectToken = nil

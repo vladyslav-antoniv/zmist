@@ -4,6 +4,9 @@
 final class PCMConverter: @unchecked Sendable {
     private let converter: AVAudioConverter
     private let output: AVAudioFormat
+    /// Empty outputs in a row. A resampler may hold its first frames back,
+    /// so one empty output is not yet a fault.
+    private var emptyOutputs = 0
 
     init(from input: AVAudioFormat) throws {
         guard let output = AVAudioFormat(
@@ -11,6 +14,9 @@ final class PCMConverter: @unchecked Sendable {
         ), let converter = AVAudioConverter(from: input, to: output) else {
             throw AudioCaptureError.formatNotSupported
         }
+        // Voice processing can report several input channels; the converter
+        // cannot mix more than two down to one. The voice is in the first.
+        if input.channelCount > 2 { converter.channelMap = [0] }
         self.output = output
         self.converter = converter
     }
@@ -29,7 +35,14 @@ final class PCMConverter: @unchecked Sendable {
             status.pointee = .haveData
             return next
         }
-        guard error == nil, let channel = converted.int16ChannelData?[0] else { return [] }
+        guard error == nil, converted.frameLength > 0, let channel = converted.int16ChannelData?[0] else {
+            emptyOutputs += 1
+            if emptyOutputs == Budgets.converterEmptyOutputsReported {
+                DebugLog.write("audio: conversion gave nothing \(emptyOutputs) times in a row (\(error?.localizedDescription ?? "no error")) from \(buffer.format), \(buffer.frameLength) frames")
+            }
+            return []
+        }
+        emptyOutputs = 0
         return Array(UnsafeBufferPointer(start: channel, count: Int(converted.frameLength)))
     }
 }

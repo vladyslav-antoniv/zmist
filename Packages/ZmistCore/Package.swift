@@ -26,11 +26,16 @@ let package = Package(
             linkerSettings: [.linkedLibrary("sqlite3")]
         ),
         .target(
+            name: "CObjCException",
+            path: "Bridges/CObjCException"
+        ),
+        .target(
             name: "ZmistCore",
             dependencies: [
                 .product(name: "GRDB", package: "GRDB.swift"),
                 .product(name: "ZIPFoundation", package: "ZIPFoundation"),
                 "CSQLiteVec",
+                "CObjCException",
             ],
             path: "Sources",
             swiftSettings: [.swiftLanguageMode(.v6)]

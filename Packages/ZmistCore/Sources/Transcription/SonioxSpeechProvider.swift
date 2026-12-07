@@ -19,7 +19,15 @@ public struct SonioxSpeechProvider: SpeechProvider {
             connector: connector, apiKey: key, startRequest: request, time: time, endpoint: SonioxEndpoints.realtime
         )
         let stream = SonioxSpeechStream(configuration: configuration)
-        try await stream.start()
+        do {
+            try await stream.start()
+        } catch let error as SpeechError {
+            throw error
+        } catch {
+            // No network or a refused connection: say it is Soniox, so the
+            // chat does not blame the microphone.
+            throw SpeechError.serviceUnavailable(String(describing: error))
+        }
         return stream
     }
 }

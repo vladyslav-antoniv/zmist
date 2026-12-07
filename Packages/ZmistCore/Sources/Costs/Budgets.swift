@@ -14,9 +14,24 @@ public enum Budgets {
 
     // MARK: Answers (§4.1–§4.3, §4.6)
 
-    public static let quickAnswerMaxTokens = 120
+    /// Room for both parts of an answer: what the materials say, and the same
+    /// in the user's own words (`SpokenPart`).
+    /// A ceiling, not a target: the prompt asks for about 55 words, and a
+    /// Ukrainian word takes several tokens. At 220 the second part was cut
+    /// in the middle of a word.
+    public static let quickAnswerMaxTokens = 400
     public static let pageSelectionMaxTokens = 30
-    public static let detailedAnswerMaxTokens = 600
+    /// Opus 5.5 cannot turn thinking off, and its thinking counts against
+    /// `max_tokens`: at 1,000 the answer itself could be cut or empty.
+    public static func detailedAnswerMaxTokens(for model: ClaudeModel) -> Int {
+        model == .opus ? 3_000 : 1_000
+    }
+    /// A line shorter than this is a reaction, not something to answer.
+    public static let questionMinimumWords = 3
+    /// Lines of the conversation the files are searched for.
+    public static let retrievalLines = 4
+    /// How far back from a reaction the line to answer is looked for.
+    public static let questionLookBack: Duration = .seconds(60)
     /// Utterances sent verbatim with a quick answer.
     public static let quickConversationWindow: Duration = .seconds(5 * 60)
     /// Utterances sent verbatim with a detailed answer.
@@ -122,6 +137,26 @@ public enum Budgets {
     // MARK: Transcription (§2.3 «Soniox», §2.4 «Utterances»)
 
     public static let audioSampleRate = 16_000
+    /// Echo cancellation on the microphone (voice processing). Off: on the
+    /// first live run, starting it stopped the call-audio tap ten seconds
+    /// into the recording, and the speakers' sound reached the microphone
+    /// anyway. Headphones do the job until this is solved.
+    public static let microphoneVoiceProcessing = false
+    /// On loudspeakers the microphone is muted while the other side sounds
+    /// and this long after, so their voice is not written down as the user's.
+    public static let loudspeakerEchoTail: Duration = .milliseconds(250)
+    /// After a device change the microphone that could not start is tried
+    /// once more this much later, then reported.
+    public static let microphoneRestartRetryDelay: Duration = .seconds(1)
+    /// A source that has delivered no audio this long after the start is reported.
+    public static let audioArrivalDeadline: Duration = .seconds(10)
+    /// How often the debug log gets a line about each channel.
+    public static let debugMeterInterval: Duration = .seconds(5)
+    /// At launch a debug log larger than this keeps only its newest `debugLogKeptBytes`.
+    public static let debugLogMaxBytes = 5 * 1_048_576
+    public static let debugLogKeptBytes = 1_048_576
+    /// Empty conversions in a row before the debug log reports a fault.
+    public static let converterEmptyOutputsReported = 10
     /// Soniox ends a stream idle for 20 s. A ping every quarter of that keeps
     /// it open and finds a dead connection; a pong later than this means the
     /// connection is lost. Also the time one reconnect attempt gets.
@@ -129,6 +164,8 @@ public enum Budgets {
     /// How long Soniox's own reconnect is tried before a new stream: its
     /// 20-second idle timeout, less the time it takes to notice the drop.
     public static let sonioxReconnectWindow: Duration = .seconds(10)
+    /// How long «Stop» waits for Soniox's last words before closing the stream itself.
+    public static let sonioxFinishTimeout: Duration = .seconds(5)
     /// Audio kept in memory and resent after a drop.
     public static let sonioxResendBuffer: Duration = .seconds(60)
     /// Soniox refuses a context above 8,000 tokens (≈10,000 characters of

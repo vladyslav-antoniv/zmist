@@ -188,4 +188,77 @@ struct SonioxSessionTests {
         #expect(log.all.contains { if case .streamClosed = $0 { return true } else { return false } })
         #expect(await session.phase == .closed)
     }
+    private func billed(_ log: EventLog<SpeechEvent>) -> [Duration] {
+        log.all.compactMap { event -> Duration? in
+            if case .streamClosed(let billed) = event { return billed }
+            return nil
+        }
+    }
+
+    @Test func finishGivesUpWhenSonioxNeverAnswers() async throws {
+        let connector = FakeWebSocketConnector()
+        let time = ManualTimeSource()
+        let (session, log) = makeSession(connector, time: time)
+        try await session.start()
+        await waitUntil { time.sleeperCount == 1 }
+        let finishing = Task { await session.finish() }
+        await waitUntil { time.sleeperCount == 2 }
+        try #require(time.sleeperCount == 2, "the timeout waits on the session's clock")
+        time.advance(by: Budgets.sonioxFinishTimeout)
+        await finishing.value
+        #expect(await session.phase == .closed)
+        #expect(connector.connections[0].closed)
+        #expect(billed(log) == [Budgets.sonioxFinishTimeout])
+    }
+
+    @Test func finishGivesUpWhenItsLastFrameFindsTheConnectionGone() async throws {
+        let connector = FakeWebSocketConnector()
+        let time = ManualTimeSource()
+        let (session, log) = makeSession(connector, time: time)
+        try await session.start()
+        await waitUntil { time.sleeperCount == 1 }
+        connector.connections[0].failSends()
+        let network = ManualTimeSource()
+        connector.beforeConnect = { try? await network.sleep(for: .seconds(60)) }
+        let finished = EventLog<Bool>()
+        Task {
+            await session.finish()
+            finished.append(true)
+        }
+        // The ping and the finish timeout; the recovery waits for a network that does not answer.
+        await waitUntil { time.sleeperCount == 2 && network.sleeperCount == 1 }
+        try #require(time.sleeperCount == 2, "the timeout runs while the recovery waits")
+        time.advance(by: Budgets.sonioxFinishTimeout)
+        await waitUntil { !finished.all.isEmpty }
+        #expect(finished.all == [true])
+        #expect(await session.phase == .closed)
+        #expect(billed(log) == [Budgets.sonioxFinishTimeout])
+        network.advance(by: .seconds(60))
+    }
+
+    @Test func aStreamThatConnectsAfterTheCloseIsShutAndNeverResumes() async throws {
+        let connector = FakeWebSocketConnector()
+        let time = ManualTimeSource()
+        let network = ManualTimeSource()
+        let (session, log) = makeSession(connector, time: time)
+        try await session.start()
+        await session.send(chunk(ms: 100, at: 0, value: 1))
+        connector.beforeConnect = { try? await network.sleep(for: .seconds(1)) }
+        connector.connections[0].drop()
+        await waitUntil { network.sleeperCount == 1 }
+        let finishing = Task { await session.finish() }
+        await waitUntil { time.sleeperCount == 2 }
+        try #require(time.sleeperCount == 2, "the timeout waits on the session's clock")
+        time.advance(by: Budgets.sonioxFinishTimeout)
+        await finishing.value
+        #expect(await session.phase == .closed)
+
+        network.advance(by: .seconds(1))
+        await waitUntil { connector.connections.count == 2 && connector.connections[1].closed }
+        #expect(connector.connections[1].closed)
+        #expect(await session.phase == .closed)
+        #expect(!log.all.contains(.reconnected))
+        #expect(billed(log) == [Budgets.sonioxFinishTimeout, .zero])
+    }
 }
+
