@@ -104,7 +104,7 @@ private struct FloatingLines: View {
 /// region, Esc to cancel. The result is in AppKit screen points.
 @MainActor
 final class RegionSelector: NSObject {
-    private var window: NSWindow?
+    private var window: NSPanel?
     private let completion: @MainActor (CGRect?) -> Void
 
     init(completion: @escaping @MainActor (CGRect?) -> Void) {
@@ -117,8 +117,12 @@ final class RegionSelector: NSObject {
             completion(nil)
             return
         }
-        let window = NSWindow(contentRect: screen.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        let window = SelectionPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         window.level = .screenSaver
+        // Over a full-screen presentation, on its own Space; Zmist is not
+        // brought forward, so macOS does not switch to Zmist's Space.
+        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        window.hidesOnDeactivate = false
         window.backgroundColor = NSColor.black.withAlphaComponent(0.15)
         window.isOpaque = false
         let view = SelectionView(frame: NSRect(origin: .zero, size: screen.frame.size)) { [weak self] rect in
@@ -129,8 +133,13 @@ final class RegionSelector: NSObject {
         window.contentView = view
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(view)
-        NSApp.activate()
         self.window = window
+    }
+
+    /// Borderless windows refuse to become key; this one must, or Esc goes
+    /// to the window behind it.
+    private final class SelectionPanel: NSPanel {
+        override var canBecomeKey: Bool { true }
     }
 
     private final class SelectionView: NSView {
@@ -146,6 +155,14 @@ final class RegionSelector: NSObject {
         required init?(coder: NSCoder) { nil }
 
         override var acceptsFirstResponder: Bool { true }
+
+        /// Zmist is not the active app: the first click starts the drag.
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+        /// A crosshair, so it is plain that a region is being chosen.
+        override func resetCursorRects() {
+            addCursorRect(bounds, cursor: .crosshair)
+        }
 
         override func mouseDown(with event: NSEvent) { start = convert(event.locationInWindow, from: nil) }
 

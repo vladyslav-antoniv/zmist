@@ -26,6 +26,31 @@ struct PendingImageTests {
     }
 }
 
+/// Screens in AppKit coordinates: a 1512×982 laptop at the origin.
+struct ScreenGeometryTests {
+    private let laptop = CGRect(x: 0, y: 0, width: 1_512, height: 982)
+
+    @Test func onOneScreenARegionIsFlippedToTheTop() {
+        let region = CGRect(x: 100, y: 800, width: 200, height: 100)
+        #expect(ScreenGeometry.indexOfScreen(containing: CGPoint(x: region.midX, y: region.midY), frames: [laptop]) == 0)
+        #expect(ScreenGeometry.pointsOnScreen(of: region, screenFrame: laptop) == CGRect(x: 100, y: 82, width: 200, height: 100))
+    }
+
+    @Test func aScreenAboveTheLaptopIsFoundAndItsRegionIsMeasuredFromItsOwnTop() {
+        let above = CGRect(x: 0, y: 982, width: 1_920, height: 1_080)
+        let region = CGRect(x: 300, y: 1_900, width: 400, height: 100)
+        #expect(ScreenGeometry.indexOfScreen(containing: CGPoint(x: region.midX, y: region.midY), frames: [laptop, above]) == 1)
+        #expect(ScreenGeometry.pointsOnScreen(of: region, screenFrame: above) == CGRect(x: 300, y: 62, width: 400, height: 100))
+    }
+
+    @Test func aTallerScreenBesideTheLaptopIsMeasuredFromItsOwnTopAndLeft() {
+        let beside = CGRect(x: 1_512, y: 0, width: 1_920, height: 1_080)
+        let region = CGRect(x: 1_612, y: 1_000, width: 100, height: 50)
+        #expect(ScreenGeometry.indexOfScreen(containing: CGPoint(x: region.midX, y: region.midY), frames: [laptop, beside]) == 1)
+        #expect(ScreenGeometry.pointsOnScreen(of: region, screenFrame: beside) == CGRect(x: 100, y: 30, width: 100, height: 50))
+    }
+}
+
 @MainActor
 struct ScreenshotAnswerTests {
     @Test func aScreenshotGoesIntoOneAnswerAndLaterOnesGetAMention() async throws {
@@ -62,5 +87,56 @@ struct ScreenshotAnswerTests {
         let firstAnswer = try await database.writer.read { db in try StoredMessage.filter(Column("kind") == "quick_answer").order(Column("id")).fetchOne(db) }
         #expect(attachment?.usedByMessageId == firstAnswer?.id)
         #expect(FileManager.default.fileExists(atPath: folders.url(attachment?.path ?? "").path))
+    }
+
+    private func model(_ scripts: [FakeAnswerProvider.Script]) async throws -> (ConversationModel, FakeAnswerProvider, MaterialFolders) {
+        let database = try AppDatabase.inMemory()
+        let space = try await DatabaseSpaceStore(database: database).insertSpace(Space(name: "s", icon: .book))
+        let store = DatabaseConversationStore(database: database)
+        let conversation = try await store.startConversation(spaceId: space.id!, topic: "", at: Date(), recordOnly: false)
+        let provider = FakeAnswerProvider(scripts)
+        let model = ConversationModel(conversation: conversation, store: store, otherSideLabel: "Them")
+        model.answers = AnswerCoordinator(conversation: conversation, dependencies: AnswerDependencies(
+            provider: provider, conversations: store, usage: DatabaseUsageRecorder(database: database),
+            ledger: DatabaseCostLedger(database: database), settings: InMemorySettingsStore(), context: { AnswerContext(space: space) }
+        ))
+        return (model, provider, MaterialFolders(root: try FixtureFactory.folder()))
+    }
+
+    private func imageCounts(_ provider: FakeAnswerProvider) -> [Int] {
+        provider.requests.map { $0.allBlocks.filter { if case .image = $0 { return true } else { return false } }.count }
+    }
+
+    @Test func aKeyWithNothingToAnswerLeavesTheScreenshotWaiting() async throws {
+        let (model, provider, folders) = try await model([])
+        await model.attachImage(try PendingImageMaker.make(fromData: FixtureFactory.jpeg(width: 800, height: 600)), kind: .screenshot, saveTo: folders)
+        await model.askFromHotkey(.quick)
+        #expect(model.answers?.cards.first?.state == .failed(.noQuestion))
+        #expect(model.pendingImage != nil)
+        #expect(provider.requests.isEmpty)
+    }
+
+    @Test func aFailedAnswerDoesNotCountAsTheScreenshotShown() async throws {
+        let (model, provider, folders) = try await model([.failure(.overloaded), .answer("Так.", TokenUsage(inputTokens: 1))])
+        await model.attachImage(try PendingImageMaker.make(fromData: FixtureFactory.jpeg(width: 800, height: 600)), kind: .screenshot, saveTo: folders)
+        model.draft = "Що на слайді?"
+        await model.askTyped(.quick)
+        await waitUntilOnMain { model.answers?.cards.first?.state == .failed(.claude(.overloaded)) }
+        model.draft = "А далі?"
+        await model.askTyped(.quick)
+        await waitUntilOnMain { model.answers?.cards.count == 2 && model.answers?.cards[1].state == .finished }
+        #expect(!provider.requests[1].allBlocks.contains(.text(Prompts.earlierScreenshot)))
+    }
+
+    @Test func tryAgainSendsTheSameScreenshot() async throws {
+        let (model, provider, folders) = try await model([.failure(.overloaded), .answer("Так.", TokenUsage(inputTokens: 1))])
+        await model.attachImage(try PendingImageMaker.make(fromData: FixtureFactory.jpeg(width: 800, height: 600)), kind: .screenshot, saveTo: folders)
+        model.draft = "Що на слайді?"
+        await model.askTyped(.quick)
+        await waitUntilOnMain { model.answers?.cards.first?.state == .failed(.claude(.overloaded)) }
+        let failed = try #require(model.answers?.cards.first)
+        await model.answers?.tryAgain(failed)
+        await waitUntilOnMain { model.answers?.cards.count == 2 && model.answers?.cards[1].state == .finished }
+        #expect(imageCounts(provider) == [1, 1])
     }
 }

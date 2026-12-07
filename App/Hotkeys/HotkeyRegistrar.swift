@@ -1,28 +1,42 @@
 import AppKit
-import Carbon.HIToolbox
 import KeyboardShortcuts
+import Observation
 import ZmistCore
 
 /// Registers the global keys of 1.0 spec §6.2 with KeyboardShortcuts and
 /// routes them. The summary key works on a conversation that has ended.
+/// Answer and screenshot keys are taken from other apps only while Zmist
+/// records: ⌘M, ⌘J and ⌘K belong to those apps the rest of the time.
 @MainActor
+@Observable
 final class HotkeyRegistrar {
+    private static let callActions: Set<HotkeyAction> = [.quickAnswer, .detailedAnswer, .fullScreenshot, .regionScreenshot]
+
     private let recording: RecordingController
     private let screenshots: ScreenshotController
     private var registered: [KeyboardShortcuts.Name] = []
+    private var callKeys: [KeyboardShortcuts.Name] = []
+    private var callKeysActive = false
     private(set) var conflicts: [HotkeyConflicts.Conflict] = []
     private(set) var isApplied = false
+    /// The hand setting the keys are registered for; the window's buttons show its keys.
+    private(set) var hands: HotkeyHands = .both
 
     init(recording: RecordingController, screenshots: ScreenshotController) {
         self.recording = recording
         self.screenshots = screenshots
+        followRecording()
     }
 
     /// Replaces the registered keys; called at launch and on every change in Settings.
     func apply(hands: HotkeyHands) {
         isApplied = true
-        registered.forEach { KeyboardShortcuts.disable($0) }
+        self.hands = hands
+        // Removing the handler, not only the key: `onKeyDown` adds one more
+        // on every call, and two handlers would send two answer requests.
+        registered.forEach { KeyboardShortcuts.removeHandler(for: $0) }
         registered.removeAll()
+        callKeys.removeAll()
         let assignments = HotkeyConflicts.defaults(hands: hands)
         conflicts = HotkeyConflicts.find(in: assignments)
         guard conflicts.isEmpty else { return }
@@ -34,10 +48,23 @@ final class HotkeyRegistrar {
                 KeyboardShortcuts.onKeyDown(for: name) { [weak self] in
                     self?.fire(action)
                 }
-                KeyboardShortcuts.enable(name)
                 registered.append(name)
+                if Self.callActions.contains(action) { callKeys.append(name) }
             }
         }
+        setCallKeys(active: callKeysActive)
+    }
+
+    private func followRecording() {
+        let isRecording = withObservationTracking { recording.isRecording } onChange: { [weak self] in
+            Task { @MainActor in self?.followRecording() }
+        }
+        setCallKeys(active: isRecording)
+    }
+
+    private func setCallKeys(active: Bool) {
+        callKeysActive = active
+        if active { KeyboardShortcuts.enable(callKeys) } else { KeyboardShortcuts.disable(callKeys) }
     }
 
     private func fire(_ action: HotkeyAction) {
@@ -56,7 +83,7 @@ final class HotkeyRegistrar {
     }
 
     static func shortcut(for combo: KeyCombo) -> KeyboardShortcuts.Shortcut? {
-        guard let code = keyCodes[combo.key] else { return nil }
+        guard let code = HotkeyKeyCodes.code(for: combo.key) else { return nil }
         var modifiers: NSEvent.ModifierFlags = []
         if combo.modifiers.contains(.command) { modifiers.insert(.command) }
         if combo.modifiers.contains(.shift) { modifiers.insert(.shift) }
@@ -65,8 +92,4 @@ final class HotkeyRegistrar {
         return KeyboardShortcuts.Shortcut(KeyboardShortcuts.Key(rawValue: code), modifiers: modifiers)
     }
 
-    private static let keyCodes: [String: Int] = [
-        "A": kVK_ANSI_A, "D": kVK_ANSI_D, "E": kVK_ANSI_E, "F": kVK_ANSI_F, "J": kVK_ANSI_J,
-        "L": kVK_ANSI_L, "M": kVK_ANSI_M, "S": kVK_ANSI_S, "X": kVK_ANSI_X,
-    ]
 }

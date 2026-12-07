@@ -43,3 +43,18 @@ public enum PendingImageMaker {
         return rect.integral.intersection(CGRect(x: 0, y: 0, width: imageWidth, height: imageHeight))
     }
 }
+
+/// AppKit screen coordinates: one space for all screens, origin at the
+/// bottom-left of the main screen, y up. A capture is one display, origin
+/// at its top-left, y down.
+public enum ScreenGeometry {
+    /// The screen under a point, by the screens' AppKit frames.
+    public static func indexOfScreen(containing point: CGPoint, frames: [CGRect]) -> Int? {
+        frames.firstIndex { $0.contains(point) }
+    }
+
+    /// A region in AppKit coordinates → points on the screen it lies on, from that screen's top-left.
+    public static func pointsOnScreen(of region: CGRect, screenFrame: CGRect) -> CGRect {
+        CGRect(x: region.minX - screenFrame.minX, y: screenFrame.maxY - region.maxY, width: region.width, height: region.height)
+    }
+}

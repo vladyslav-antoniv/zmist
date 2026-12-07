@@ -15,8 +15,17 @@ public struct ScreenCaptureKitScreenshotter: Screenshotter {
         } catch {
             throw ScreenshotError.captureFailed(error.localizedDescription)
         }
-        let mouse = NSEvent.mouseLocation
-        guard let display = content.displays.first(where: { $0.frame.contains(mouse) }) ?? content.displays.first else {
+        // A region is taken on the screen it was dragged on; a full
+        // screenshot on the screen under the mouse.
+        let target = await MainActor.run { () -> (frame: CGRect, displayID: CGDirectDisplayID?)? in
+            let point: CGPoint
+            if case .region(let region) = kind { point = CGPoint(x: region.midX, y: region.midY) } else { point = NSEvent.mouseLocation }
+            let screens = NSScreen.screens
+            guard let index = ScreenGeometry.indexOfScreen(containing: point, frames: screens.map(\.frame)) else { return nil }
+            let number = screens[index].deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+            return (screens[index].frame, number?.uint32Value)
+        }
+        guard let display = content.displays.first(where: { $0.displayID == target?.displayID }) ?? content.displays.first else {
             throw ScreenshotError.noDisplay
         }
         let ownApp = content.applications.filter { $0.bundleIdentifier == Bundle.main.bundleIdentifier }
@@ -38,10 +47,10 @@ public struct ScreenCaptureKitScreenshotter: Screenshotter {
             throw ScreenshotError.captureFailed(error.localizedDescription)
         }
         guard case .region(let region) = kind else { return image }
-        // AppKit points grow upward; image rows grow downward.
-        let flipped = CGRect(x: region.minX, y: display.frame.maxY - region.maxY, width: region.width, height: region.height)
-        let bounds = CGRect(x: display.frame.minX, y: 0, width: display.frame.width, height: display.frame.height)
-        let rect = PendingImageMaker.pixelRect(for: flipped, displayBounds: bounds, imageWidth: image.width, imageHeight: image.height)
+        guard let screenFrame = target?.frame else { throw ScreenshotError.noDisplay }
+        let onScreen = ScreenGeometry.pointsOnScreen(of: region, screenFrame: screenFrame)
+        let bounds = CGRect(origin: .zero, size: screenFrame.size)
+        let rect = PendingImageMaker.pixelRect(for: onScreen, displayBounds: bounds, imageWidth: image.width, imageHeight: image.height)
         guard let cropped = image.cropping(to: rect) else { throw ScreenshotError.captureFailed("empty region") }
         return cropped
     }

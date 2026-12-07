@@ -51,27 +51,42 @@ public enum HotkeyHands: String, Sendable, CaseIterable, Codable {
     case both, right, left
 }
 
-/// The default keys of 1.0 spec §6.2 «Hotkeys».
+/// The default keys: one modifier and one letter for what is pressed during a
+/// call, with the letters next to each other so "screenshot, then detailed"
+/// is two neighbouring keys.
+///
+/// ```
+///  right hand, ⌘ under the thumb:   J detailed   K screenshot   M quick
+///  left hand,  ⌥ under the thumb:   S quick      D screenshot   F detailed
+/// ```
+///
+/// The left hand uses ⌥, not ⌘: ⌘S, ⌘D, ⌘F and ⌘X are Save, Find and Cut in
+/// every app, and `HotkeyConflicts` refuses them.
 public enum HotkeyTable {
     public static func rightHand(_ action: HotkeyAction) -> KeyCombo? {
         switch action {
         case .quickAnswer: KeyCombo([.command], "M")
-        case .detailedAnswer: KeyCombo([.command, .shift], "J")
-        case .fullScreenshot: KeyCombo([.command, .shift], "L")
-        case .regionScreenshot: KeyCombo([.option, .command], "L")
+        case .detailedAnswer: KeyCombo([.command], "J")
+        case .fullScreenshot: KeyCombo([.command], "K")
+        case .regionScreenshot: KeyCombo([.command, .shift], "K")
         case .floatingPanel, .summary: nil
         }
     }
 
     public static func leftHand(_ action: HotkeyAction) -> KeyCombo? {
         switch action {
-        case .quickAnswer: KeyCombo([.control, .option], "A")
-        case .detailedAnswer: KeyCombo([.control, .option], "D")
-        case .fullScreenshot: KeyCombo([.control, .option], "S")
-        case .regionScreenshot: KeyCombo([.control, .option], "X")
+        case .quickAnswer: KeyCombo([.option], "S")
+        case .detailedAnswer: KeyCombo([.option], "F")
+        case .fullScreenshot: KeyCombo([.option], "D")
+        case .regionScreenshot: KeyCombo([.option, .shift], "D")
         case .floatingPanel: KeyCombo([.control, .option], "F")
         case .summary: KeyCombo([.control, .option], "E")
         }
+    }
+
+    /// What Settings and the window's buttons show: "⌘M · ⌥S"; empty when the action has no key.
+    public static func keysText(for action: HotkeyAction, hands: HotkeyHands) -> String {
+        combos(for: action, hands: hands).map(\.displayText).joined(separator: " · ")
     }
 
     /// The keys active for an action under a hands setting, right hand first.
