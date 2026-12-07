@@ -64,12 +64,75 @@ struct AnswerCoordinatorTests {
         #expect(usage.first?.messageId == answers.first?.id)
     }
 
-    @Test func withoutAQuestionNothingIsSent() async throws {
-        let s = try await setup([], utterances: [(.me, "Я розповім про живлення.")])
+    @Test func withoutAnyLineNothingIsSent() async throws {
+        let s = try await setup([])
         await s.coordinator.handle(KeyPress(kind: .quick, origin: .hotkey))
         #expect(s.coordinator.cards.first?.state == .failed(.noQuestion))
         #expect(s.coordinator.cards.first?.price == AnswerPrice.none)
         #expect(s.provider.requests.isEmpty)
+    }
+
+    @Test func withOnlyMyLinesMyLastLineIsTheQuestion() async throws {
+        let s = try await setup([.answer("Так.", quickUsage)], utterances: [(.me, "Я розповім про живлення.")])
+        await s.coordinator.handle(KeyPress(kind: .quick, origin: .hotkey))
+        await waitForCards(s.coordinator) { $0.first?.state == .finished }
+        #expect(s.coordinator.cards.first?.question == "Я розповім про живлення.")
+        #expect(s.provider.requests.count == 1)
+    }
+
+    // MARK: How an answer ends
+
+    private func answerRows(_ s: Setup) async throws -> (answers: Int, usage: Int) {
+        try await s.database.writer.read { db in
+            (try StoredMessage.filter(Column("kind") == "quick_answer").fetchCount(db), try UsageEntry.fetchCount(db))
+        }
+    }
+
+    @Test func anAnswerCutAtMaxTokensIsKeptMarkedAndBilled() async throws {
+        let s = try await setup([.ended("Живлення від мережі", stopReason: "max_tokens", quickUsage)], utterances: [(.them, "Яке живлення?")])
+        await s.coordinator.handle(KeyPress(kind: .quick, origin: .hotkey))
+        await waitForCards(s.coordinator) { $0.first?.state == .finished }
+        let card = try #require(s.coordinator.cards.first)
+        #expect(card.isCutShort)
+        #expect(card.text == "Живлення від мережі")
+        #expect(try await answerRows(s) == (1, 1))
+    }
+
+    @Test func aRefusalByClaudeIsAFailureNotAnAnswerAndIsBilled() async throws {
+        let s = try await setup([.ended("", stopReason: "refusal", quickUsage)], utterances: [(.them, "Яке живлення?")])
+        await s.coordinator.handle(KeyPress(kind: .quick, origin: .hotkey))
+        await waitForCards(s.coordinator) { $0.first?.state != .streaming }
+        #expect(s.coordinator.cards.first?.state == .failed(.refused(.declinedByClaude)))
+        #expect(s.coordinator.cards.first?.price == .known(Pricing.price(of: quickUsage, model: .haiku)))
+        #expect(try await answerRows(s) == (0, 1))
+    }
+
+    @Test(arguments: [("⟦f1:2⟧", "end_turn"), ("Зараз подивлюсь", "pause_turn"), ("Відкрию сторінки", "tool_use")])
+    func anEndWithoutAnswerTextIsAFailureAndIsBilled(_ text: String, _ stopReason: String) async throws {
+        let s = try await setup([.ended(text, stopReason: stopReason, quickUsage)], utterances: [(.them, "Яке живлення?")])
+        await s.coordinator.handle(KeyPress(kind: .quick, origin: .hotkey))
+        await waitForCards(s.coordinator) { $0.first?.state != .streaming }
+        #expect(s.coordinator.cards.first?.state == .failed(.noAnswer(stopReason: stopReason)))
+        #expect(try await answerRows(s) == (0, 1))
+    }
+
+    // MARK: Lines still being said
+
+    @Test func liveLinesJoinTheRequestInTimeOrderOnceAndAreNotStored() async throws {
+        let s = try await setup([.answer("Так.", quickUsage)], utterances: [(.them, "Добрий день."), (.me, "Угу.")])
+        let live = [LiveUtterance(speaker: .them, text: "А яке там живлення?", startedAt: start.addingTimeInterval(5)),
+                    LiveUtterance(speaker: .me, text: "Угу.", startedAt: start.addingTimeInterval(10))]
+        await s.coordinator.handle(KeyPress(kind: .quick, origin: .hotkey, pressedAt: start.addingTimeInterval(20)), live: live)
+        await waitForCards(s.coordinator) { $0.first?.state == .finished }
+        let request = try #require(s.provider.requests.first)
+        let transcript = request.messages.flatMap(\.content).compactMap { block -> String? in
+            if case .text(let text, _, _) = block, text.contains("Them:") { return text } else { return nil }
+        }.joined()
+        let lines = transcript.split(separator: "\n").filter { $0.hasPrefix("[") }.map { String($0.drop { $0 != "]" }.dropFirst(2)) }
+        #expect(lines == ["Them: Добрий день.", "Them: А яке там живлення?", "Me: Угу."])
+        #expect(s.coordinator.cards.first?.question == "А яке там живлення?")
+        let stored = try await s.database.writer.read { db in try StoredMessage.filter(Column("kind") == "utterance").fetchCount(db) }
+        #expect(stored == 2)
     }
 
     @Test func aTypedQuestionIsStoredAndAsked() async throws {
@@ -179,6 +242,19 @@ struct PromptLayoutTests {
                                                 callStart: start, task: "TASK")
         #expect(request.messages.last?.content.last == .text("TASK"))
         #expect(request.messages.allSatisfy { $0.content.allSatisfy { $0.cache == nil } })
+    }
+}
+
+struct DetailedCeilingTests {
+    @Test(arguments: DetailedModel.allCases)
+    func theDetailedRequestHasItsModelsCeiling(_ model: DetailedModel) {
+        let request = DetailedPromptLayout.request(model: model, context: AnswerContext(space: Space(id: 1, name: "s", icon: .book)),
+                                                   window: ConversationWindow(summary: "", utterances: []), callStart: Date(), question: "?")
+        #expect(request.maxTokens == Budgets.detailedAnswerMaxTokens(for: model.claudeModel))
+    }
+
+    @Test func opusGetsMoreRoomThanSonnetBecauseItsThinkingCounts() {
+        #expect(Budgets.detailedAnswerMaxTokens(for: .opus) > Budgets.detailedAnswerMaxTokens(for: .sonnet))
     }
 }
 

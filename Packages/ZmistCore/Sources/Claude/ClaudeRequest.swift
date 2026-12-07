@@ -106,4 +106,6 @@ public enum ClaudeRequestRefusal: Error, Equatable, Sendable {
     case tooManyBreakpoints(Int)
     /// Work tools on anything but a detailed answer: the Haiku prefix and its ~1 s target.
     case workToolsOutsideDetailedAnswer
+    /// Claude itself declined: `stop_reason` `refusal`, after the request was sent and billed.
+    case declinedByClaude
 }

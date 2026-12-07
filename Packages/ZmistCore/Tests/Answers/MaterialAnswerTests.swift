@@ -65,7 +65,7 @@ struct MaterialAnswerTests {
 
     @Test func aPageThatStopsMidSentenceBringsTheNextOne() {
         let page = { (number: Int, text: String) in
-            PageAssembler.Candidate(page: Page(fileId: 1, number: number, text: text, weightTokens: 100), fileName: "n", image: nil)
+            PageAssembler.Candidate(page: Page(fileId: 1, number: number, text: text, weightTokens: 100), fileName: "n")
         }
         let pages = [PageTag(fileId: 1, pageNumber: 3): page(3, "Таблиця 2. Споживання | 12 мА"), PageTag(fileId: 1, pageNumber: 4): page(4, "| 3 мА |."),
                      PageTag(fileId: 1, pageNumber: 9): page(9, "Повне речення.")]
@@ -75,7 +75,7 @@ struct MaterialAnswerTests {
 
     @Test func widerTakesUpToTwentyPages() {
         let pages = Dictionary(uniqueKeysWithValues: (1...30).map { n in
-            (PageTag(fileId: 1, pageNumber: n), PageAssembler.Candidate(page: Page(fileId: 1, number: n, text: "Речення.", weightTokens: 100), fileName: "n", image: nil))
+            (PageTag(fileId: 1, pageNumber: n), PageAssembler.Candidate(page: Page(fileId: 1, number: n, text: "Речення.", weightTokens: 100), fileName: "n"))
         })
         let order = (1...30).map { PageTag(fileId: 1, pageNumber: $0) }
         #expect(PageAssembler.assemble(order: order, pages: pages, wider: true).tags.count == Budgets.widerMaxPages)
@@ -88,6 +88,22 @@ struct MaterialAnswerTests {
         let pages = try await answers.detailedPages(question: "схема", window: window, callStart: Date(), space: space,
                                                     conversationId: conversationId, reusedTags: nil, wider: false)
         #expect(pages.images.count == 1)
+    }
+
+    @Test func aMissingPageImageCostsThePageItsPictureNotTheAnswer() async throws {
+        let (pipeline, database, _, folders) = try PipelineHarness.make()
+        let space = try await DatabaseSpaceStore(database: database).insertSpace(Space(name: "Навчання", icon: .book))
+        let pdf = try FixtureFactory.pdf([.init(text: FixtureFactory.prose(1, paragraphs: 2), drawing: .diagram)], in: try FixtureFactory.folder())
+        guard case .added = try await pipeline.add(.file(pdf), owner: .space(space.id!)) else { Issue.record("not added"); return }
+        let visual = try #require(try await database.writer.read { db in try Page.filter(Column("is_visual") == true).fetchOne(db) })
+        try FileManager.default.removeItem(at: folders.url(try #require(visual.imagePath)))
+        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "", at: Date(), recordOnly: false)
+        let answers = MaterialAnswers(database: database, folders: folders, embedder: HashingEmbedder(), provider: FakeAnswerProvider([]))
+        let pages = try await answers.detailedPages(question: "схема", window: window, callStart: Date(), space: space,
+                                                    conversationId: conversation.id!, reusedTags: nil, wider: false)
+        #expect(pages.images.isEmpty)
+        #expect(pages.tags.contains(visual.tag))
+        #expect(pages.blocks.count == pages.tags.count)
     }
 }
 
@@ -109,6 +125,37 @@ struct DetailedAnswerFlowTests {
             context: { try await materials.context(space: space, conversationId: conversation.id!) }, materials: materials
         ))
         return (coordinator, database, fileId)
+    }
+
+    @Test func stoppingDuringPageSelectionIsAStopAndTheSelectionIsLogged() async throws {
+        let (pipeline, database, _, folders) = try PipelineHarness.make()
+        let space = try await DatabaseSpaceStore(database: database).insertSpace(Space(name: "s", icon: .book, detailedModel: .sonnet))
+        let textbook = (1...80).map { "# Розділ \($0)\n" + FixtureFactory.prose($0, paragraphs: 4) }.joined(separator: "\n\n")
+        guard case .added(let fileId) = try await pipeline.add(.pastedText(name: "Підручник", text: textbook), owner: .space(space.id!)) else {
+            throw IngestionError.empty
+        }
+        let conversation = try await DatabaseConversationStore(database: database).startConversation(spaceId: space.id!, topic: "", at: Date(), recordOnly: false)
+        let gate = ManualTimeSource()
+        let provider = FakeAnswerProvider([.gated(gate, "f\(fileId):5", TokenUsage(inputTokens: 20_000, outputTokens: 5))])
+        let materials = MaterialAnswers(database: database, folders: folders, embedder: HashingEmbedder(), provider: provider)
+        let coordinator = AnswerCoordinator(conversation: conversation, dependencies: AnswerDependencies(
+            provider: provider, conversations: DatabaseConversationStore(database: database), usage: DatabaseUsageRecorder(database: database),
+            ledger: DatabaseCostLedger(database: database), settings: InMemorySettingsStore(),
+            context: { try await materials.context(space: space, conversationId: conversation.id!) }, materials: materials
+        ))
+        await coordinator.handle(KeyPress(kind: .detailed, origin: .typed("Сторінка 70 акумулятор")))
+        await waitUntil { gate.sleeperCount == 1 }
+        try #require(gate.sleeperCount == 1, "page selection is on its way")
+        coordinator.stopAll()
+        gate.advance(by: .seconds(1))
+        var steps: [UsageStep] = []
+        for _ in 0..<1_000 where steps.isEmpty {
+            steps = try await database.writer.read { db in try UsageEntry.fetchAll(db).map(\.step) }
+            try await Task.sleep(nanoseconds: 1_000_000)
+        }
+        #expect(steps == [.pageSelection])
+        #expect(coordinator.cards.first?.state == .stopped)
+        #expect(provider.requests.count == 1)
     }
 
     @Test func atMostOneToolRound() async throws {

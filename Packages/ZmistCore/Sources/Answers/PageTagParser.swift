@@ -21,6 +21,14 @@ public enum PageTagParser {
         return (clean.trimmingCharacters(in: .whitespacesAndNewlines), unique(tags))
     }
 
+    /// The answer as it may be shown before it is saved clean (streaming,
+    /// stopped or failed): finished tags dropped, a half-written one cut off.
+    public static func visibleText(_ text: String) -> String {
+        let clean = splitAnswer(text).text
+        guard let open = clean.firstIndex(of: "⟦") else { return clean }
+        return String(clean[..<open]).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     /// `f1:12, f1:15` → tags; anything else in the text is ignored.
     public static func parseList(_ text: String) -> [PageTag] {
         unique(text.matches(of: /f(\d+):(\d+)/).compactMap { match in

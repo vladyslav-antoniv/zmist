@@ -96,12 +96,12 @@ public final class ConversationModel {
         draft = ""
         let press = KeyPress(kind: kind, origin: .typed(text))
         messages.append(StoredMessage(conversationId: id, kind: .typedQuestion, text: text, startedAt: press.pressedAt, endedAt: press.pressedAt))
-        await answers.handle(press, screenshot: takePendingImage())
+        await answers.handle(press, takeScreenshot: takePendingImage)
     }
 
     /// The hotkeys: answer the other side's last utterance.
     public func askFromHotkey(_ kind: AnswerKind) async {
-        await answers?.handle(KeyPress(kind: kind, origin: .hotkey), screenshot: takePendingImage())
+        await answers?.handle(KeyPress(kind: kind, origin: .hotkey), takeScreenshot: takePendingImage, live: liveLines)
     }
 
     /// A screenshot only attaches itself; the answer is a separate key (§1.1).
@@ -133,9 +133,18 @@ public final class ConversationModel {
 
     /// The floating panel's three lines (screen 10): the question, the
     /// latest answer, and what Zmist is doing.
+    /// The question is the one the latest answer was given to; before any
+    /// answer, the line a hotkey would answer now.
     public var floatingLines: (question: String?, answer: String?) {
-        let question = messages.last { $0.kind == .utterance && $0.speaker == .them }?.text
-        let answer = answers?.cards.last.map { $0.text.isEmpty ? nil : $0.text } ?? nil
+        let card = answers?.cards.last
+        let asked = card.flatMap { $0.question.isEmpty ? nil : $0.question }
+        let question = asked ?? ConversationWindow.lastQuestion(in: messages)?.text
+        // Over a presentation there is room for one thing: the words to say.
+        let answer = card.flatMap { card -> String? in
+            let parts = SpokenPart.split(PageTagParser.visibleText(card.text))
+            let shown = parts.spoken ?? parts.main
+            return shown.isEmpty ? nil : shown
+        }
         return (question, answer)
     }
 

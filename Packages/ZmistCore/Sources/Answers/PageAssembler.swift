@@ -7,12 +7,10 @@ enum PageAssembler {
     struct Candidate: Sendable {
         let page: Page
         let fileName: String
-        let image: EncodedImage?
     }
 
     struct Assembled: Sendable, Equatable {
         let blocks: [ContentBlock]
-        let images: [EncodedImage]
         let tags: [PageTag]
     }
 
@@ -40,12 +38,14 @@ enum PageAssembler {
                                  text: IngestionPipeline.readableText(candidate.page).isEmpty ? "(picture only)" : IngestionPipeline.readableText(candidate.page),
                                  weight: candidate.page.weightTokens.map(TokenWeight.counted) ?? .estimated)
         }
-        return Assembled(blocks: blocks, images: chosen.compactMap { pages[$0]?.image }, tags: chosen)
+        return Assembled(blocks: blocks, tags: chosen)
     }
 
+    /// Images are read only for the pages chosen, so a visual page is
+    /// weighed as its largest possible render.
     static func weight(of candidate: Candidate) -> Int {
         let text = candidate.page.weightTokens ?? IngestionPipeline.readableText(candidate.page).count / Budgets.conservativeCharactersPerToken
-        let image = candidate.image.map { $0.pixelWidth * $0.pixelHeight / Budgets.imagePixelsPerToken } ?? 0
+        let image = candidate.page.isVisual ? Budgets.imageLongSidePixels * Budgets.imageLongSidePixels / Budgets.imagePixelsPerToken : 0
         return text + image
     }
 

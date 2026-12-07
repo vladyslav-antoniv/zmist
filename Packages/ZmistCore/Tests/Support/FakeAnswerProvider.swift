@@ -12,6 +12,10 @@ final class FakeAnswerProvider: AnswerProvider, @unchecked Sendable {
         case tool(name: String, input: String, TokenUsage)
         /// Answers with a citation of a page.
         case cited(String, source: String, TokenUsage)
+        /// Streams the text and ends with this `stop_reason`.
+        case ended(String, stopReason: String, TokenUsage)
+        /// Answers once the test advances the gate by a second; a stop meanwhile does not hurry it.
+        case gated(ManualTimeSource, String, TokenUsage)
     }
 
     private let lock = NSLock()
@@ -45,6 +49,15 @@ final class FakeAnswerProvider: AnswerProvider, @unchecked Sendable {
                     continuation.finish()
                 case .cited(let text, let source, let usage):
                     continuation.yield(.citation(Citation(source: source, title: "t", citedText: "c")))
+                    continuation.yield(.text(text))
+                    continuation.yield(.finished(stopReason: "end_turn", usage: usage, content: [.text(text)]))
+                    continuation.finish()
+                case .ended(let text, let stopReason, let usage):
+                    if !text.isEmpty { continuation.yield(.text(text)) }
+                    continuation.yield(.finished(stopReason: stopReason, usage: usage, content: [.text(text)]))
+                    continuation.finish()
+                case .gated(let gate, let text, let usage):
+                    try? await gate.sleep(for: .seconds(1))
                     continuation.yield(.text(text))
                     continuation.yield(.finished(stopReason: "end_turn", usage: usage, content: [.text(text)]))
                     continuation.finish()

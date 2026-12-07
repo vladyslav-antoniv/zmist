@@ -77,10 +77,14 @@ public struct AnswerCard: Sendable, Equatable, Identifiable {
     public var state: State
     public var elapsed: Duration?
     public var cost: Money?
+    /// The model hit `max_tokens`: the text is kept and saved, but it stops mid-way.
+    public var isCutShort = false
     /// The stored answer row, once saved: "How the answer was built" reads it.
     public var messageId: Int64?
     /// The utterance or typed question it answers.
     public var questionId: Int64? = nil
+    /// The image this answer was asked with; «Try again» sends it once more.
+    public var screenshot: PendingImage? = nil
 
     /// «Try again», or «Answer with Sonnet» with `detailedModel`: a new key press for the same question.
     public func againPress(detailedModel: DetailedModel? = nil, at now: Date = Date()) -> KeyPress {
@@ -114,4 +118,24 @@ public enum AnswerFailure: Sendable, Equatable {
     case claude(ClaudeError)
     case refused(ClaudeRequestRefusal)
     case storage(String)
+    /// The request ended without answer text: `pause_turn`, a tool asked for
+    /// after the last tool round, or an empty reply.
+    case noAnswer(stopReason: String)
+}
+
+/// How a streamed answer ended, read from the last `stop_reason` and its text.
+enum AnswerEnding: Equatable {
+    case complete
+    case cutShort
+    case failed(AnswerFailure)
+
+    static func of(stopReason: String, text: String) -> AnswerEnding {
+        if stopReason == "refusal" { return .failed(.refused(.declinedByClaude)) }
+        guard !text.isEmpty else { return .failed(.noAnswer(stopReason: stopReason)) }
+        switch stopReason {
+        case "end_turn", "stop_sequence": return .complete
+        case "max_tokens": return .cutShort
+        default: return .failed(.noAnswer(stopReason: stopReason))
+        }
+    }
 }

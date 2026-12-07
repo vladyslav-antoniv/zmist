@@ -17,19 +17,34 @@ enum Prompts {
 
     static func quickTask(question: String) -> String {
         """
-        Task: answer the question below in one or two short sentences the person \
-        can say out loud. If you used pages, end with their tags, for example \
-        ⟦f1:12⟧⟦f2:4⟧. If the materials do not cover it, say so in a few words.
-        Question: \(question)
+        Task: the person pressed a key to get help with what is being discussed \
+        right now. Find the latest question or request in the conversation above, \
+        whoever said it; it may be a few lines before the end, and the last lines \
+        may be mere reactions. Answer it in two parts.
+        First, the answer in one or two short sentences, at most 30 words, close \
+        to what the materials say. If you used pages, end this part with their \
+        tags, for example ⟦f1:12⟧⟦f2:4⟧. If the materials do not cover it, say so \
+        in a few words.
+        Then start a new line with \(SpokenPart.marker) and write one or two complete \
+        sentences, at most 25 words, that tell the same thing the way the person \
+        would say it out loud to a teacher or a colleague: in the first person, \
+        in plain, natural spoken words, clear and confident, with no filler and \
+        no tags. Keep it polite: no slang and no swearing, even when the \
+        conversation itself has them.
+        Never describe the conversation, never say who said or confirmed what, \
+        never say that something is not a question, and never mention this task: \
+        just give the answer.
+        The line the key was pressed after: \(question)
         """
     }
 
     static func selectionTask(question: String) -> String {
         """
         Task: name up to \(Budgets.selectionMaxPages) pages where the answer to the \
-        question below is, most useful first, as tags separated by commas, for \
-        example f1:12,f1:15,f2:4. Write only the tags, or nothing if no page helps.
-        Question: \(question)
+        latest question or request in the lines below is, most useful first, as \
+        tags separated by commas, for example f1:12,f1:15,f2:4. Write only the \
+        tags, or nothing if no page helps.
+        Lines: \(question)
         """
     }
 
@@ -42,14 +57,26 @@ enum Prompts {
     static let detailedInstruction = """
     You help a person during a live call with a detailed answer they will read \
     and say in their own words. Write a one-sentence conclusion, then 3–5 short \
-    points. Write from the pages you are given, citing them; never cite or quote \
+    points. After the points, start a new line with \(SpokenPart.marker) and write one or \
+    two complete sentences, at most 25 words, that tell the conclusion the way the person would say it out \
+    loud to a teacher or a colleague: in the first person, in plain, natural \
+    spoken words, clear and confident, with no filler. Keep it polite: no slang \
+    and no swearing, even when the conversation itself has them. Answer what \
+    is asked or discussed; never describe the conversation or say who said \
+    what. Write from \
+    the pages you are given, citing them; never cite or quote \
     anything that is not in them. If the pages do not cover the question, say \
     "the pages I read don't cover this" and mark anything further as general \
     knowledge. Answer in the language the conversation is in.
     """
 
     static func detailedQuestion(_ question: String) -> String {
-        "Question: \(question)"
+        """
+        The line the key was pressed after is below. If it is only a reaction, \
+        answer the latest question or request in the conversation above, whoever \
+        said it.
+        \(question)
+        """
     }
 
     /// Later requests carry only a mention of a screenshot (1.0 spec §4.7).

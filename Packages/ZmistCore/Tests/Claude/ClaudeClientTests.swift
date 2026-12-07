@@ -22,7 +22,7 @@ enum SSE {
 
 struct RequestGuardTests {
     private func detailed(_ system: [ContentBlock], messages: [ClaudeMessage] = []) -> ClaudeRequest {
-        ClaudeRequest(purpose: .detailedAnswer, model: .opus, maxTokens: Budgets.detailedAnswerMaxTokens, system: system,
+        ClaudeRequest(purpose: .detailedAnswer, model: .opus, maxTokens: Budgets.detailedAnswerMaxTokens(for: .opus), system: system,
                       messages: messages.isEmpty ? [ClaudeMessage(role: .user, content: [.text("q")])] : messages)
     }
 

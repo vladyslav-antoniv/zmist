@@ -88,7 +88,7 @@ public enum DetailedPromptLayout {
         if let screenshot { content.append(.image(jpeg: screenshot.jpeg, pixelWidth: screenshot.pixelWidth, pixelHeight: screenshot.pixelHeight)) }
         content.append(.text(Prompts.detailedQuestion(question)))
         return ClaudeRequest(
-            purpose: .detailedAnswer, model: model.claudeModel, maxTokens: Budgets.detailedAnswerMaxTokens,
+            purpose: .detailedAnswer, model: model.claudeModel, maxTokens: Budgets.detailedAnswerMaxTokens(for: model.claudeModel),
             system: [.text(Prompts.detailedInstruction), .text(Prompts.space(context.space))]
                 + (workTools.isEmpty ? [] : [.text(Prompts.workToolsInstruction)]),
             messages: [ClaudeMessage(role: .user, content: content)], tools: tools, mcpServers: workTools

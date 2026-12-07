@@ -11,6 +11,13 @@ public struct DetailedPages: Sendable, Equatable {
     public let selectionMilliseconds: Int64
 }
 
+/// A step after page selection failed. The selection was billed all the
+/// same, and this is what it cost.
+public struct SelectionBilledError: Error {
+    public let usage: TokenUsage
+    public let reason: any Error
+}
+
 /// What answers need from the file core (1.0 spec §4.1–§4.3).
 public protocol MaterialAnswerSource: Sendable {
     func context(space: Space, conversationId: Int64) async throws -> AnswerContext
@@ -68,14 +75,25 @@ public struct MaterialAnswers: MaterialAnswerSource {
         } else if let reusedTags, !reusedTags.isEmpty, !wider {
             order = reusedTags
         } else {
-            let selection = try await selectPages(question: question, window: window, callStart: callStart, space: space, loaded: loaded, wider: wider)
+            // Not stopped with the answer: a selection sent is billed, and only
+            // one that finishes says what it cost.
+            let selection = try await Task {
+                try await selectPages(question: question, window: window, callStart: callStart, space: space, loaded: loaded, wider: wider)
+            }.value
             order = selection.tags
             usage = selection.usage
         }
-        let safetyNet = try await search.search(question, fileIds: loaded.allFiles.compactMap(\.id), limit: Budgets.safetyNetSearchPages)
-        order += safetyNet.map(\.tag).filter { !order.contains($0) }
+        do {
+            try Task.checkCancellation()
+            let safetyNet = try await search.search(question, fileIds: loaded.allFiles.compactMap(\.id), limit: Budgets.safetyNetSearchPages)
+            order += safetyNet.map(\.tag).filter { !order.contains($0) }
+        } catch {
+            guard let usage else { throw error }
+            throw SelectionBilledError(usage: usage, reason: error)
+        }
         let assembled = PageAssembler.assemble(order: order, pages: everything, wider: wider)
-        return DetailedPages(blocks: assembled.blocks, images: assembled.images, tags: assembled.tags, selectionUsage: usage,
+        let images = assembled.tags.compactMap { tag in everything[tag].flatMap { pageImage(tag, $0.page) } }
+        return DetailedPages(blocks: assembled.blocks, images: images, tags: assembled.tags, selectionUsage: usage,
                              selectionMilliseconds: Int64(Date().timeIntervalSince(started) * 1_000))
     }
 
@@ -130,16 +148,23 @@ public struct MaterialAnswers: MaterialAnswerSource {
         let names = Dictionary(uniqueKeysWithValues: loaded.allFiles.compactMap { file in file.id.map { ($0, file.name) } })
         for tag in Set(tags) {
             guard let page = loaded.pages[tag.fileId]?.first(where: { $0.number == tag.pageNumber }), let name = names[tag.fileId] else { continue }
-            var image: EncodedImage?
-            if page.isVisual, let path = page.imagePath {
-                // A visual page without its image would be answered from text: an error, not a quiet downgrade.
-                let data: Data
-                do { data = try Data(contentsOf: folders.url(path)) } catch { throw IngestionError.unreadable("Page image \(path) is missing.") }
-                let decoded = try ImageEncoding.cgImage(from: data)
-                image = EncodedImage(jpeg: data, pixelWidth: decoded.width, pixelHeight: decoded.height)
-            }
-            result[tag] = PageAssembler.Candidate(page: page, fileName: name, image: image)
+            result[tag] = PageAssembler.Candidate(page: page, fileName: name)
         }
         return result
+    }
+
+    /// The image of a chosen visual page. An image file that is gone or
+    /// broken costs the page its picture, not the whole answer: its text
+    /// still travels.
+    private func pageImage(_ tag: PageTag, _ page: Page) -> EncodedImage? {
+        guard page.isVisual, let path = page.imagePath else { return nil }
+        do {
+            let data = try Data(contentsOf: folders.url(path))
+            let decoded = try ImageEncoding.cgImage(from: data)
+            return EncodedImage(jpeg: data, pixelWidth: decoded.width, pixelHeight: decoded.height)
+        } catch {
+            DebugLog.write("answers: the image of page \(tag) cannot be read; its text goes alone")
+            return nil
+        }
     }
 }

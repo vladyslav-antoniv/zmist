@@ -19,9 +19,44 @@ public struct ConversationWindow: Sendable, Equatable {
         return ConversationWindow(summary: conversation.rollingSummary, utterances: spoken)
     }
 
-    /// The last thing the other side said, the default question.
+    /// The line a hotkey answers, among the lines of the last
+    /// `questionLookBack`: the other side's last line of real length; else
+    /// the last line of real length by either side; else the other side's
+    /// last line; else the last line.
     public static func lastQuestion(in messages: [StoredMessage]) -> StoredMessage? {
-        messages.last { $0.kind == .utterance && $0.speaker == .them }
+        let spoken = messages.filter { $0.kind == .utterance }
+        guard let newest = spoken.last else { return nil }
+        let earliest = newest.startedAt.addingTimeInterval(-Budgets.questionLookBack.seconds)
+        let recent = spoken.filter { $0.startedAt >= earliest }
+        let theirs = recent.last { $0.speaker == .them }
+        if let theirs, isRealLine(theirs) { return theirs }
+        return recent.last(where: isRealLine) ?? theirs ?? newest
+    }
+
+    /// Stored messages with the lines still being said, in time order. A live
+    /// line is dropped once its speaker has a stored line that starts no
+    /// earlier or that runs past its start: between the key press and the
+    /// read it may have become final, alone or merged into the line before.
+    public static func merging(live: [StoredMessage], into stored: [StoredMessage]) -> [StoredMessage] {
+        let pending = live.filter { line in
+            !stored.contains {
+                $0.kind == .utterance && $0.speaker == line.speaker && ($0.startedAt >= line.startedAt || $0.endedAt > line.startedAt)
+            }
+        }
+        return (stored + pending).sorted { $0.startedAt < $1.startedAt }
+    }
+
+    /// What the files are searched for when a hotkey is pressed: the last
+    /// few lines by either side, so one short line still finds its pages.
+    public static func recentLines(in messages: [StoredMessage]) -> String {
+        let spoken = messages.filter { $0.kind == .utterance }
+        guard let newest = spoken.last else { return "" }
+        let earliest = newest.startedAt.addingTimeInterval(-Budgets.questionLookBack.seconds)
+        return spoken.filter { $0.startedAt >= earliest }.suffix(Budgets.retrievalLines).map(\.text).joined(separator: "\n")
+    }
+
+    private static func isRealLine(_ message: StoredMessage) -> Bool {
+        message.text.split { !$0.isLetter && !$0.isNumber }.count >= Budgets.questionMinimumWords
     }
 
     /// `[12:03] Them: …` — one line per utterance, times from the call start.
