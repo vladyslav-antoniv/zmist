@@ -4,10 +4,10 @@
 
 | Table           | Holds                                                                        |
 |-----------------|------------------------------------------------------------------------------|
-| `spaces`        | name, icon, description, "about me", detailed model, switches                |
-| `conversations` | space, topic, start and end, cost, rolling summary                           |
+| `spaces`        | name, icon, description, "about me", detailed model, other side's name, switches |
+| `conversations` | space, topic, start and end, record only, rolling summary, after-call summary |
 | `messages`      | utterances and answers: who, text, time, model, sources                      |
-| `files`         | owner (space or conversation), hash, weight, mode, status                    |
+| `files`         | owner (space or conversation), hash, weight, mode, status, rows of a table   |
 | `pages`         | number, original text, is-visual, image path, description, enabled           |
 | `maps`          | section map and page map of each file                                        |
 | `chunks`        | chunk, page, header + FTS5 word index and sqlite-vec vectors                 |
@@ -34,4 +34,5 @@ Keychain             API keys; Jira and Figma tokens
 |-----------|-------------------------------------------------------------------|
 | Soniox    | Audio of both channels, speech only                               |
 | Anthropic | Text, page images and screenshots, inside requests; the Haiku cache lives up to an hour |
+| Anthropic, then Atlassian and Figma | In a space with work tools on: the tokens, inside each detailed request; Anthropic calls the services with read tools only |
 | Nowhere   | The database, original files, the search index, vectors           |

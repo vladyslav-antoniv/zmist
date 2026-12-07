@@ -60,3 +60,17 @@ difference is a finding to report.
   near-black text on white or light gray, with rounded cards.
 - In the chat the user's utterances are on the right in a dark bubble; the
   other side is on the left in a light one.
+
+## Known differences from the mockups
+
+The spec wins (see the top of this file). These controls are drawn in the
+mockups but not built, on purpose:
+
+| Mockup | What it shows | What Zmist does | Why |
+|--------|---------------|-----------------|-----|
+| Screens 4, 7 | «Відповідати на "Zmist…"» — answer when someone says the app's name | Not built; no switch | Guardrail «Nothing is generated without a key press» (`CLAUDE.md`, 1.0 spec §1.2) |
+| Screen 4 | «Готувати відповідь заздалегідь» switched on | No switch. The `spaces.pregenerate` column exists, is off and is read by nothing; a test keeps it that way | Same guardrail. The switch appears only when a spec describes what it may generate and when |
+| Screen 5 | A picked file with its weight («12 слайдів · 9 тис.») before recording starts | The card says the file joins when recording starts; its weight appears after that | The file belongs to the conversation, which exists only from the start (1.0 spec §3.9) |
+| Screen 13 | The summary is there when the call ends | A «Write summary» button and the `⌃⌥E` key; the summary is written only then | Guardrail «Nothing is generated without a key press» |
+| Screen 14 | Chips «Продовжити · Копіювати · JSON · Видалити» under the list | A row opens the conversation (typed questions work there); its context menu has Open, JSON, Delete. Recording into an old conversation again is not built | Native macOS pattern; continuing a recording needs a spec for how two recordings join |
+

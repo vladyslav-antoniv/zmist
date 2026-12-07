@@ -160,8 +160,10 @@ it was wrong and drop it. Still standing → restate the trigger and hold.
 ## Layout
 
 ```
+project.yml              XcodeGen spec of the app; the .xcodeproj is generated, not committed
 App/                     the macOS app target: SwiftUI views, windows, menu bar
-Packages/ZmistCore/     everything else, as one Swift package
+  Resources/             Localizable.xcstrings (English base, Ukrainian)
+Packages/ZmistCore/     everything else, as one Swift package, one target
   Sources/
     AudioCapture/        microphone + call audio, two channels
     Transcription/       SpeechProvider, Soniox client
@@ -172,23 +174,42 @@ Packages/ZmistCore/     everything else, as one Swift package
     Claude/              API client, streaming, cache layers, citations
     Answers/             quick answer, page selection, detailed answer
     ScreenCapture/       screenshots
-    Costs/               Pricing, CostMeter, daily limit
+    Costs/               Pricing, Budgets, CostMeter, daily limit
     Export/              copy, JSON, summary
-    Keys/                Keychain
+    Keys/                Keychain, key check
     Hotkeys/             global shortcuts
-  Tests/
+    Storage/             the database: schema, migrations, records
+    Networking/          HTTP transport behind a protocol
+    Permissions/         microphone, system audio, screen recording
+    Onboarding/          first-launch flow
+    Settings/            app settings
+    Evaluation/          question set and runner of 1.0 spec §4.8
+    WorkTools/           Jira, Confluence, Figma as MCP servers, read-only
+  Vendor/CSQLiteVec/     sqlite-vec amalgamation, as released
+  Bridges/CObjCException/ catches Objective-C exceptions some AVFoundation calls raise
+  Tools/ZmistEval/       `zmist-eval`, the §4.8 evaluation with real keys
+  Evaluation/            question format and how to run the evaluation
+  Tests/                 Fixtures/ builds every upload scenario in code
 docs/specs/              canonical decisions
+docs/decisions/          choices made without the owner, for review
 ```
 
 Modules appear when a roadmap stage needs them, not before.
 
 ## Commands
 
+From a clean clone, in the repository root:
+
 ```
+brew install xcodegen                       # once per Mac
+xcodegen generate                           # after a change to project.yml or a new file in App/
 swift build  --package-path Packages/ZmistCore
 swift test   --package-path Packages/ZmistCore
-xcodebuild -scheme Zmist -configuration Debug build
+xcodebuild -scheme Zmist -configuration Debug CODE_SIGNING_ALLOWED=NO build
 ```
+
+Tests that touch the login Keychain run only when asked:
+`ZMIST_KEYCHAIN_TESTS=1 swift test --package-path Packages/ZmistCore`.
 
 ## Process & git
 

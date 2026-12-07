@@ -50,9 +50,17 @@ A page is visual when either holds:
 
 - it has almost no text (under ~200 characters) — a scan, a photo, a picture
   slide;
-- there is "ink outside the text": render a small image, mask the rectangles
-  where PDFKit reports text, measure what is left. More than ~3% of the area
-  means a diagram, chart, photo or ruled table.
+- there is "ink outside the text": render the page (800 px on the long
+  side), mask the lines where PDFKit reports text, and split what is left
+  into connected shapes. Drop decoration: rules (no thicker than 3 pt), a
+  page border (an empty frame around most of the page) and small marks in
+  the outer 10% of the page (a logo, a page-number badge). If the box around
+  the remaining shapes covers more than ~3% of the page, it is a diagram,
+  chart, photo or ruled table.
+
+The shape rule catches thin line drawings (0.75 pt boxes, axes, grids) that
+a share of dark pixels misses: three outlined boxes with arrows are under 1%
+ink. The comparison is in `docs/decisions/2026-12-01-visual-pages.md`.
 
 Why: sending every page as an image wastes ~1,500 tokens a page; sending text
 only hides diagrams and tables. The check takes milliseconds and sends nothing.
@@ -106,7 +114,10 @@ Two levels, written by Haiku in one pass:
 - A hit is a pointer: the model receives the **whole page** the chunk is on.
 - Indexes are built for every file, so a mode switch is instant and search can
   always double-check page selection.
-- The query is the last utterances of the other side, as spoken.
+- The query for a hotkey is the last `Budgets.retrievalLines` (4) lines by
+  either side within `Budgets.questionLookBack` (60 s) of the newest, lines
+  still being said included, so a short reaction still finds its pages. A
+  typed question is its own query.
 
 ## 3.8 Formats
 
@@ -123,6 +134,14 @@ Two levels, written by Haiku in one pass:
 
 - PPTX and DOCX are not rendered: a slide's layout is not reproduced. When the
   exact look matters, the user is told to export to PDF.
+- CSV and XLSX: each table (the CSV file, each sheet of a workbook) starts its
+  own pages, and its header row is repeated on every page. The first 2,000
+  rows of the file are read, header rows included; past that the file's row
+  on screen 20 says "only the first 2,000 of N rows".
+- XLSX cells: shared and inline strings, numbers, booleans, errors, and the
+  last value of a formula. Styles are not read, so a date appears as an Excel
+  serial number (days counted from 1899-12-30) and a percentage as a
+  fraction.
 - Not supported: video, audio, archives, Keynote and Pages files,
   password-protected PDFs. The refusal says why and what to do.
 
@@ -137,3 +156,8 @@ Two levels, written by Haiku in one pass:
 - If it does not fit what is left of the 70,000 budget, it is «searched».
   Materials already prepared are not touched mid-call.
 - After the call a button moves it into the space.
+- Files and text can also be picked on screen 5 «New conversation», before
+  the conversation exists. They join it when recording starts, in the
+  background, and from then on follow the rules above. Before the start the
+  card says so; its weight is known only after it joins. A file that cannot
+  join is a banner in the chat; recording continues.

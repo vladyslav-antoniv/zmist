@@ -4,7 +4,7 @@
 
 ```
  ⌘M ─ last 5 min + summary ─┬─ (searched files only) local search → 4 pages
-                            └─ one Haiku request ─ 1–2 sentences + page tags ─ chat
+                            └─ one Haiku request ─ answer + page tags + SAY: line ─ chat
 ```
 
 | Step            | What happens                                                              | Where | Target time            |
@@ -16,12 +16,38 @@
 | Answer          | Streamed; ends with tags of the pages it used → source chips              | Haiku | ~0.5 s more            |
 | Accounting      | `usage` from the end of the stream → `usage_log` → meter                  | Mac   | —                      |
 
-- `max_tokens` 120.
+- The answer has two parts: at most 30 words close to the materials, with
+  page tags, then a line starting `SAY:` with at most 25 words the user can
+  say out loud (`SpokenPart`). The chat shows the second part set apart.
+- `max_tokens` 400 (`Budgets.quickAnswerMaxTokens`): a ceiling, not a target.
 - The quick model never receives material images — it reads descriptions. The
   one image it may get is a fresh screenshot.
-- The question is the last utterance of the other side. If there are none:
-  "I don't see a question — type it."
-- A second press cancels an unfinished answer.
+- **Which line a hotkey answers.** Only the lines of the last
+  `Budgets.questionLookBack` (60 s) before the newest line count. Of these:
+  the other side's last line, if it has at least
+  `Budgets.questionMinimumWords` (3) words; else the last line of that length
+  by either side; else the other side's last line; else the newest line. An
+  older line of the other side never wins over what was said since. With no
+  line at all: "I don't see a question — type it."
+- **Lines still being said** join the request: Soniox makes a line final a
+  second or two after the speaker stops. They are merged in time order, a
+  live line already stored — alone or merged into the speaker's line before
+  it — is dropped, and they are never written to the database.
+- **How an answer ends** (`stop_reason`; also for §4.3):
+  - `max_tokens`: the text is kept and saved; the card says "The answer was
+    cut short." with «Try again».
+  - `refusal`: a failed card, "Claude declined to answer this."
+  - `pause_turn`, a tool asked for after the last tool round, or no answer
+    text: a failed card, nothing saved.
+  - Whatever the end, the tokens billed are written to `usage_log`, page
+    selection included: also when the answer was stopped, when a step after
+    page selection failed, and when the answer could not be saved. A page
+    selection already sent is let finish after «Esc», so its cost is known.
+- A second press cancels an unfinished answer, also one still reading the
+  conversation: two quick presses send one request.
+- An answer that was stopped shows "stopped", never an error.
+- «Try again» asks the same question with the same screenshot. On an answer
+  cut short it is not "Wider" (§4.3).
 
 ## 4.2 Page selection
 
@@ -42,7 +68,7 @@ keyword. A model that has read the whole file and the conversation knows what
 ## 4.3 Detailed answer
 
 ```
- ⌘⇧J ─ last 10 min + summary ─ page selection (Haiku) ─┐
+ ⌘J ── last 10 min + summary ─ page selection (Haiku) ─┐
                                local search, top 3 ────┴─ union ─ original pages ─ Opus/Sonnet ─ chat
 ```
 
@@ -50,15 +76,31 @@ keyword. A model that has read the whole file and the conversation knows what
 2. **Safety net.** Local search adds its own 3 best pages.
 3. **Assembly.** Original text of the chosen pages; for visual pages also the
    image; the next page too when the text ends mid-sentence or mid-table.
-   Ceiling: **~10,000 tokens** of pages.
+   Ceiling: **~10,000 tokens** of pages. Images are read only for the pages
+   chosen; until then a visual page is weighed as its largest render. When a
+   chosen page's image file is missing, the page goes as text alone and the
+   debug log gets its tag.
 4. **Request** to Opus or Sonnet — no `cache_control` anywhere.
 5. **Answer**, streamed. Citations become source chips.
 6. **At most one tool round**: the model may call `open_pages` or `search`
    once if something is missing.
+7. **Work tools.** In a space that turns them on, the request also carries
+   Jira, Confluence and Figma as read-only MCP servers (Anthropic's MCP
+   connector). Those calls run on Anthropic's side inside the one request,
+   so rule 6 does not count them; their results are billed as input. Quick
+   answers and page selection never carry them.
+   `docs/decisions/2026-12-01-work-tools.md`.
 
-- `max_tokens` 600.
+- The answer ends with the same `SAY:` line as §4.1: the conclusion in the
+  user's own words.
+- `max_tokens` (`Budgets.detailedAnswerMaxTokens(for:)`): Opus 3,000, Sonnet
+  1,000. Thinking counts against `max_tokens`, and Opus 5.5 cannot turn it
+  off: it runs at effort `low`. Sonnet 5.5 runs `thinking: between_tools` at
+  effort `low`.
 - Pressing the key again on the same question ("Wider") repeats with up to 20
   pages. It costs about twice as much, so it is a separate deliberate action.
+  A question whose answer was cut short is not counted: asking it again is
+  not "Wider".
 
 ## 4.4 When the answer is not in the materials
 
@@ -105,6 +147,7 @@ messages
   pending screenshot, full quality
   question
 tools: open_pages, search   (one round)
+mcp_servers + mcp_toolset   (work tools, read tools only, when the space has them on)
 ```
 
 - Page images travel inside the request as base64. Nothing is uploaded to
@@ -117,16 +160,24 @@ tools: open_pages, search   (one round)
 
 - Quick: last 5 minutes verbatim. Detailed: last 10 minutes.
 - Everything earlier goes in as a rolling summary that Haiku refreshes in the
-  background about every 10 minutes.
+  background about every 10 minutes. Each answer reads the conversation from
+  the database, so it gets the newest summary. The summary goes in the
+  messages, after the cache breakpoints, never in the cached prefix.
 
 ## 4.7 Screenshots
 
-- Whole screen with Zmist's own panel cropped out (a switch includes it), or
-  a region. `SCScreenshotManager`.
+- Whole screen with Zmist's own panel cropped out (a switch in Settings,
+  screen 17, includes it; off by default), or a region.
+  `SCScreenshotManager`.
 - Compressed to 1280 px for the quick model; the original goes to the detailed
   one.
-- A screenshot goes into the one answer it was taken for. Later requests carry
-  only a mention of it.
+- A screenshot goes into the one answer it was taken for. It is taken only
+  when that answer's request goes: a key that answers nothing ("no question",
+  the daily limit) leaves it waiting. Later requests carry a mention of it
+  only after an answer with it has come back.
+- The region is taken on the screen it was dragged on, the full screenshot on
+  the screen under the mouse; the display is matched by its id, not by
+  coordinates. Esc closes the region overlay and reaches nothing else.
 
 ## 4.8 Evaluation
 

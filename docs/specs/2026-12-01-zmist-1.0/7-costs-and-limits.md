@@ -12,18 +12,24 @@ Per million tokens, as read on 2026-12-01. The code reads them from
 | Sonnet 5.5                      | $2    | $2.50             | $4              | $0.10      | $10    |
 | Opus 5.5                        | $4    | $5                | $8              | $0.20      | $20    |
 
-Soniox `stt-rt-v6`: about $0.12 per hour of audio per stream.
+Soniox `stt-rt-v6`: $0.12 per hour per stream, billed for every hour the
+stream is open, silence included (§2.3 «Billing»). A call has two streams.
 
 ## 7.2 What one thing costs (estimates)
 
 | Thing                                         | Cost                    |
 |-----------------------------------------------|-------------------------|
+| Transcription, one hour of call (2 streams)   | $0.24, silence included |
 | Warming the Haiku cache, 50k tokens           | ~$0.01, once per call   |
 | Quick answer                                  | ~$0.001                 |
 | Page selection                                | ~$0.001                 |
 | Detailed answer on Opus                       | ~$0.08, every time      |
 | Detailed answer on Sonnet                     | ~$0.04, every time      |
 | Describing a visual page                      | ~$0.0002, once per page |
+
+Sonnet is the default detailed model. Opus always thinks before it answers;
+its thinking tokens are billed as output and are not in the ~$0.08 above
+(`docs/decisions/2026-12-01-thinking-and-effort.md`).
 
 Example: a 38-page note and 40 slides, six detailed answers on Opus — about
 $0.50. The same with everything in a 1-hour Opus cache would be about $1.20;
@@ -36,6 +42,9 @@ that cache starts to win only past ~36 detailed answers in one call.
 - The chat shows the running cost of the conversation; a click opens the
   breakdown: transcription, quick answers, detailed answers, file preparation.
 - File weight comes from `count_tokens`, never from a character estimate.
+- An answer stopped before its `usage` arrived, or ended by an error from
+  Claude, shows "price unknown" on its card: Anthropic may bill it, and the
+  meter cannot know. It never shows as free.
 
 ## 7.4 Daily limit
 
