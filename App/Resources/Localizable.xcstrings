@@ -571,6 +571,26 @@
         }
       }
     },
+    "Claude declined to answer this.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude відмовився відповідати на це."
+          }
+        }
+      }
+    },
+    "Claude stopped without an answer.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude зупинився, не давши відповіді."
+          }
+        }
+      }
+    },
     "Claude refused the request: %@": {
       "localizations": {
         "uk": {
@@ -1821,6 +1841,16 @@
         }
       }
     },
+    "The answer was cut short.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відповідь обірвано."
+          }
+        }
+      }
+    },
     "The answer could not be saved: %@": {
       "localizations": {
         "uk": {
@@ -2611,16 +2641,6 @@
         }
       }
     },
-    "Write summary · ⌃⌥E": {
-      "localizations": {
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Написати підсумок · ⌃⌥E"
-          }
-        }
-      }
-    },
     "Haiku writes it only when you ask; it is billed like an answer.": {
       "localizations": {
         "uk": {
@@ -2967,6 +2987,96 @@
           "stringUnit": {
             "state": "translated",
             "value": "Zmist сам цей сервіс не викликає; токен використовує Claude."
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрити"
+          }
+        }
+      }
+    },
+    "The microphone stopped. Press Stop and start again.": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мікрофон зупинився. Натисніть «Зупинити» й почніть знову."
+          }
+        }
+      }
+    },
+    "Region screenshot": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Знімок області"
+          }
+        }
+      }
+    },
+    "More": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ще"
+          }
+        }
+      }
+    },
+    "Stop answers · Esc": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зупинити відповіді · Esc"
+          }
+        }
+      }
+    },
+    "Detailed answer to what I typed · ⌘Enter": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Детальна відповідь на написане · ⌘Enter"
+          }
+        }
+      }
+    },
+    "Export JSON · ⌘E": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Експорт JSON · ⌘E"
+          }
+        }
+      }
+    },
+    "Export JSON": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Експорт JSON"
+          }
+        }
+      }
+    },
+    "Write summary": {
+      "localizations": {
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Написати підсумок"
           }
         }
       }

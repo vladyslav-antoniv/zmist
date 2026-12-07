@@ -7,6 +7,7 @@ struct AfterCallView: View {
     let model: AfterCallModel
     let onExport: () -> Void
     @State private var copied: Bool?
+    @Environment(\.callControls) private var callControls
 
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.spacing) {
@@ -16,7 +17,7 @@ struct AfterCallView: View {
             HStack {
                 Button { copy(includeAnswers: true) } label: { Text("Copy with Zmist's answers").frame(maxWidth: .infinity) }
                     .buttonStyle(SecondaryButtonStyle())
-                Button("JSON", action: onExport).buttonStyle(SecondaryButtonStyle()).keyboardShortcut("e", modifiers: .command)
+                Button("Export JSON", action: onExport).buttonStyle(SecondaryButtonStyle()).keyboardShortcut("e", modifiers: .command)
             }
             if copied == true { Text("Copied").font(.caption).foregroundStyle(.secondary) }
             if !model.files.isEmpty {
@@ -42,7 +43,9 @@ struct AfterCallView: View {
             Text("Summary").font(.caption.bold()).foregroundStyle(Color.zmistAccent)
             switch model.summary {
             case .notWritten:
-                Button("Write summary · ⌃⌥E") { Task { await model.writeSummary() } }.buttonStyle(.link)
+                Button("Write summary") { Task { await model.writeSummary() } }
+                    .buttonStyle(.link)
+                    .help(summaryKeys)
                 Text("Haiku writes it only when you ask; it is billed like an answer.").font(.caption).foregroundStyle(.secondary)
             case .writing:
                 ProgressView().controlSize(.small)
@@ -53,6 +56,11 @@ struct AfterCallView: View {
                 Button("Try again") { Task { await model.writeSummary() } }.buttonStyle(.link)
             }
         }
+    }
+
+    private var summaryKeys: String {
+        guard let callControls else { return "" }
+        return HotkeyTable.keysText(for: .summary, hands: callControls.hotkeys.hands)
     }
 
     private func copy(includeAnswers: Bool) {

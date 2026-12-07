@@ -34,6 +34,12 @@ struct NewConversationView: View {
                     .toggleStyle(.switch).tint(Color.zmistAccent)
                 }
                 startButton
+                if dependencies.recording.isRecording {
+                    // «Back» during a call leaves the recording running: without
+                    // this the only way to it was the menu bar.
+                    Button("Return to the recording") { onOpen(.activeRecording) }
+                        .buttonStyle(.link).foregroundStyle(Color.zmistAccent)
+                }
                 if let error = dependencies.recording.startError {
                     WarningBox {
                         Text("Recording did not start").font(.headline)

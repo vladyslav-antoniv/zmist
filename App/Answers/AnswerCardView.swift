@@ -16,11 +16,19 @@ struct AnswerCardView: View {
                 Text(label).font(.caption.bold()).foregroundStyle(Color.zmistAccent)
                 switch card.state {
                 case .failed(let failure):
+                    if !visibleText.isEmpty { AnswerText(text: visibleText) }
                     AnswerFailureText(failure: failure, kind: card.kind, model: card.model, onAgain: onAgain)
                 case .stopped where card.text.isEmpty:
                     Text("Answer stopped").foregroundStyle(.secondary)
                 default:
-                    Text(visibleText).textSelection(.enabled)
+                    AnswerText(text: visibleText)
+                    if card.isCutShort {
+                        HStack {
+                            Text("The answer was cut short.").foregroundStyle(.secondary)
+                            Button("Try again") { onAgain(nil) }.buttonStyle(.link).foregroundStyle(Color.zmistAccent)
+                        }
+                        .font(.caption)
+                    }
                 }
                 if !card.sources.isEmpty {
                     SourceChips(tags: card.sources) { tag in
@@ -40,10 +48,8 @@ struct AnswerCardView: View {
         }
     }
 
-    /// While streaming, a half-written page tag is hidden.
     private var visibleText: String {
-        guard card.state == .streaming, let tag = card.text.firstIndex(of: "⟦") else { return card.text }
-        return String(card.text[..<tag])
+        PageTagParser.visibleText(card.text)
     }
 
     private var label: String {
@@ -59,6 +65,34 @@ struct AnswerCardView: View {
     }
 }
 
+/// An answer's two parts: what the materials say, then — set apart — the same
+/// thing in the user's own words, ready to be said out loud.
+struct AnswerText: View {
+    let text: String
+
+    var body: some View {
+        let parts = SpokenPart.split(text)
+        VStack(alignment: .leading, spacing: 8) {
+            if !parts.main.isEmpty {
+                Text(parts.main).textSelection(.enabled)
+            }
+            if let spoken = parts.spoken {
+                VStack(alignment: .leading, spacing: 3) {
+                    Label("In your own words", systemImage: "quote.bubble")
+                        .font(.caption.bold())
+                        .foregroundStyle(.secondary)
+                    Text(spoken).fontWeight(.medium).textSelection(.enabled)
+                }
+                .padding(10)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.zmistAccent.opacity(0.08))
+                .overlay(alignment: .leading) { Color.zmistAccent.frame(width: 3) }
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+            }
+        }
+    }
+}
+
 /// An answer read back from history.
 struct StoredAnswerView: View {
     let message: StoredMessage
@@ -67,7 +101,7 @@ struct StoredAnswerView: View {
         Card {
             VStack(alignment: .leading, spacing: 6) {
                 Text(label).font(.caption.bold()).foregroundStyle(Color.zmistAccent)
-                Text(message.text).textSelection(.enabled)
+                AnswerText(text: message.text)
                 if let sources = message.sources, !sources.isEmpty {
                     SourceChips(tags: sources) { _ in }
                 }
@@ -166,11 +200,25 @@ struct AnswerFailureText: View {
                 }
                 .foregroundStyle(Color.zmistAccent)
             }
-        case .claude(.unreachable): Text("No internet. Recording continues; answers are off.")
+        case .claude(.unreachable):
+            VStack(alignment: .leading, spacing: 4) {
+                Text("No internet. Recording continues; answers are off.")
+                Button("Try again") { onAgain(nil) }.buttonStyle(.link).foregroundStyle(Color.zmistAccent)
+            }
         case .claude(let error): Text("Claude refused the request: \(String(describing: error))")
         case .refused(.haikuTooLarge): Text("The materials are too large for a quick answer. Switch some files to «searched».")
+        case .refused(.declinedByClaude):
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Claude declined to answer this.")
+                Button("Try again") { onAgain(nil) }.buttonStyle(.link).foregroundStyle(Color.zmistAccent)
+            }
         case .refused(let refusal): Text("Zmist refused to send the request: \(String(describing: refusal))")
         case .storage(let reason): Text("The answer could not be saved: \(reason)")
+        case .noAnswer:
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Claude stopped without an answer.")
+                Button("Try again") { onAgain(nil) }.buttonStyle(.link).foregroundStyle(Color.zmistAccent)
+            }
         }
     }
 }

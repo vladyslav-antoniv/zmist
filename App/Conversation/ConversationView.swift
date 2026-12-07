@@ -10,8 +10,17 @@ struct ConversationView: View {
     @State private var droppedFiles: MaterialsModel?
     @State private var dropTargeted = false
     @State private var exportProblem: String?
+    /// The chat follows the newest line until the user scrolls up to read.
+    @State private var followsLatest = true
+    @State private var chatHeight: CGFloat = 0
     @Environment(\.exportConversation) private var exportConversation
     @Environment(\.materialServices) private var services
+    @Environment(\.callControls) private var callControls
+
+    private func stopAnswers() {
+        model.answers?.stopAll()
+        stoppedNotice = true
+    }
 
     private func export() {
         guard let exportConversation, let id = model.conversation.id else { return }
@@ -41,7 +50,7 @@ struct ConversationView: View {
                                 MessageBubble(message: message, otherSideLabel: model.otherSideLabel)
                             case .card(let card):
                                 AnswerCardView(card: card) { detailedModel in
-                                    Task { await model.answers?.handle(card.againPress(detailedModel: detailedModel)) }
+                                    Task { await model.answers?.tryAgain(card, detailedModel: detailedModel) }
                                 }
                             }
                         }
@@ -57,16 +66,54 @@ struct ConversationView: View {
                         Color.clear.frame(height: 1).id("bottom")
                     }
                     .padding()
+                    .background {
+                        GeometryReader { content in
+                            // Where the chat's content sits in the scroll view. New
+                            // lines make it longer; only a scroll moves its top.
+                            let frame = content.frame(in: .named("chat"))
+                            Color.clear.onChange(of: frame) { old, new in
+                                if new.minY > old.minY + 1 { followsLatest = false }
+                                if new.maxY - chatHeight < 40 { followsLatest = true }
+                            }
+                        }
+                    }
                 }
-                .onChange(of: timeline.count) { proxy.scrollTo("bottom") }
-                .onChange(of: model.liveLines) { proxy.scrollTo("bottom") }
-                .onChange(of: model.answers?.cards.last?.text) { proxy.scrollTo("bottom") }
+                .coordinateSpace(.named("chat"))
+                .background {
+                    GeometryReader { viewport in
+                        Color.clear
+                            .onAppear { chatHeight = viewport.size.height }
+                            .onChange(of: viewport.size.height) { _, height in chatHeight = height }
+                    }
+                }
+                .overlay(alignment: .bottomTrailing) {
+                    if !followsLatest {
+                        Button {
+                            followsLatest = true
+                            proxy.scrollTo("bottom")
+                        } label: {
+                            Image(systemName: "arrow.down")
+                                .padding(8)
+                                .background(Circle().fill(Color(nsColor: .windowBackgroundColor)))
+                                .overlay(Circle().strokeBorder(Color(nsColor: .separatorColor)))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(12)
+                        .help("To the latest line")
+                    }
+                }
+                .onChange(of: timeline.count) { if followsLatest { proxy.scrollTo("bottom") } }
+                .onChange(of: model.liveLines) { if followsLatest { proxy.scrollTo("bottom") } }
+                .onChange(of: model.answers?.cards.last?.text) { if followsLatest { proxy.scrollTo("bottom") } }
             }
             if let error = model.loadError {
                 Text(error).font(.caption).foregroundStyle(Color.zmistAccent)
             }
             if let pending = model.pendingImage {
                 PendingImageStrip(image: pending) { model.discardPendingImage() }.padding(.horizontal)
+            }
+            if model.isRecording, let callControls {
+                CallButtonsRow(model: model, controls: callControls)
             }
             InputBar(model: model)
         }
@@ -76,6 +123,20 @@ struct ConversationView: View {
                 Button { showsCosts.toggle() } label: { MeterPill(model: model) }
                     .buttonStyle(.plain)
                     .popover(isPresented: $showsCosts) { CostsView(model: model) }
+            }
+            ToolbarItem {
+                Menu {
+                    Button("Stop answers · Esc", action: stopAnswers)
+                        .disabled(model.answers == nil)
+                    Button("Detailed answer to what I typed · ⌘Enter") { Task { await model.askTyped(.detailed) } }
+                        .disabled(model.answers == nil || model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    if !model.isRecording {
+                        Button("Export JSON · ⌘E", action: export)
+                    }
+                } label: {
+                    Label("More", systemImage: "ellipsis.circle").labelStyle(.iconOnly)
+                }
+                .help("More")
             }
         }
         .overlay {
@@ -99,10 +160,7 @@ struct ConversationView: View {
                 Task { @MainActor in await model.attachImage(pending, kind: .pastedImage, saveTo: services.folders) }
             }
         }
-        .onExitCommand {
-            model.answers?.stopAll()
-            stoppedNotice = true
-        }
+        .onExitCommand(perform: stopAnswers)
         .task {
             if droppedFiles == nil, let services, let id = model.conversation.id {
                 let files = services.model(owner: .conversation(id), spaceId: model.conversation.spaceId)
@@ -250,6 +308,10 @@ struct MeterPill: View {
                     .monospacedDigit()
                     .foregroundStyle(overLimitWarning ? Color.zmistAccent : .secondary)
             }
+            // The toolbar draws the pill itself; this only keeps the time and
+            // the money off its edges and at one width.
+            .padding(.horizontal, 6)
+            .fixedSize()
         }
     }
 
@@ -321,12 +383,19 @@ struct ProblemBanner: View {
         case .otherSideSilent: "Zmist hears nothing from the other side. Check that the call is on and its sound plays on this Mac."
         case .echo: "The other side's words come back through your microphone. Put on headphones."
         case .shareAWindow: "Share a window, not the whole screen: Zmist cannot hide from screen sharing."
+        case .microphoneStopped: "The microphone stopped. Press Stop and start again."
         }
     }
 
     private var detail: String? {
         switch problem {
         case .transcription(.rejected(let reason)), .transcription(.serviceUnavailable(let reason)): reason
+        case .screenshot(let reason) where reason.contains("permissionMissing"):
+            String(localized: "Allow Zmist there, then quit Zmist and open it again: macOS applies this permission only after a restart.")
+        case .audioCapture(.them, let reason) where reason.contains("permissionMissing"):
+            String(localized: "Allow Zmist in System Settings → Privacy & Security → Screen & System Audio Recording, then start again.")
+        case .audioCapture(_, let reason) where reason.contains("permissionMissing"):
+            String(localized: "Allow Zmist in System Settings → Privacy & Security → Microphone, then start again.")
         case .storage(let reason), .audioCapture(_, let reason), .backgroundRequest(let reason), .screenshot(let reason),
              .materialNotAdded(_, let reason): reason
         default: nil

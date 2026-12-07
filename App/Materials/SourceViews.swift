@@ -9,25 +9,33 @@ struct SourcePreviewView: View {
     let services: MaterialServices
     @State private var source: SourceDirectory.SourcePage?
     @State private var problem: String?
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Layout.spacing) {
-                if let source {
-                    Text("\(source.fileName), p. \(tag.pageNumber)").font(.headline)
-                    if let url = source.imageURL, let image = NSImage(contentsOf: url) {
-                        Image(nsImage: image).resizable().scaledToFit()
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Layout.spacing) {
+                    if let source {
+                        Text("\(source.fileName), p. \(tag.pageNumber)").font(.headline)
+                        if let url = source.imageURL, let image = NSImage(contentsOf: url) {
+                            Image(nsImage: image).resizable().scaledToFit()
+                        }
+                        Text(highlighted(source.page.text)).textSelection(.enabled)
+                        if let original = source.originalURL {
+                            Button("Open the original in Preview →") { NSWorkspace.shared.open(original) }
+                                .buttonStyle(.link).foregroundStyle(Color.zmistAccent)
+                        }
+                    } else if let problem {
+                        Text(problem).foregroundStyle(Color.zmistAccent)
+                    } else {
+                        ProgressView()
                     }
-                    Text(highlighted(source.page.text)).textSelection(.enabled)
-                    if let original = source.originalURL {
-                        Button("Open the original in Preview →") { NSWorkspace.shared.open(original) }
-                            .buttonStyle(.link).foregroundStyle(Color.zmistAccent)
-                    }
-                } else if let problem {
-                    Text(problem).foregroundStyle(Color.zmistAccent)
-                } else {
-                    ProgressView()
                 }
+                .padding()
+            }
+            HStack {
+                Spacer()
+                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             .padding()
         }
@@ -59,6 +67,7 @@ struct AnswerInspectorView: View {
     let database: AppDatabase
     @State private var steps: [AnswerBuildStep] = []
     @State private var problem: String?
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(alignment: .leading, spacing: Layout.spacing) {
@@ -86,6 +95,10 @@ struct AnswerInspectorView: View {
                 NSPasteboard.general.setString(steps.map { "\($0.step.rawValue)\t\($0.model)\t\($0.usage.inputTokens)\t\($0.usage.outputTokens)\t\($0.price.formatted)" }.joined(separator: "\n"), forType: .string)
             }
             .buttonStyle(SecondaryButtonStyle())
+            HStack {
+                Spacer()
+                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
         }
         .padding()
         .frame(width: Layout.panelWidth)

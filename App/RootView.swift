@@ -72,33 +72,10 @@ struct MainNavigationView: View {
                     ProgressView()
                 }
             }
+            .toolbar { SettingsToolbarItem() }
             .navigationDestination(for: SpaceRoute.self) { route in
-                switch route {
-                case .settings(let spaceId):
-                    SpaceEditorView(store: dependencies.spaceStore, spaceId: spaceId, materials: dependencies.materials) {
-                        path.removeAll()
-                        Task { await spaces?.reload() }
-                    }
-                case .newConversation(let spaceId):
-                    NewConversationView(spaceId: spaceId, dependencies: dependencies) { path.append($0) }
-                case .activeRecording:
-                    if let model = dependencies.recording.active {
-                        ConversationView(model: model)
-                            .toolbar {
-                                if model.isRecording {
-                                    Button("Stop") { Task { await dependencies.recording.stopRecording() } }
-                                        .keyboardShortcut("r", modifiers: .command)
-                                }
-                            }
-                    }
-                case .conversation(let conversationId):
-                    PastConversationView(conversationId: conversationId, dependencies: dependencies)
-                case .history(let spaceId):
-                    HistoryView(model: HistoryModel(spaceId: spaceId, history: dependencies.makeHistory()), dependencies: dependencies) { id in
-                        path.append(.conversation(id))
-                    }
-                    .navigationTitle("Conversations")
-                }
+                Group { destination(route) }
+                    .toolbar { SettingsToolbarItem() }
             }
         }
         .alert("Restore conversation?", isPresented: Binding(get: { !unfinished.isEmpty }, set: { if !$0 { unfinished = [] } })) {
@@ -117,6 +94,7 @@ struct MainNavigationView: View {
             Task { await dependencies.recording.stopRecording() }
         }
         .environment(\.materialServices, dependencies.materials)
+        .environment(\.callControls, CallControls(screenshots: dependencies.screenshots, hotkeys: dependencies.hotkeys))
         .environment(\.exportConversation) { [dependencies] id, topic in
             await ConversationExporter.export(conversationId: id, topic: topic, database: dependencies.database, settings: dependencies.settings)
         }
@@ -139,6 +117,35 @@ struct MainNavigationView: View {
 }
 
 extension MainNavigationView {
+    @ViewBuilder private func destination(_ route: SpaceRoute) -> some View {
+        switch route {
+        case .settings(let spaceId):
+            SpaceEditorView(store: dependencies.spaceStore, spaceId: spaceId, materials: dependencies.materials) {
+                path.removeAll()
+                Task { await spaces?.reload() }
+            }
+        case .newConversation(let spaceId):
+            NewConversationView(spaceId: spaceId, dependencies: dependencies) { path.append($0) }
+        case .activeRecording:
+            if let model = dependencies.recording.active {
+                ConversationView(model: model)
+                    .toolbar {
+                        if model.isRecording {
+                            Button("Stop") { Task { await dependencies.recording.stopRecording() } }
+                                .keyboardShortcut("r", modifiers: .command)
+                        }
+                    }
+            }
+        case .conversation(let conversationId):
+            PastConversationView(conversationId: conversationId, dependencies: dependencies)
+        case .history(let spaceId):
+            HistoryView(model: HistoryModel(spaceId: spaceId, history: dependencies.makeHistory()), dependencies: dependencies) { id in
+                path.append(.conversation(id))
+            }
+            .navigationTitle("Conversations")
+        }
+    }
+
     /// Both answers close every unfinished conversation; «Restore» also opens the newest.
     func closeUnfinished(opening conversationId: Int64?) {
         let ids = unfinished.compactMap(\.id)

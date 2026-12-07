@@ -18,9 +18,6 @@ struct SpacesListView: View {
             .padding()
         }
         .navigationTitle("Zmist")
-        .toolbar {
-            ToolbarItem { Text("⌘K").foregroundStyle(.secondary) }
-        }
         .task { await model.reload() }
     }
 
