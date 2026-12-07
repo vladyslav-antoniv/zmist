@@ -1,5 +1,5 @@
 {
-  "originHash" : "9826c441c4b21fdc071301706231387b27b2013d9d1b10d5ace0b21623bbe897",
+  "originHash" : "feb74571b046df50e34ac5f993e7d064a12d2700186119ad08e188ea73c65af8",
   "pins" : [
     {
       "identity" : "grdb.swift",
@@ -8,15 +8,6 @@
       "state" : {
         "revision" : "ba709ef3c4976c5bde0eea7e997d6a7e31ac1c8d",
         "version" : "7.12.1"
-      }
-    },
-    {
-      "identity" : "keyboardshortcuts",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/sindresorhus/KeyboardShortcuts",
-      "state" : {
-        "revision" : "1aef85578fdd4f9eaeeb8d53b7b4fc31bf08fe27",
-        "version" : "2.4.0"
       }
     },
     {
