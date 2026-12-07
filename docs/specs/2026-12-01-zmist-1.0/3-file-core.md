@@ -114,7 +114,10 @@ Two levels, written by Haiku in one pass:
 - A hit is a pointer: the model receives the **whole page** the chunk is on.
 - Indexes are built for every file, so a mode switch is instant and search can
   always double-check page selection.
-- The query is the last utterances of the other side, as spoken.
+- The query for a hotkey is the last `Budgets.retrievalLines` (4) lines by
+  either side within `Budgets.questionLookBack` (60 s) of the newest, lines
+  still being said included, so a short reaction still finds its pages. A
+  typed question is its own query.
 
 ## 3.8 Formats
 

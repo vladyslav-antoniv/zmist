@@ -4,8 +4,8 @@
 
 - **Listens.** Microphone and call audio as two channels; live text appears as
   a chat — the user on the right, the other side on the left.
-- **Answers quickly.** `⌘M` or `⌃⌥A`: one or two sentences in about a second.
-- **Answers in detail.** `⌘⇧J` or `⌃⌥D`: a conclusion and 3–5 points with the
+- **Answers quickly.** `⌘M` or `⌥S`: one or two sentences in about a second.
+- **Answers in detail.** `⌘J` or `⌥F`: a conclusion and 3–5 points with the
   file and page of each, in 5–10 seconds.
 - **Answers typed questions.** `Enter` quick, `⌘Enter` detailed. Works without
   a call.
