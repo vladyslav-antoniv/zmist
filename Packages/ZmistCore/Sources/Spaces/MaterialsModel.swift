@@ -26,7 +26,11 @@ public final class MaterialsModel {
         self.pipeline = pipeline
         self.repository = repository
         listener = Task { [weak self] in
-            for await _ in await pipeline.updates() { await self?.reload() }
+            for await _ in await pipeline.updates() {
+                // A screen that is gone must not keep its subscription.
+                guard let self else { return }
+                await self.reload()
+            }
         }
     }
 
@@ -96,7 +100,7 @@ public enum QuestionPriceEstimate {
 
     public static func detailed(_ model: DetailedModel) -> Money {
         Pricing.price(of: TokenUsage(inputTokens: Budgets.detailedPagesTokenCeiling + Budgets.estimateConversationTokens,
-                                     outputTokens: Budgets.detailedAnswerMaxTokens), model: model.claudeModel)
+                                     outputTokens: Budgets.detailedAnswerMaxTokens(for: model.claudeModel)), model: model.claudeModel)
     }
 }
 

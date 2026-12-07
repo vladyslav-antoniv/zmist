@@ -132,6 +132,28 @@ struct PipelineTests {
     }
 }
 
+struct PipelineProgressTests {
+    @Test func listenersHearTheEndOfAFileThatFailedAtItsFirstStep() async throws {
+        let (pipeline, database, _, _) = try PipelineHarness.make()
+        let spaceId = try await PipelineHarness.space(database)
+        let updates = await pipeline.updates()
+        let heard = EventLog<IngestionProgress>()
+        let listener = Task {
+            for await progress in updates { heard.append(progress) }
+        }
+        let url = try FixtureFactory.write("not a pdf", in: try FixtureFactory.folder(), name: "broken.pdf")
+        guard case .added(let fileId) = try await pipeline.add(.file(url), owner: .space(spaceId)) else {
+            Issue.record("the file was not registered")
+            return
+        }
+        await waitUntil { !heard.all.isEmpty }
+        listener.cancel()
+        let status = try await database.writer.read { db in try Material.fetchOne(db, key: fileId)?.status }
+        #expect(status == .failed)
+        #expect(heard.all == [IngestionProgress(fileId: fileId, step: .embedded)])
+    }
+}
+
 struct SearchIndexTests {
     @Test func aWordInAnotherUkrainianCaseIsFound() async throws {
         let (pipeline, database, _, _) = try PipelineHarness.make()

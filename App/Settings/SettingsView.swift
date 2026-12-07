@@ -14,7 +14,7 @@ struct SettingsWindow: View {
                 ProgressView()
             }
         }
-        .frame(width: Layout.panelWidth)
+        .frame(width: Layout.panelWidth, height: Layout.defaultPanelHeight)
         .task { if model == nil { model = dependencies.makeSettingsModel() } }
     }
 }
@@ -130,7 +130,7 @@ private struct HotkeyRow: View {
             HStack {
                 Text(title)
                 Spacer()
-                Text(HotkeyTable.combos(for: action, hands: hands).map(\.displayText).joined(separator: " · "))
+                Text(HotkeyTable.keysText(for: action, hands: hands))
                     .font(.body.bold().monospaced())
             }
         }

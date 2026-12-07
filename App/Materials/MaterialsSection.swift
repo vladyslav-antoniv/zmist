@@ -77,7 +77,7 @@ struct MaterialsSection: View {
             VStack(spacing: Layout.spacing) {
                 Image(systemName: "tray.and.arrow.down").font(.title)
                 Text("Drop files here").font(.headline)
-                Text("PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JPG, PNG, HEIC · up to 100 MB · up to 50 files")
+                Text("PDF, DOCX, PPTX, XLSX, CSV, TXT, MD, code (PY, JS, TS, SWIFT…), JPG, PNG, HEIC · up to 100 MB · up to 50 files")
                     .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)

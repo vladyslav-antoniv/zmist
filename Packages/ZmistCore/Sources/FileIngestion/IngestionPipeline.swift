@@ -49,7 +49,7 @@ public actor IngestionPipeline {
         self.dependencies = dependencies
     }
 
-    /// Every finished step, for each screen that listens.
+    /// Every finished step and the end of processing, for each screen that listens.
     public func updates() -> AsyncStream<IngestionProgress> {
         let (stream, continuation) = AsyncStream<IngestionProgress>.makeStream()
         let id = UUID()
@@ -138,6 +138,9 @@ public actor IngestionPipeline {
                 try db.execute(sql: "UPDATE files SET status = 'failed', failure = ? WHERE id = ?", arguments: [Self.describe(error), fileId])
             }
         }
+        // The status changed after the last step was published: without this
+        // a screen keeps showing "Preparing" for a file that is ready or failed.
+        publish(IngestionProgress(fileId: fileId, step: .embedded))
     }
 
     private func finish(_ fileId: Int64) async throws {
