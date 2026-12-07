@@ -2401,16 +2401,6 @@
         }
       }
     },
-    "● Recording": {
-      "localizations": {
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "● Іде запис"
-          }
-        }
-      }
-    },
     "● Recording %@ · %@": {
       "localizations": {
         "uk": {

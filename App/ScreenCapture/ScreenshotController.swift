@@ -1,5 +1,4 @@
 import AppKit
-import SwiftUI
 import ZmistCore
 
 /// The screenshot keys and the floating panel (screens 8 and 10).
@@ -38,15 +37,16 @@ final class ScreenshotController {
         selector.show()
     }
 
+    /// One panel for the whole launch: closed by its own × or by this, it
+    /// shows again on the next press.
     func toggleFloatingPanel() {
-        if let panel {
-            panel.close()
-            self.panel = nil
-            return
-        }
-        let panel = FloatingPanel(recording: recording)
-        panel.orderFrontRegardless()
+        let panel = self.panel ?? FloatingPanel(recording: recording)
         self.panel = panel
+        if panel.isVisible {
+            panel.close()
+        } else {
+            panel.show()
+        }
     }
 
     private func capture(_ kind: ScreenshotKind) {
@@ -59,44 +59,6 @@ final class ScreenshotController {
                 model.report(.screenshot(String(describing: error)))
             }
         }
-    }
-}
-
-/// Three lines over a full-screen presentation (screen 10). It floats above
-/// every app and space and never takes the focus.
-final class FloatingPanel: NSPanel {
-    init(recording: RecordingController) {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: Layout.panelWidth, height: 110),
-                   styleMask: [.nonactivatingPanel, .titled, .closable, .utilityWindow, .hudWindow], backing: .buffered, defer: false)
-        level = .floating
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        isFloatingPanel = true
-        hidesOnDeactivate = false
-        title = "Zmist"
-        contentView = NSHostingView(rootView: FloatingLines(recording: recording))
-        if let screen = NSScreen.main {
-            setFrameOrigin(NSPoint(x: screen.visibleFrame.maxX - frame.width - 20, y: screen.visibleFrame.maxY - frame.height - 20))
-        }
-    }
-}
-
-private struct FloatingLines: View {
-    let recording: RecordingController
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let model = recording.active {
-                let lines = model.floatingLines
-                Text(lines.question ?? String(localized: "No question yet")).lineLimit(1).foregroundStyle(.secondary)
-                Text(lines.answer ?? "—").lineLimit(2).bold()
-                Text(model.isRecording ? String(localized: "● Recording") : String(localized: "Not recording"))
-                    .font(.caption).foregroundStyle(model.isRecording ? Color.zmistAccent : .secondary)
-            } else {
-                Text("Not recording").foregroundStyle(.secondary)
-            }
-        }
-        .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

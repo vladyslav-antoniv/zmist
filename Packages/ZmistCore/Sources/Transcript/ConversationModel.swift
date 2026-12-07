@@ -131,15 +131,15 @@ public final class ConversationModel {
         return pendingImage
     }
 
-    /// The floating panel's three lines (screen 10): the question, the
-    /// latest answer, and what Zmist is doing.
+    /// The floating panel (screen 10): the question, and the words to say —
+    /// the latest answer's `SAY:` part, or its main part until that is
+    /// written, without page tags.
     /// The question is the one the latest answer was given to; before any
     /// answer, the line a hotkey would answer now.
     public var floatingLines: (question: String?, answer: String?) {
         let card = answers?.cards.last
         let asked = card.flatMap { $0.question.isEmpty ? nil : $0.question }
         let question = asked ?? ConversationWindow.lastQuestion(in: messages)?.text
-        // Over a presentation there is room for one thing: the words to say.
         let answer = card.flatMap { card -> String? in
             let parts = SpokenPart.split(PageTagParser.visibleText(card.text))
             let shown = parts.spoken ?? parts.main

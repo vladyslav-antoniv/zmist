@@ -336,10 +336,28 @@ the window.
   undo a daily limit raised from the banner meanwhile.
 - **Sleep with the window closed** does not stop the recording, and quitting
   during a recording leaves the conversation unended until the next launch.
-- **The floating panel closed with its own ×** needs two presses to show
-  again.
 - **A file that failed** cannot be added again until it is deleted.
 - **A tap that stops in the middle of a call** shows no banner; the
   watchdog checks only the first sound.
 - **Strings without Ukrainian translation**: "In your own words", "To the
   latest line", "Return to the recording" and three permission hints.
+
+## The floating panel becomes a prompter
+
+Over a full-screen presentation the panel is read, not glanced at, so it now
+holds only what the user needs to speak: the question in one grey line and,
+under it, the words to say — the `SAY:` part, or the main part until that is
+written — in full, one step larger than body text, without page tags,
+updated while the answer streams. The «● Recording» line is gone; "Not
+recording" stays. The panel starts 420 points wide, grows with the text to
+40% of the screen and then scrolls, moves by a drag anywhere, and keeps its
+size and place between launches (`setFrameAutosaveName`); a place on a
+display no longer connected opens in the top-right corner. It sits at
+`.statusBar` level on every Space and never becomes the key window, so the
+presentation keeps the keyboard. It grows but never shrinks by itself:
+shrinking to each new answer would undo a size the user chose. One panel
+lives for the whole launch and the toggle reads whether it is visible, so
+closing it with its own × no longer costs a second press. 1.0 spec §6.4
+«Floating panel» describes it; the mockup `10-floating-panel.png` still shows
+the old three lines. No test covers the window itself; to check by hand:
+the drag, the resize, the saved place, and the panel over a full-screen app.

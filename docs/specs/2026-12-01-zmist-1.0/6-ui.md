@@ -16,7 +16,7 @@ designed for that width. UI strings: English base, Ukrainian localization.
 | 7  | Answers                   | Quick and detailed cards with source chips                              |
 | 8  | Screenshot                | Thumbnail attached to the next answer                                   |
 | 9  | File mid-call             | Drop zone, file card with state                                         |
-| 10 | Floating panel            | Three lines over a full-screen presentation                             |
+| 10 | Floating panel            | A prompter over a full-screen presentation: the question and the words to say (§6.4) |
 | 11 | Something went wrong      | One banner in the chat per problem; recording continues                 |
 | 12 | Daily limit               | "Double it?" banner with consequences                                   |
 | 13 | After the call            | Summary on request (`⌃⌥E` or the button); "Copy conversation", "Copy with Zmist's answers", JSON; the conversation's files with "Into the space" |
@@ -99,3 +99,34 @@ without a relaunch. Every key can be changed; conflicts are checked. `⌘⇧M` a
 | Crash                                  | "Restore conversation?" on launch          | Utterances are already in the database                  |
 | Daily limit reached                    | "Double it?" banner                        | "No" → silent until tomorrow, recording continues       |
 | Update available                       | Badge after the call                       | Never restarts during a recording                       |
+
+## 6.4 Floating panel
+
+A prompter over a full-screen presentation: the user reads the words to say
+without leaving the slides.
+
+```
+ ┌ Zmist ──────────────────────────── × ┐
+ │ Яке живлення у цієї схеми?           │  ← the question, one grey line
+ │ Схема живиться від дванадцяти        │  ← the words to say, one step
+ │ вольт від мережі.                    │    larger than body text
+ └──────────────────────────────────────┘
+```
+
+- **What it shows.** The question the latest answer was given to (before
+  any answer, the line a hotkey would answer now), in one line. Under it the
+  words to say: the latest answer's `SAY:` part, or its main part until that
+  part is written (§4.1 «Quick answer», §4.3 «Detailed answer»), without page
+  tags, with no line limit, updated while the answer streams. When nothing
+  is recorded it says "Not recording"; there is no "Recording" line.
+- **Size.** 420 points wide at first. The height grows with the text up to
+  40% of the screen's height; longer text scrolls. It never shrinks by
+  itself: a size the user chose stays until longer text needs more room.
+- **Place.** It moves by a drag anywhere on it and can be resized. Size and
+  place are kept between launches; a saved place on no connected screen
+  opens in the top-right corner.
+- **Always on top, never in the way.** It stays above full-screen apps on
+  every Space (`.statusBar` level), does not move with Spaces, never takes
+  the keyboard focus and does not hide when Zmist is not the active app.
+- **Open and close.** Its key (§6.2), the call buttons or the menu bar show
+  and hide it. Closed by its own ×, it shows again on the next press.
